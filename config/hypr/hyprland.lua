@@ -290,6 +290,7 @@ hl.bind(mainMod .. " + H", hl.dsp.exec_cmd("pkill wofi || cliphist list | wofi -
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("Telegram"))
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(browser))
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())
+hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exec_cmd("~/.config/sakura-music/toggle.sh"))  -- music visualizer + lyrics on/off
 
 -- Windows-style switcher: hold SUPER (or ALT), tap TAB to step through all windows
 -- in a fixed order, release the key to stay on the selected window.

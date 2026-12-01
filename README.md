@@ -118,6 +118,7 @@ sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/sddm-astronaut-theme
 | Screenshot | `Print` (full screen) · `Shift + Print` (area → clipboard) |
 | Notifications | Click the bell in the middle of the bar. Right-click it for **Do Not Disturb** |
 | Power menu | Click ⏻ in the top-right |
+| Music visualizer + lyrics on/off | `Super + Shift + M` (they only show while music is playing; the setting is remembered) |
 | Pin / unpin an app in the dock | Right-click its icon in the dock |
 
 ---

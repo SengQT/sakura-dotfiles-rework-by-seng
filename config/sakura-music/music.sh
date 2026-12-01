@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Shows the big cava visualizer + the lyrics panel only while music is playing.
+# Shows the big cava visualizer + the lyrics panel only while music is playing
+# (and not switched off with Super+Shift+M -> toggle.sh).
 # Started from hyprland.lua. Polls all MPRIS players twice a second.
 DIR="$HOME/.config/sakura-music"
 
@@ -36,9 +37,10 @@ stop() {
 }
 
 trap 'stop; exit 0' INT TERM
+OFF_FLAG="${XDG_STATE_HOME:-$HOME/.local/state}/sakura-music.off"   # created by toggle.sh (Super+Shift+M)
 shown=0
 while true; do
-    if playerctl -a status 2>/dev/null | grep -qx Playing; then
+    if [[ ! -e "$OFF_FLAG" ]] && playerctl -a status 2>/dev/null | grep -qx Playing; then
         [[ $shown == 0 ]] && { start; shown=1; }
     else
         [[ $shown == 1 ]] && { stop; shown=0; }
