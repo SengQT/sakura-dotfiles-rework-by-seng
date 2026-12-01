@@ -2,10 +2,13 @@
 # Installs the Pixel Sakura rEFInd theme and writes exactly two boot entries:
 # Arch Linux + Windows (if found). Run as your normal user; uses sudo.
 set -euo pipefail
+trap 'echo "install-refind-theme.sh: failed at line $LINENO: $BASH_COMMAND" >&2' ERR
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WALL="$HOME/Pictures/wallpapers/pixel_sakura_static.png"
 
-conf="$(sudo find /boot /efi /boot/efi -maxdepth 4 -type f -path '*refind/refind.conf' 2>/dev/null | head -1)"
+# only search EFI mount points that exist (find fails on missing paths, and set -e would stop silently)
+roots=(); for d in /boot /efi /boot/efi; do [[ -d "$d" ]] && roots+=("$d"); done
+conf="$(sudo find "${roots[@]}" -maxdepth 4 -type f -path '*refind/refind.conf' 2>/dev/null | head -1 || true)"
 [[ -n "$conf" ]] || { echo "refind.conf not found — install rEFInd first (sudo refind-install)."; exit 1; }
 dir="$(dirname "$conf")"                  # e.g. /boot/EFI/refind
 esp="$(sudo findmnt -no TARGET -T "$dir")"     # e.g. /boot

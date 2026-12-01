@@ -116,8 +116,11 @@ step_refind() {
     echo "  It runs refind-install, which puts rEFInd first in the UEFI boot order."
     ask "Continue with rEFInd?" || { info "skipped"; return 0; }
     sudo pacman -S --needed refind
-    sudo find /boot /efi /boot/efi -maxdepth 4 -path '*refind/refind.conf' 2>/dev/null | grep -q . \
-        || sudo refind-install
+    local roots=() d
+    for d in /boot /efi /boot/efi; do [[ -d "$d" ]] && roots+=("$d"); done
+    if ! { sudo find "${roots[@]}" -maxdepth 4 -path '*refind/refind.conf' 2>/dev/null || true; } | grep -q .; then
+        sudo refind-install
+    fi
     [[ -f "$HOME/Pictures/wallpapers/pixel_sakura_static.png" ]] || step_wallpaper
     "$REPO/refind/install-refind-theme.sh"
 }
