@@ -16,7 +16,6 @@ BACKUP="$HOME/.config-backup-$(date +%Y%m%d-%H%M%S)"
 BACKED_UP=0
 CACHE="$HOME/.local/share/sakura-dotfiles"
 ASTRONAUT_URL="https://github.com/Keyitdev/sddm-astronaut-theme"
-REFIND_THEME_URL="https://github.com/catppuccin/refind"
 
 pink=$'\e[38;5;218m'; dim=$'\e[2m'; bold=$'\e[1m'; reset=$'\e[0m'
 say()  { printf '%s✿%s %s\n' "$pink" "$reset" "$*"; }
@@ -112,25 +111,15 @@ step_dock() {
 }
 
 step_refind() {
-    say "Boot menu: rEFInd with the Catppuccin theme (Mocha)"
+    say "Boot menu: rEFInd with the Pixel Sakura theme (Arch + Windows only)"
     echo "  This changes your boot loader. It is optional and safe to skip."
     echo "  It runs refind-install, which puts rEFInd first in the UEFI boot order."
     ask "Continue with rEFInd?" || { info "skipped"; return 0; }
     sudo pacman -S --needed refind
-    sudo refind-install
-    local esp
-    esp="$(dirname "$(sudo find /boot /efi /boot/efi -maxdepth 3 -type f -name refind.conf 2>/dev/null | head -1)")"
-    [[ -n "$esp" && "$esp" != "." ]] || { echo "  Couldn't find refind.conf — see README."; return 1; }
-    local tmp; tmp="$(mktemp -d)"
-    git clone -q --depth 1 "$REFIND_THEME_URL" "$tmp/catppuccin"
-    sudo mkdir -p "$esp/themes"
-    sudo rm -rf "$esp/themes/catppuccin"
-    sudo cp -r "$tmp/catppuccin" "$esp/themes/catppuccin"
-    rm -rf "$tmp"
-    sudo sed -i 's/^timeout.*/timeout 20/' "$esp/refind.conf"
-    sudo grep -q '^include themes/catppuccin/' "$esp/refind.conf" ||
-        echo 'include themes/catppuccin/mocha.conf' | sudo tee -a "$esp/refind.conf" >/dev/null
-    info "rEFInd installed in $esp (20 s menu, Catppuccin Mocha)."
+    sudo find /boot /efi /boot/efi -maxdepth 4 -path '*refind/refind.conf' 2>/dev/null | grep -q . \
+        || sudo refind-install
+    [[ -f "$HOME/Pictures/wallpapers/pixel_sakura_static.png" ]] || step_wallpaper
+    "$REPO/refind/install-refind-theme.sh"
 }
 
 # ---------------------------------------------------------------------------
