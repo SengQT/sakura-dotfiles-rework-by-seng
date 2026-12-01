@@ -5,8 +5,11 @@ DIR="$HOME/.config/sakura-music"
 
 # Layout (pixels). Visualizer: wide band across the middle of the screen.
 CAVA_TOP=330; CAVA_BOTTOM=110; CAVA_SIDES=60
-# Lyrics: glass panel middle-left, not touching the edge.
-LYR_LEFT=140; LYR_TOP=360; LYR_W=620; LYR_H=400
+# Lyrics: glass panel centred horizontally, just under the desktop clock.
+LYR_TOP=330; LYR_W=620; LYR_H=400
+# screen width in logical pixels (resolution / scale) -> centre the panel
+SCREEN_W=$(hyprctl monitors | awk '/^\t[0-9]+x[0-9]+@/{split($1,r,/[x@]/); w=r[1]} /^\tscale:/{s=$2} END{if(!s)s=1; printf "%d", w/s}')
+LYR_LEFT=$(( (${SCREEN_W:-1920} - LYR_W - 60) / 2 ))   # 60 = panel padding
 
 start() {
     pgrep -f 'app-id=[s]akura-cava' >/dev/null || kitten panel --edge=center --layer=bottom \
