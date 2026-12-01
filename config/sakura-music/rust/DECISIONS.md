@@ -23,3 +23,9 @@ Decision: Everything that decides what is drawn (parse_lrc, clean_title, candida
 ## ADR-005: Cutover only on measured gain
 Status: accepted (2026-12-01)
 Decision: music.sh switches to the Rust binary only if it measures lower RAM and CPU than the Python. lyrics.py stays in the repo as reference until the user says to delete it.
+
+## ADR-006: Smoother drawing in the Rust app only
+Status: accepted (2026-12-01)
+Context: The user asked for a smoother lyrics push-up and title scroll. A terminal moves text in whole rows/characters.
+Decision: `rust/app/src/view.rs` draws at 60 fps with time-based easing; a line between two rows is drawn in both with its brightness split by distance (glide), and the marquee loops seamlessly (`text • text`) with a 2 s rest per loop. The gated `port::render` is unchanged and still matches lyrics.py (487/487); lyrics.py (the fallback) keeps the old look.
+Consequences: The app's frames intentionally differ from Python's while animating; ~2% CPU at 60 fps (Python: ~9.6%).

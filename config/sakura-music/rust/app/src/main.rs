@@ -10,6 +10,7 @@
     reason = "the port also exports helpers only the recorded bindings use"
 )]
 mod port;
+mod view;
 
 use serde_json::Value;
 use std::collections::HashMap;
@@ -19,7 +20,9 @@ use std::time::{Duration, Instant};
 use zbus::zvariant::OwnedValue;
 
 const UA: &str = "sakura-lyrics/1.0";
-const FPS: u64 = 30;
+const FPS: u64 = 60;
+/// Push-up easing time constant (seconds): smaller = snappier.
+const EASE_TAU: f64 = 0.10;
 
 #[derive(Default)]
 struct State {
@@ -300,7 +303,10 @@ fn main() {
     let mut track_shown: Option<(String, String)> = None;
     let mut track_since = start;
     let mut last_frame = String::new();
+    let mut last_tick = Instant::now();
     loop {
+        let dt = last_tick.elapsed().as_secs_f64().min(0.1);
+        last_tick = Instant::now();
         let (cols, rows) = term_size();
         let (title, artist, lines, loading, pos) = match state.lock() {
             Ok(s) => {
@@ -329,21 +335,23 @@ fn main() {
                 (prev_idx, cur_idx, changed_at) = (cur_idx, idx, Some(Instant::now()));
             }
             if let Ok(target) = port::scroll_target(ls.clone(), idx, cols, rows) {
-                disp = port::ease(disp, target)
-                    .ok()
-                    .and_then(|v| v.as_f64())
-                    .unwrap_or(disp);
+                // time-based exponential easing: same speed at any frame rate
+                let target = target as f64;
+                disp += (target - disp) * (1.0 - (-dt / EASE_TAU).exp());
+                if (target - disp).abs() < 0.01 {
+                    disp = target;
+                }
             }
         }
         let now = Instant::now();
         let fade_elapsed = changed_at.map_or(1e9, |t| now.duration_since(t).as_secs_f64());
         let marquee_elapsed = now.duration_since(track_since).as_secs_f64();
-        if let Ok(frame) = port::render(
+        if let Some(frame) = view::render(
             cols,
             rows,
-            title,
-            artist,
-            lines,
+            &title,
+            &artist,
+            lines.as_deref(),
             loading,
             cur_idx,
             prev_idx,
@@ -361,6 +369,6 @@ fn main() {
             }
             last_frame = frame;
         }
-        std::thread::sleep(Duration::from_millis(1000 / FPS));
+        std::thread::sleep(Duration::from_micros(1_000_000 / FPS));
     }
 }
