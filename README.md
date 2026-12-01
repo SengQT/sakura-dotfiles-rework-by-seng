@@ -16,7 +16,7 @@ a big desktop clock and a macOS-style dock.
 | Notifications | Pop up top-middle, panel with close buttons + **Clear All** | [SwayNotificationCenter](https://github.com/ErikReider/SwayNotificationCenter) |
 | App launcher | Slate + pink | [wofi](https://hg.sr.ht/~scoopta/wofi) |
 | Terminal | "Pixel Sakura" colour scheme | [kitty](https://sw.kovidgoyal.net/kitty/) |
-| Boot menu *(optional)* | rEFInd with a matching sakura theme: just **Arch** and **Windows**, no tools/firmware icons | [rEFInd](https://www.rodsbooks.com/refind/) |
+| Boot menu *(optional)* | rEFInd, minimal sakura theme (soft gradient, flat logos, pink selection dot): just **Arch** and **Windows**, no tools/firmware icons | [rEFInd](https://www.rodsbooks.com/refind/) |
 
 **Palette** (taken from the wallpaper)
 
@@ -74,7 +74,7 @@ It asks before every step — press **Enter** for yes, **n** to skip:
 | **Wallpapers** | Downloads `pixel_sakura.gif` + `pixel_sakura_static.png` into `~/Pictures/wallpapers/` |
 | **Login screen** | Installs sddm-astronaut-theme, selects the `pixel_sakura` style, and makes **SDDM** your login screen (replacing GDM / cosmic-greeter / whatever you had) |
 | **Dock** | Copies the pinned-apps list to `~/.cache/nwg-dock-pinned` |
-| **rEFInd** *(optional)* | Installs the rEFInd boot menu with the Pixel Sakura theme: sakura background, slate icons, exactly two entries (Arch Linux + Windows, auto-detected even on another drive), no tools row, 20 s timeout. Asks again before touching the boot loader. Re-run just this part any time with `refind/install-refind-theme.sh`. |
+| **rEFInd** *(optional)* | Installs the rEFInd boot menu with the Pixel Sakura theme (in the style of rEFInd-minimal): soft sakura gradient, flat slate logos, pink selection dot, exactly two entries (Arch Linux + Windows, auto-detected even on another drive), no tools row, 20 s timeout. Asks again before touching the boot loader. Re-run just this part any time with `refind/install-refind-theme.sh`. |
 
 Non-interactive options:
 
@@ -143,7 +143,7 @@ git add -A && git commit -m "tweak bar" && git push
 | Default pinned apps | `dock/pinned` (one `.desktop` name per line; keep `dock-separator` last — it draws the divider) |
 | Use the still wallpaper (lighter on battery) | `hyprland.lua` → change `pixel_sakura.gif` to `pixel_sakura_static.png` |
 | Other login-screen style | `sudo sed -i 's\|^ConfigFile=.*\|ConfigFile=Themes/cyberpunk.conf\|' /usr/share/sddm/themes/sddm-astronaut-theme/metadata.desktop` (styles: `astronaut`, `black_hole`, `cyberpunk`, `hyprland_kath`, `jake_the_dog`, `japanese_aesthetic`, `pixel_sakura`, `pixel_sakura_static`, `post-apocalyptic_hacker`, `purple_leaves`) |
-| Boot menu look | `refind/sakura/theme.conf`, then re-run `refind/install-refind-theme.sh` |
+| Boot menu look | colours in `refind/tools/make-theme.py` → run `python3 -I refind/tools/make-theme.py`, then re-run `refind/install-refind-theme.sh` |
 
 After editing: Hyprland reloads `hyprland.lua` by itself on save. For the bar run
 `pkill -SIGUSR2 waybar` (style reload) or `pkill waybar; waybar &` (full restart).
@@ -171,7 +171,7 @@ sakura-dotfiles/
 
 Not included on purpose (downloaded by the installer from the original authors instead):
 the **sddm-astronaut-theme** (GPL-3.0, includes the pixel sakura wallpapers).
-The rEFInd icons in `refind/sakura/icons` are recoloured from **catppuccin/refind** (MIT).
+The rEFInd Arch icon is recoloured from **rEFInd-minimal** (MIT); the theme style follows it too.
 
 ---
 
@@ -220,7 +220,7 @@ cp -r ~/.config-backup-<date>/.config/* ~/.config/
 ## Credits
 
 - Wallpaper & login theme: [Keyitdev/sddm-astronaut-theme](https://github.com/Keyitdev/sddm-astronaut-theme) (GPL-3.0)
-- Boot menu icons: recoloured from [catppuccin/refind](https://github.com/catppuccin/refind) (MIT)
+- Boot menu style and Arch icon: [evanpurkhiser/rEFInd-minimal](https://github.com/evanpurkhiser/rEFInd-minimal) (MIT)
 - [Hyprland](https://hypr.land), [Waybar](https://github.com/Alexays/Waybar),
   [nwg-dock-hyprland](https://github.com/nwg-piotr/nwg-dock-hyprland),
   [SwayNotificationCenter](https://github.com/ErikReider/SwayNotificationCenter),

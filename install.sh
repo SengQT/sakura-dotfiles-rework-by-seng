@@ -121,7 +121,6 @@ step_refind() {
     if ! { sudo find "${roots[@]}" -maxdepth 4 -path '*refind/refind.conf' 2>/dev/null || true; } | grep -q .; then
         sudo refind-install
     fi
-    [[ -f "$HOME/Pictures/wallpapers/pixel_sakura_static.png" ]] || step_wallpaper
     "$REPO/refind/install-refind-theme.sh"
 }
 
