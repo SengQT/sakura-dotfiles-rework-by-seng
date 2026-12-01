@@ -1,0 +1,27 @@
+/* Desktop clock — Pixel Sakura colours */
+* {
+    font-family: "JetBrainsMono Nerd Font", sans-serif;
+    border: none;
+    min-height: 0;
+}
+
+window#waybar.desktop-clock {
+    background: transparent;
+}
+
+#clock.time {
+    font-size: 128px;
+    font-weight: 800;
+    color: #3d495b;                       /* slate, same as the greeter */
+    padding: 0;
+    margin-bottom: -10px;
+}
+
+#clock.date {
+    font-size: 26px;
+    font-weight: 600;
+    color: #697f90;                       /* steel blue */
+    padding: 6px 0 0 0;
+    margin: 0 40px;
+    border-top: 3px solid #f4a7b9;        /* sakura line between time and date */
+}

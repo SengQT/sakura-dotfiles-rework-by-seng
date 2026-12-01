@@ -1,0 +1,32 @@
+// Desktop clock widget — a second, transparent waybar on the "bottom" layer,
+// so it sits on the wallpaper (behind windows), centred near the top of the screen.
+// Started from hyprland.lua:  waybar -c ~/.config/waybar/desktop-clock.jsonc -s ~/.config/waybar/desktop-clock.css
+{
+    "name": "desktop-clock",
+    "layer": "bottom",
+    "position": "top",
+    "exclusive": false,
+    "passthrough": true,
+    "margin-top": 50,
+
+    "modules-left": [],
+    "modules-center": ["group/desktop-clock"],
+    "modules-right": [],
+
+    // time on top, date underneath
+    "group/desktop-clock": {
+        "orientation": "vertical",
+        "modules": ["clock#time", "clock#date"]
+    },
+
+    "clock#time": {
+        "format": "{:%I:%M}",
+        "interval": 1,
+        "tooltip": false
+    },
+    "clock#date": {
+        "format": "{:%A, %d %B %Y}",
+        "interval": 60,
+        "tooltip": false
+    }
+}

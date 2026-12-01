@@ -1,0 +1,196 @@
+// Waybar — floating, three-section bar.
+//   Left:   app launcher · workspaces · current window
+//   Center: clock (hover = calendar)
+//   Right:  tray · audio · mic · brightness · wifi · bluetooth · battery · power
+// Every icon has a tooltip; left-click does the obvious thing, scroll adjusts levels.
+{
+    "layer": "top",
+    "position": "top",
+    "exclusive": true,
+    "height": 38,
+    "margin-top": 6,
+    "margin-left": 10,
+    "margin-right": 10,
+    "spacing": 6,
+
+    "modules-left": [
+        "custom/launcher",
+        "group/workspaces",
+        "hyprland/window"
+    ],
+    "modules-center": [
+        "custom/notification"
+    ],
+    "modules-right": [
+        "tray",
+        "group/controls",
+        "battery",
+        "custom/power"
+    ],
+
+    // ---------- Left ----------
+    "custom/launcher": {
+        "format": "✿",
+        "tooltip-format": "Open apps (Super+Space)",
+        "on-click": "pkill wofi || wofi --show drun"
+    },
+
+    "group/workspaces": {
+        "orientation": "horizontal",
+        "modules": ["custom/ws1", "custom/ws2", "custom/ws3", "custom/ws4", "custom/ws5"]
+    },
+    "custom/ws1": { "exec": "~/.config/waybar/scripts/workspace.sh 1", "return-type": "json", "format": "{}",
+                    "on-click": "hyprctl dispatch 'hl.dsp.focus({ workspace = 1 })'",
+                    "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'",
+                    "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'" },
+    "custom/ws2": { "exec": "~/.config/waybar/scripts/workspace.sh 2", "return-type": "json", "format": "{}",
+                    "on-click": "hyprctl dispatch 'hl.dsp.focus({ workspace = 2 })'",
+                    "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'",
+                    "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'" },
+    "custom/ws3": { "exec": "~/.config/waybar/scripts/workspace.sh 3", "return-type": "json", "format": "{}",
+                    "on-click": "hyprctl dispatch 'hl.dsp.focus({ workspace = 3 })'",
+                    "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'",
+                    "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'" },
+    "custom/ws4": { "exec": "~/.config/waybar/scripts/workspace.sh 4", "return-type": "json", "format": "{}",
+                    "on-click": "hyprctl dispatch 'hl.dsp.focus({ workspace = 4 })'",
+                    "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'",
+                    "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'" },
+    "custom/ws5": { "exec": "~/.config/waybar/scripts/workspace.sh 5", "return-type": "json", "format": "{}",
+                    "on-click": "hyprctl dispatch 'hl.dsp.focus({ workspace = 5 })'",
+                    "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'",
+                    "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'" },
+
+    "hyprland/window": {
+        "format": "{class}",
+        "max-length": 30,
+        "separate-outputs": true,
+        "tooltip": true,
+        "rewrite": {
+            "": "Desktop"
+        }
+    },
+
+    // ---------- Center ----------
+    "clock": {
+        "format": "{:%a %d %b %Y   %I:%M %p}",
+        "tooltip-format": "<tt>{calendar}</tt>",
+        "calendar": {
+            "mode": "month",
+            "on-scroll": 1,
+            "format": {
+                "months": "<span color='#3d495b'><b>{}</b></span>",
+                "weekdays": "<span color='#697f90'><b>{}</b></span>",
+                "today": "<span color='#d9758f'><b><u>{}</u></b></span>"
+            }
+        },
+        "actions": {
+            "on-scroll-up": "shift_up",
+            "on-scroll-down": "shift_down"
+        }
+    },
+
+    // ---------- Center ----------
+    // Notification bell (SwayNotificationCenter). Click: open panel · Right-click: Do Not Disturb
+    "custom/notification": {
+        "format": "{icon}  {text}",
+        "format-icons": {
+            "notification": "󱅫",
+            "none": "󰂚",
+            "dnd-notification": "󰂛",
+            "dnd-none": "󰂛",
+            "inhibited-notification": "󱅫",
+            "inhibited-none": "󰂚",
+            "dnd-inhibited-notification": "󰂛",
+            "dnd-inhibited-none": "󰂛"
+        },
+        "return-type": "json",
+        "exec-if": "which swaync-client",
+        "exec": "swaync-client -swb",
+        "on-click": "swaync-client -t -sw",
+        "on-click-right": "swaync-client -d -sw",
+        "tooltip-format": "Notifications\nClick: open · Right-click: Do Not Disturb",
+        "escape": true
+    },
+
+    // ---------- Right ----------
+    "tray": {
+        "icon-size": 16,
+        "spacing": 8
+    },
+
+    "group/controls": {
+        "orientation": "horizontal",
+        "modules": ["pulseaudio", "pulseaudio#microphone", "backlight", "network", "bluetooth"]
+    },
+
+    "pulseaudio": {
+        "format": "<span font_size='15pt' rise='-1pt'>{icon}</span>  <span font_size='10pt'>{volume}%</span>",
+        "format-muted": "<span font_size='15pt' rise='-1pt'>\udb83\ude08</span>",
+        "format-icons": { "headphone": "󰋋", "headset": "󰋎", "default": ["󰕿", "󰖀", "󰕾"] },
+        "tooltip-format": "Volume {volume}% — {desc}\nClick: mute · Scroll: adjust",
+        "on-click": "swayosd-client --output-volume mute-toggle",
+        "on-scroll-up": "swayosd-client --output-volume raise",
+        "on-scroll-down": "swayosd-client --output-volume lower"
+    },
+
+    "pulseaudio#microphone": {
+        "format": "{format_source}",
+        "format-source": "<span font_size='15pt' rise='-1pt'>\udb80\udf6c</span>",
+        "format-source-muted": "<span font_size='15pt' rise='-1pt'>\udb80\udf6d</span>",
+        "tooltip-format": "Microphone {source_volume}%\nClick: mute · Scroll: adjust",
+        "on-click": "swayosd-client --input-volume mute-toggle",
+        "on-scroll-up": "swayosd-client --input-volume raise",
+        "on-scroll-down": "swayosd-client --input-volume lower"
+    },
+
+    "backlight": {
+        "format": "<span font_size='15pt' rise='-1pt'>{icon}</span>  <span font_size='10pt'>{percent}%</span>",
+        "format-icons": ["󰃚", "󰃛", "󰃜", "󰃝", "󰃞", "󰃟", "󰃠"],
+        "tooltip-format": "Brightness {percent}%\nScroll: adjust",
+        "on-scroll-up": "swayosd-client --brightness raise",
+        "on-scroll-down": "swayosd-client --brightness lower"
+    },
+
+    "network": {
+        "format-wifi": "<span font_size='15pt' rise='-1pt'>{icon}</span>",
+        "format-icons": ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"],
+        "format-ethernet": "<span font_size='15pt' rise='-1pt'>\udb80\ude00</span>",
+        "format-linked": "<span font_size='15pt' rise='-1pt'>\udb82\udd2b</span>",
+        "format-disconnected": "<span font_size='15pt' rise='-1pt'>\udb82\udd2e</span>",
+        "tooltip-format-wifi": "Wi-Fi: {essid} ({signalStrength}%)\nClick: Wi-Fi settings",
+        "tooltip-format-ethernet": "Wired: {ipaddr}",
+        "tooltip-format-disconnected": "Not connected\nClick: Wi-Fi settings",
+        "on-click": "kitty --title wifi -e iwctl"
+    },
+
+    "bluetooth": {
+        "format": "<span font_size='15pt' rise='-1pt'>\udb80\udcaf</span>",
+        "format-off": "<span font_size='15pt' rise='-1pt'>\udb80\udcb2</span>",
+        "format-disabled": "<span font_size='15pt' rise='-1pt'>\udb80\udcb2</span>",
+        "format-connected": "<span font_size='15pt' rise='-1pt'>\udb80\udcb1</span> <span font_size='10pt'>{num_connections}</span>",
+        "tooltip-format": "Bluetooth: {status}\nClick: devices · Right-click: on/off",
+        "tooltip-format-off": "Bluetooth is off\nRight-click: turn on",
+        "tooltip-format-connected": "Connected:\n{device_enumerate}\nClick: devices · Right-click: on/off",
+        "tooltip-format-enumerate-connected": "  {device_alias}",
+        "on-click": "blueman-manager",
+        "on-click-right": "~/.config/waybar/scripts/bt-toggle.sh"
+    },
+
+    "battery": {
+        "states": {
+            "warning": 30,
+            "critical": 15
+        },
+        "format": "<span font_size='15pt' rise='-1pt'>{icon}</span>  <span font_size='10pt'>{capacity}%</span>",
+        "format-charging": "<span font_size='15pt' rise='-1pt'>{icon}</span>  <span font_size='10pt'>{capacity}%</span>",
+        "format-plugged": "<span font_size='15pt' rise='-1pt'>\udb81\udea5</span>  <span font_size='10pt'>{capacity}%</span>",
+        "format-icons": { "default": ["󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"], "charging": ["󰢜", "󰂆", "󰂇", "󰂈", "󰢝", "󰂉", "󰢞", "󰂊", "󰂋", "󰂅"] },
+        "tooltip-format": "{timeTo}\nPower draw: {power:.1f} W"
+    },
+
+    "custom/power": {
+        "format": "<span font_size='15pt' rise='-1pt'>\udb81\udc25</span>",
+        "tooltip-format": "Power menu",
+        "on-click": "~/.config/waybar/scripts/power-menu.sh"
+    }
+}

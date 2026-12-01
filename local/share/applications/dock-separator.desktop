@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=
+Comment=Divider between pinned and recent apps in the dock
+Exec=true
+Icon=dock-separator
+NoDisplay=true
+StartupWMClass=dock-separator-never-matches
