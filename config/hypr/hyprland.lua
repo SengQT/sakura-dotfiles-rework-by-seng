@@ -413,3 +413,11 @@ hl.layer_rule({
     blur         = true,
     ignore_alpha = 0.1,
 })
+
+-- Frosted-glass blur behind the music pill on the desktop clock
+hl.layer_rule({
+    name  = "blur-desktop-clock",
+    match = { namespace = "^desktop-clock$" },
+    blur         = true,
+    ignore_alpha = 0.3,
+})

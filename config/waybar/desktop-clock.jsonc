@@ -16,7 +16,7 @@
     // time on top, date underneath
     "group/desktop-clock": {
         "orientation": "vertical",
-        "modules": ["clock#time", "clock#date", "custom/visualizer"]
+        "modules": ["clock#time", "clock#date", "custom/music"]
     },
 
     "clock#time": {
@@ -24,12 +24,14 @@
         "interval": 1,
         "tooltip": false
     },
-    // music visualizer under the date (hidden when nothing is playing)
-    "custom/visualizer": {
-        "exec": "~/.config/waybar/scripts/visualizer.sh",
+    // music pill under the date: synced lyrics (left) + cava bars (right).
+    // Shown only while something is playing.
+    "custom/music": {
+        "exec": "python3 -u ~/.config/waybar/scripts/music.py",
+        "return-type": "json",
         "format": "{}",
-        "tooltip": false,
-        "escape": true
+        "escape": false,
+        "tooltip": false
     },
     "clock#date": {
         "format": "{:%A, %d %B %Y}",
