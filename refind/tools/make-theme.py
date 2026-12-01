@@ -4,7 +4,7 @@
     python3 -I refind/tools/make-theme.py            # writes into refind/sakura/
 
 background.png    soft blurred gradient in the sakura palette (1920x1080, RGB)
-selection_big.png 144x144, transparent with a small sakura dot under the icon
+selection_big.png   144x144 soft frosted glow behind the selected icon
 selection_small.png 64x64, same idea
 """
 import math, os, random, sys
@@ -54,26 +54,28 @@ def background(W=1920, H=1080):
             px[k + 3] = 255
     pngkit.write(os.path.join(OUT, 'background.png'), W, H, px, rgb=True)
 
-def selection(size, dot_r, dot_y):
-    """Transparent square with one anti-aliased sakura dot (macOS-dock style)."""
+def selection(size, inner=0.30, outer=0.50, peak=0.78):
+    """Soft frosted glow: white centre fading to a faint sakura rim, no hard edges."""
     px = bytearray(size * size * 4)
-    cx = size / 2
+    c = (size - 1) / 2
     for y in range(size):
         for x in range(size):
-            cov = 0
-            for sy in range(4):
-                for sx in range(4):
-                    fx = x + (sx + .5) / 4; fy = y + (sy + .5) / 4
-                    if (fx - cx) ** 2 + (fy - dot_y) ** 2 <= dot_r ** 2:
-                        cov += 1
-            if cov:
-                k = (y * size + x) * 4
-                px[k:k + 3] = bytes(PINK); px[k + 3] = int(255 * cov / 16)
+            d = math.hypot(x - c, y - c) / size          # 0 at centre, 0.5 at edge midpoints
+            if d >= outer:
+                continue
+            if d <= inner:
+                t = 1.0
+            else:                                       # smoothstep fade inner -> outer
+                u = (d - inner) / (outer - inner); t = 1 - u * u * (3 - 2 * u)
+            mix = min(1.0, d / outer) ** 2              # tint toward sakura near the rim
+            col = [int(255 + (PINK[i] - 255) * mix * 0.6) for i in range(3)]
+            k = (y * size + x) * 4
+            px[k:k + 3] = bytes(col); px[k + 3] = int(255 * peak * t)
     return px
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     background()
-    pngkit.write(os.path.join(OUT, 'selection_big.png'), 144, 144, selection(144, 5, 134))
-    pngkit.write(os.path.join(OUT, 'selection_small.png'), 64, 64, selection(64, 3, 59))
+    pngkit.write(os.path.join(OUT, 'selection_big.png'), 144, 144, selection(144))
+    pngkit.write(os.path.join(OUT, 'selection_small.png'), 64, 64, selection(64))
     print('theme images written to', os.path.normpath(OUT))
