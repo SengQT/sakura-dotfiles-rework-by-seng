@@ -52,7 +52,7 @@ Reboot and log in once so you have a working user account.
 
 ```bash
 sudo pacman -S --needed git
-git clone https://github.com/<your-username>/sakura-dotfiles.git ~/sakura-dotfiles
+git clone https://github.com/SengQT/sakura-dotfiles-rework-by-seng.git ~/sakura-dotfiles
 cd ~/sakura-dotfiles
 ```
 
