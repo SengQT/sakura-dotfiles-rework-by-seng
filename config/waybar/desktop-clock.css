@@ -25,3 +25,11 @@ window#waybar.desktop-clock {
     margin: 0 40px;
     border-top: 3px solid #f4a7b9;        /* sakura line between time and date */
 }
+
+#custom-visualizer {
+    font-family: "JetBrainsMono Nerd Font Mono", monospace;
+    font-size: 22px;
+    color: #f4a7b9;                       /* sakura, like the divider */
+    padding-top: 10px;
+    letter-spacing: -2px;
+}

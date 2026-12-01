@@ -16,13 +16,20 @@
     // time on top, date underneath
     "group/desktop-clock": {
         "orientation": "vertical",
-        "modules": ["clock#time", "clock#date"]
+        "modules": ["clock#time", "clock#date", "custom/visualizer"]
     },
 
     "clock#time": {
         "format": "{:%I:%M}",
         "interval": 1,
         "tooltip": false
+    },
+    // music visualizer under the date (hidden when nothing is playing)
+    "custom/visualizer": {
+        "exec": "~/.config/waybar/scripts/visualizer.sh",
+        "format": "{}",
+        "tooltip": false,
+        "escape": true
     },
     "clock#date": {
         "format": "{:%A, %d %B %Y}",
