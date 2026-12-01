@@ -20,7 +20,14 @@ use std::time::{Duration, Instant};
 use zbus::zvariant::OwnedValue;
 
 const UA: &str = "sakura-lyrics/1.0";
-const FPS: u64 = 60;
+/// Frame rate: $SAKURA_LYRICS_FPS (music.sh sets the monitor refresh rate), 60 if unset, max 240.
+fn fps() -> u64 {
+    std::env::var("SAKURA_LYRICS_FPS")
+        .ok()
+        .and_then(|v| v.parse::<f64>().ok())
+        .map_or(60, |f| f.round() as u64)
+        .clamp(1, 240)
+}
 /// Push-up easing time constant (seconds): smaller = snappier.
 const EASE_TAU: f64 = 0.10;
 
@@ -298,6 +305,7 @@ fn main() {
         std::thread::spawn(move || poll(st));
     }
     let start = Instant::now();
+    let frame_time = Duration::from_micros(1_000_000 / fps());
     let mut disp = 0.0_f64;
     let (mut cur_idx, mut prev_idx, mut changed_at) = (-2_i64, -2_i64, None::<Instant>);
     let mut track_shown: Option<(String, String)> = None;
@@ -369,6 +377,6 @@ fn main() {
             }
             last_frame = frame;
         }
-        std::thread::sleep(Duration::from_micros(1_000_000 / FPS));
+        std::thread::sleep(frame_time.saturating_sub(last_tick.elapsed()));
     }
 }

@@ -136,6 +136,7 @@ git add -A && git commit -m "tweak bar" && git push
 
 | I want to… | Edit |
 |---|---|
+| Lyrics animation frame rate | `config/sakura-music/music.sh` → `LYRICS_FPS=auto` (your monitor's refresh rate) or a number 1–240; lower uses less CPU |
 | Move the desktop clock up/down | `config/waybar/desktop-clock.jsonc` → `"margin-top"` (smaller = higher) |
 | Change clock size/colours | `config/waybar/desktop-clock.css` → `font-size`, `color` |
 | 24-hour clock | `desktop-clock.jsonc` → `"format": "{:%H:%M}"` |

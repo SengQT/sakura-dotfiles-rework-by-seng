@@ -12,6 +12,14 @@ else
     LYRICS_CMD=(python3 -u "$DIR/lyrics.py")
 fi
 
+# Lyrics frame rate: "auto" = the monitor's refresh rate (more can't be shown),
+# or any number 1-240 (lower = less CPU). Capped at 240.
+LYRICS_FPS=auto
+if [[ "$LYRICS_FPS" == auto ]]; then
+    LYRICS_FPS=$(hyprctl monitors | awk '/^\t[0-9]+x[0-9]+@/{split($1,r,"@"); f=r[2]+0; if(f>m)m=f} END{if(!m)m=60; printf "%d", m+0.5}')
+fi
+export SAKURA_LYRICS_FPS=$(( LYRICS_FPS > 240 ? 240 : (LYRICS_FPS < 1 ? 1 : LYRICS_FPS) ))
+
 # Layout (pixels). Visualizer: wide band across the middle of the screen.
 CAVA_TOP=330; CAVA_BOTTOM=110; CAVA_SIDES=60
 # Lyrics: glass panel centred horizontally, just under the desktop clock.
