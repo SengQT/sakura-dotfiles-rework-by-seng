@@ -57,6 +57,7 @@ hl.on("hyprland.start", function ()
     hl.exec_cmd("waybar")
     hl.exec_cmd("waybar -c ~/.config/waybar/desktop-clock.jsonc -s ~/.config/waybar/desktop-clock.css")
     hl.exec_cmd("awww-daemon & sleep 1 && awww img --filter Nearest ~/Pictures/wallpapers/pixel_sakura.gif")
+    hl.exec_cmd("~/.config/sakura-music/music.sh")   -- visualizer + lyrics while music plays
     hl.exec_cmd("nwg-dock-hyprland -p bottom -i 44 -mb 10 -x -lp start -c 'wofi --show drun'")
     hl.exec_cmd("/usr/lib/polkit-kde-authentication-agent-1")
     hl.exec_cmd("xhost +si:localuser:root")
@@ -414,10 +415,10 @@ hl.layer_rule({
     ignore_alpha = 0.1,
 })
 
--- Frosted-glass blur behind the music pill on the desktop clock
+-- Frosted-glass blur behind the lyrics panel (kitty panel, namespace sakura-lyrics)
 hl.layer_rule({
-    name  = "blur-desktop-clock",
-    match = { namespace = "^desktop-clock$" },
+    name  = "blur-lyrics",
+    match = { namespace = "^sakura-lyrics$" },
     blur         = true,
-    ignore_alpha = 0.3,
+    ignore_alpha = 0,
 })
