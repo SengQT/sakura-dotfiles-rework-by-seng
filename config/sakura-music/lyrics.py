@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Spotify-style synced lyrics, drawn inside a glass kitty panel (see music.sh).
 
-* Current line: bright and bold, sitting about a third of the way down.
+* All text centred. Current line: bright and bold, about a third of the way down.
 * Past lines: dim, above.  Upcoming lines: soft, below.
 * When the line changes the text eases upward ("push up") and the new line
   fades in.
@@ -22,6 +22,7 @@ C_TITLE, C_ARTIST = rgb('#f4a7b9'), rgb('#9aa7b6')
 
 def fg(c): return f'\x1b[38;2;{c[0]};{c[1]};{c[2]}m'
 def mix(a, b, t): return tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(3))
+def centre(text, cols): return ' ' * max(0, (cols - len(text)) // 2) + text
 
 # ------------------------------------------------------------------ lyrics
 def parse_lrc(lrc):
@@ -161,10 +162,10 @@ def main():
             title, artist, lines, loading = S['title'], S['artist'], S['lines'], S['loading']
             pos = S['pos_ms'] + (int((time.monotonic() - S['pos_at']) * 1000) if S['playing'] else 0)
         screen = [''] * rows
-        head = f'{fg(C_TITLE)}\x1b[1m♪ {title[:cols - 3]}\x1b[22m'
+        head = f'{fg(C_TITLE)}\x1b[1m' + centre(f'♪ {title[:cols - 3]}', cols) + '\x1b[22m'
         screen[0] = head
         if artist:
-            screen[1] = f'{fg(C_ARTIST)}{artist[:cols]}'
+            screen[1] = fg(C_ARTIST) + centre(artist[:cols], cols)
         top = 3                                  # first row of the lyrics area
         area = rows - top
         if lines:
@@ -191,10 +192,10 @@ def main():
                 for j, text in enumerate(wrapped):
                     y = top + r0 + j - off
                     if top <= y < rows:
-                        screen[y] = fg(col) + ('\x1b[1m' if bold else '') + text + '\x1b[22m'
+                        screen[y] = fg(col) + ('\x1b[1m' if bold else '') + centre(text, cols) + '\x1b[22m'
         else:
             msg = 'Loading lyrics…' if (loading or lines is None) else 'No synced lyrics for this song'
-            screen[top + max(0, area // 3)] = f'{fg(C_ARTIST)}{msg}'
+            screen[top + max(0, area // 3)] = fg(C_ARTIST) + centre(msg, cols)
         frame = '\x1b[H' + '\r\n'.join('\x1b[2K' + s + '\x1b[0m' for s in screen)
         if frame != last_frame:
             sys.stdout.write(frame); sys.stdout.flush(); last_frame = frame
