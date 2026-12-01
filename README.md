@@ -16,7 +16,7 @@ a big desktop clock and a macOS-style dock.
 | Notifications | Pop up top-middle, panel with close buttons + **Clear All** | [SwayNotificationCenter](https://github.com/ErikReider/SwayNotificationCenter) |
 | App launcher | Slate + pink | [wofi](https://hg.sr.ht/~scoopta/wofi) |
 | Terminal | "Pixel Sakura" colour scheme | [kitty](https://sw.kovidgoyal.net/kitty/) |
-| Boot menu *(optional)* | rEFInd, minimal sakura theme (soft gradient, flat logos, pink selection dot): just **Arch** and **Windows**, no tools/firmware icons | [rEFInd](https://www.rodsbooks.com/refind/) |
+| Boot menu *(optional)* | rEFInd, minimal sakura theme: soft gradient, flat slate logos, frosted card with a drop shadow on the selection, its name (ARCHLINUX / WINDOWS) in the bottom centre, slate restart + shut-down buttons, no firmware/"BIOS" button | [rEFInd](https://www.rodsbooks.com/refind/) |
 
 **Palette** (taken from the wallpaper)
 
@@ -74,7 +74,7 @@ It asks before every step — press **Enter** for yes, **n** to skip:
 | **Wallpapers** | Downloads `pixel_sakura.gif` + `pixel_sakura_static.png` into `~/Pictures/wallpapers/` |
 | **Login screen** | Installs sddm-astronaut-theme, selects the `pixel_sakura` style, and makes **SDDM** your login screen (replacing GDM / cosmic-greeter / whatever you had) |
 | **Dock** | Copies the pinned-apps list to `~/.cache/nwg-dock-pinned` |
-| **rEFInd** *(optional)* | Installs the rEFInd boot menu with the Pixel Sakura theme (in the style of rEFInd-minimal): soft sakura gradient, flat slate logos, pink selection dot, exactly two entries (Arch Linux + Windows, auto-detected even on another drive), no tools row, 20 s timeout. Asks again before touching the boot loader. Re-run just this part any time with `refind/install-refind-theme.sh`. |
+| **rEFInd** *(optional)* | Installs the rEFInd boot menu with the Pixel Sakura theme (in the style of rEFInd-minimal): soft sakura gradient, flat slate logos, frosted shadowed selection card, names at the bottom centre, slate restart/shut-down buttons, exactly two entries (ARCHLINUX + WINDOWS, auto-detected even on another drive), no firmware button, 20 s timeout. Asks again before touching the boot loader. Re-run just this part any time with `refind/install-refind-theme.sh`. |
 
 Non-interactive options:
 
@@ -171,7 +171,7 @@ sakura-dotfiles/
 
 Not included on purpose (downloaded by the installer from the original authors instead):
 the **sddm-astronaut-theme** (GPL-3.0, includes the pixel sakura wallpapers).
-The rEFInd Arch icon is recoloured from **rEFInd-minimal** (MIT); the theme style follows it too.
+The rEFInd Arch icon is recoloured from **rEFInd-minimal** (MIT) and the tool icons from **catppuccin/refind** (MIT); licences are in `refind/sakura/icons/`.
 
 ---
 
@@ -221,6 +221,7 @@ cp -r ~/.config-backup-<date>/.config/* ~/.config/
 
 - Wallpaper & login theme: [Keyitdev/sddm-astronaut-theme](https://github.com/Keyitdev/sddm-astronaut-theme) (GPL-3.0)
 - Boot menu style and Arch icon: [evanpurkhiser/rEFInd-minimal](https://github.com/evanpurkhiser/rEFInd-minimal) (MIT)
+- Boot menu tool icons: recoloured from [catppuccin/refind](https://github.com/catppuccin/refind) (MIT)
 - [Hyprland](https://hypr.land), [Waybar](https://github.com/Alexays/Waybar),
   [nwg-dock-hyprland](https://github.com/nwg-piotr/nwg-dock-hyprland),
   [SwayNotificationCenter](https://github.com/ErikReider/SwayNotificationCenter),

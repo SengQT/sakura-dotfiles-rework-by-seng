@@ -4,8 +4,8 @@
     python3 -I refind/tools/make-theme.py            # writes into refind/sakura/
 
 background.png    soft blurred gradient in the sakura palette (1920x1080, RGB)
-selection_big.png   144x144 soft frosted glow behind the selected icon
-selection_small.png 64x64, same idea
+selection_big.png   144x144 frosted glass card with a soft drop shadow
+selection_small.png 64x64, same card for the tool buttons
 """
 import math, os, random, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -54,28 +54,54 @@ def background(W=1920, H=1080):
             px[k + 3] = 255
     pngkit.write(os.path.join(OUT, 'background.png'), W, H, px, rgb=True)
 
-def selection(size, inner=0.30, outer=0.50, peak=0.78):
-    """Soft frosted glow: white centre fading to a faint sakura rim, no hard edges."""
+def _rrect_sd(fx, fy, x0, y0, x1, y1, r):
+    """Signed distance from point to a rounded rectangle (negative = inside)."""
+    cx = min(max(fx, x0 + r), x1 - r); cy = min(max(fy, y0 + r), y1 - r)
+    dx = fx - cx; dy = fy - cy
+    inside_core = x0 + r <= fx <= x1 - r or y0 + r <= fy <= y1 - r
+    if x0 <= fx <= x1 and y0 <= fy <= y1 and inside_core:
+        return -min(fx - x0, x1 - fx, fy - y0, y1 - fy)
+    return math.hypot(dx, dy) - r
+
+def selection(size, margin, radius, shadow_blur, shadow_dy):
+    """Frosted glass card with a soft drop shadow underneath (gives depth)."""
+    SLATE = (0x3d, 0x49, 0x5b)
+    x0, y0 = margin, margin - shadow_dy / 2
+    x1, y1 = size - margin, size - margin - shadow_dy / 2
     px = bytearray(size * size * 4)
-    c = (size - 1) / 2
     for y in range(size):
         for x in range(size):
-            d = math.hypot(x - c, y - c) / size          # 0 at centre, 0.5 at edge midpoints
-            if d >= outer:
-                continue
-            if d <= inner:
-                t = 1.0
-            else:                                       # smoothstep fade inner -> outer
-                u = (d - inner) / (outer - inner); t = 1 - u * u * (3 - 2 * u)
-            mix = min(1.0, d / outer) ** 2              # tint toward sakura near the rim
-            col = [int(255 + (PINK[i] - 255) * mix * 0.6) for i in range(3)]
-            k = (y * size + x) * 4
-            px[k:k + 3] = bytes(col); px[k + 3] = int(255 * peak * t)
+            # 1) shadow: same shape shifted down, blurred edge
+            sd = _rrect_sd(x + .5, y + .5, x0 + 2, y0 + shadow_dy, x1 - 2, y1 + shadow_dy, radius)
+            sh = 0.0 if sd > shadow_blur else 0.28 * (1 - max(0.0, sd + shadow_blur) / (2 * shadow_blur)) ** 2
+            r, g, b, a = SLATE[0], SLATE[1], SLATE[2], sh
+            # 2) card: anti-aliased frosted white, with a slightly brighter 1px rim
+            cov = 0; rim = 0
+            for sy in range(4):
+                for sx in range(4):
+                    d = _rrect_sd(x + (sx + .5) / 4, y + (sy + .5) / 4, x0, y0, x1, y1, radius)
+                    if d <= 0:
+                        cov += 1
+                        if d > -1.2: rim += 1
+            if cov:
+                ca = (0.82 * (cov - rim) + 0.97 * rim) / 16      # card alpha
+                # top-to-bottom sheen: a touch brighter at the top
+                tint = 255
+                cr, cg, cb = tint, tint, tint
+                # composite card over shadow
+                na = ca + a * (1 - ca)
+                r = (cr * ca + r * a * (1 - ca)) / na
+                g = (cg * ca + g * a * (1 - ca)) / na
+                b = (cb * ca + b * a * (1 - ca)) / na
+                a = na
+            if a > 0:
+                k = (y * size + x) * 4
+                px[k:k + 3] = bytes((int(r), int(g), int(b))); px[k + 3] = int(255 * min(1.0, a))
     return px
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     background()
-    pngkit.write(os.path.join(OUT, 'selection_big.png'), 144, 144, selection(144))
-    pngkit.write(os.path.join(OUT, 'selection_small.png'), 64, 64, selection(64))
+    pngkit.write(os.path.join(OUT, 'selection_big.png'), 144, 144, selection(144, 10, 28, 9, 5))
+    pngkit.write(os.path.join(OUT, 'selection_small.png'), 64, 64, selection(64, 4, 14, 4, 2))
     print('theme images written to', os.path.normpath(OUT))

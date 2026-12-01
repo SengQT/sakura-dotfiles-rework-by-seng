@@ -1,4 +1,4 @@
-"""Tiny pure-Python PNG read/write (8-bit RGBA/RGB, non-interlaced). No dependencies."""
+"""Tiny pure-Python PNG read/write (8-bit RGBA/RGB/grey+alpha, non-interlaced). No dependencies."""
 import struct, zlib
 
 def read(path):
@@ -10,8 +10,8 @@ def read(path):
         body = data[pos+8:pos+8+ln]; pos += 12 + ln
         if typ == b'IHDR':
             w, h, bd, ct, _, _, il = struct.unpack('>IIBBBBB', body)
-            assert bd == 8 and ct in (2, 6) and il == 0, (bd, ct, il)
-            bpp = 4 if ct == 6 else 3
+            assert bd == 8 and ct in (2, 4, 6) and il == 0, (bd, ct, il)
+            bpp = {6: 4, 2: 3, 4: 2}[ct]
         elif typ == b'IDAT':
             idat += body
     raw = zlib.decompress(idat); stride = w * bpp
@@ -31,6 +31,10 @@ def read(path):
     if bpp == 3:
         rgba = bytearray()
         for k in range(0, len(out), 3): rgba += out[k:k+3] + b'\xff'
+        out = rgba
+    elif bpp == 2:  # grey + alpha
+        rgba = bytearray()
+        for k in range(0, len(out), 2): rgba += bytes((out[k], out[k], out[k], out[k+1]))
         out = rgba
     return w, h, out
 
