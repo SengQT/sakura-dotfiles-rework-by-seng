@@ -8,7 +8,7 @@ WALL="$HOME/Pictures/wallpapers/pixel_sakura_static.png"
 conf="$(sudo find /boot /efi /boot/efi -maxdepth 4 -type f -path '*refind/refind.conf' 2>/dev/null | head -1)"
 [[ -n "$conf" ]] || { echo "refind.conf not found — install rEFInd first (sudo refind-install)."; exit 1; }
 dir="$(dirname "$conf")"                  # e.g. /boot/EFI/refind
-esp="$(findmnt -no TARGET -T "$dir")"     # e.g. /boot
+esp="$(sudo findmnt -no TARGET -T "$dir")"     # e.g. /boot
 echo "rEFInd: $dir   (ESP: $esp)"
 [[ -f "$WALL" ]] || { echo "Missing $WALL — run ./install.sh wallpaper first."; exit 1; }
 
@@ -39,7 +39,7 @@ uki="$(sudo find "$esp/EFI/Linux" -maxdepth 1 -name '*.efi' 2>/dev/null | grep -
 
 # ---- Windows entry: find the EFI partition that holds bootmgfw.efi
 win_guid=""
-own_dev="$(findmnt -no SOURCE -T "$esp")"
+own_dev="$(sudo findmnt -no SOURCE -T "$esp")"
 while read -r dev parttype partuuid; do
     [[ "$parttype" == "c12a7328-f81f-11d2-ba4b-00a0c93ec93b" ]] || continue
     if [[ "/dev/$dev" == "$own_dev" ]]; then
