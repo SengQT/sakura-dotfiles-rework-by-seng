@@ -36,3 +36,4 @@ dolphin
 firefox
 # Needed by the installer
 git
+rustup

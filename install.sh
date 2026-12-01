@@ -54,7 +54,7 @@ step_dotfiles() {
     say "Linking config files into ~/.config"
     while IFS= read -r -d '' f; do
         link "$f" "$HOME/.config/${f#"$REPO/config/"}"
-    done < <(find "$REPO/config" -type f -print0)
+    done < <(find "$REPO/config" \( -path '*/rust' -o -name __pycache__ \) -prune -o -type f -print0)
     while IFS= read -r -d '' f; do
         link "$f" "$HOME/.local/${f#"$REPO/local/"}"
     done < <(find "$REPO/local" -type f -print0)
@@ -110,6 +110,18 @@ step_dock() {
     info "pinned: $(paste -sd' ' "$REPO/dock/pinned")"
 }
 
+step_lyrics() {
+    say "Building sakura-lyrics (the Rust lyrics panel) with cargo"
+    if ! command -v cargo >/dev/null; then
+        sudo pacman -S --needed rustup
+        rustup default stable
+    fi
+    cargo build --release --manifest-path "$REPO/config/sakura-music/rust/app/Cargo.toml"
+    mkdir -p "$HOME/.local/bin"
+    install -m 755 "$REPO/config/sakura-music/rust/app/target/release/sakura-lyrics" "$HOME/.local/bin/sakura-lyrics"
+    info "installed ~/.local/bin/sakura-lyrics (music.sh falls back to lyrics.py without it)"
+}
+
 step_refind() {
     say "Boot menu: rEFInd with the Pixel Sakura theme (Arch + Windows only)"
     echo "  This changes your boot loader. It is optional and safe to skip."
@@ -125,7 +137,7 @@ step_refind() {
 }
 
 # ---------------------------------------------------------------------------
-ALL=(packages dotfiles wallpaper greeter dock)
+ALL=(packages dotfiles wallpaper greeter dock lyrics)
 steps=()
 if [[ $# -eq 0 ]]; then
     printf '\n%s%s  Pixel Sakura dotfiles%s\n\n' "$bold" "$pink" "$reset"
@@ -134,6 +146,7 @@ if [[ $# -eq 0 ]]; then
     ask "Download the sakura wallpapers?"                && steps+=(wallpaper)
     ask "Install the sakura login screen (SDDM)?"        && steps+=(greeter)
     ask "Set up the dock's pinned apps?"                 && steps+=(dock)
+    ask "Build the Rust lyrics panel (needs Rust/cargo)?" && steps+=(lyrics)
     ask "Install the rEFInd boot menu theme? (optional)" && steps+=(refind)
 elif [[ "$1" == "--all" ]]; then
     steps=("${ALL[@]}")

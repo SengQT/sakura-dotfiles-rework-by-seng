@@ -1,0 +1,487 @@
+{"fn": "rgb", "args": ["#f4a7b9"]}
+{"fn": "rgb", "args": ["#000000"]}
+{"fn": "rgb", "args": ["#FFFFFF"]}
+{"fn": "rgb", "args": ["#7b8391"]}
+{"fn": "rgb", "args": ["#3d495b"]}
+{"fn": "fg", "args": [[244, 167, 185]]}
+{"fn": "fg", "args": [[0, 0, 0]]}
+{"fn": "fg", "args": [[255, 255, 255]]}
+{"fn": "fg", "args": [[123, 131, 145]]}
+{"fn": "mix", "args": [[183, 194, 207], [255, 255, 255], 0.0]}
+{"fn": "mix", "args": [[183, 194, 207], [255, 255, 255], 1.0]}
+{"fn": "mix", "args": [[123, 131, 145], [183, 194, 207], 0.18]}
+{"fn": "mix", "args": [[255, 255, 255], [125, 142, 161], 0.5]}
+{"fn": "mix", "args": [[123, 131, 145], [125, 142, 161], 0.333333]}
+{"fn": "mix", "args": [[0, 0, 0], [255, 255, 255], 0.999]}
+{"fn": "mix", "args": [[123, 131, 145], [183, 194, 207], 0.85]}
+{"fn": "mix", "args": [[10, 20, 30], [200, 100, 50], 0.6799999999999999]}
+{"fn": "centre", "args": ["", 0]}
+{"fn": "centre", "args": ["", 1]}
+{"fn": "centre", "args": ["", 5]}
+{"fn": "centre", "args": ["", 20]}
+{"fn": "centre", "args": ["", 48]}
+{"fn": "centre", "args": ["", 61]}
+{"fn": "centre", "args": ["a", 0]}
+{"fn": "centre", "args": ["a", 1]}
+{"fn": "centre", "args": ["a", 5]}
+{"fn": "centre", "args": ["a", 20]}
+{"fn": "centre", "args": ["a", 48]}
+{"fn": "centre", "args": ["a", 61]}
+{"fn": "centre", "args": ["Hello", 0]}
+{"fn": "centre", "args": ["Hello", 1]}
+{"fn": "centre", "args": ["Hello", 5]}
+{"fn": "centre", "args": ["Hello", 20]}
+{"fn": "centre", "args": ["Hello", 48]}
+{"fn": "centre", "args": ["Hello", 61]}
+{"fn": "centre", "args": ["♪ Song title", 0]}
+{"fn": "centre", "args": ["♪ Song title", 1]}
+{"fn": "centre", "args": ["♪ Song title", 5]}
+{"fn": "centre", "args": ["♪ Song title", 20]}
+{"fn": "centre", "args": ["♪ Song title", 48]}
+{"fn": "centre", "args": ["♪ Song title", 61]}
+{"fn": "centre", "args": ["日本語の歌詞", 0]}
+{"fn": "centre", "args": ["日本語の歌詞", 1]}
+{"fn": "centre", "args": ["日本語の歌詞", 5]}
+{"fn": "centre", "args": ["日本語の歌詞", 20]}
+{"fn": "centre", "args": ["日本語の歌詞", 48]}
+{"fn": "centre", "args": ["日本語の歌詞", 61]}
+{"fn": "centre", "args": ["ünïcödé — text", 0]}
+{"fn": "centre", "args": ["ünïcödé — text", 1]}
+{"fn": "centre", "args": ["ünïcödé — text", 5]}
+{"fn": "centre", "args": ["ünïcödé — text", 20]}
+{"fn": "centre", "args": ["ünïcödé — text", 48]}
+{"fn": "centre", "args": ["ünïcödé — text", 61]}
+{"fn": "centre", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 0]}
+{"fn": "centre", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 1]}
+{"fn": "centre", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 5]}
+{"fn": "centre", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 20]}
+{"fn": "centre", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 48]}
+{"fn": "centre", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 61]}
+{"fn": "centre", "args": ["  spaced  ", 0]}
+{"fn": "centre", "args": ["  spaced  ", 1]}
+{"fn": "centre", "args": ["  spaced  ", 5]}
+{"fn": "centre", "args": ["  spaced  ", 20]}
+{"fn": "centre", "args": ["  spaced  ", 48]}
+{"fn": "centre", "args": ["  spaced  ", 61]}
+{"fn": "centre", "args": ["Loading lyrics…", 0]}
+{"fn": "centre", "args": ["Loading lyrics…", 1]}
+{"fn": "centre", "args": ["Loading lyrics…", 5]}
+{"fn": "centre", "args": ["Loading lyrics…", 20]}
+{"fn": "centre", "args": ["Loading lyrics…", 48]}
+{"fn": "centre", "args": ["Loading lyrics…", 61]}
+{"fn": "marquee", "args": ["♪ [lyric video] time machine - mj apanay (ft. aren park)", 10, 0.0]}
+{"fn": "marquee", "args": ["♪ [lyric video] time machine - mj apanay (ft. aren park)", 10, 1.99]}
+{"fn": "marquee", "args": ["♪ [lyric video] time machine - mj apanay (ft. aren park)", 10, 2.0]}
+{"fn": "marquee", "args": ["♪ [lyric video] time machine - mj apanay (ft. aren park)", 10, 2.06]}
+{"fn": "marquee", "args": ["♪ [lyric video] time machine - mj apanay (ft. aren park)", 10, 3.0]}
+{"fn": "marquee", "args": ["♪ [lyric video] time machine - mj apanay (ft. aren park)", 10, 4.5]}
+{"fn": "marquee", "args": ["♪ [lyric video] time machine - mj apanay (ft. aren park)", 10, 5.999]}
+{"fn": "marquee", "args": ["♪ [lyric video] time machine - mj apanay (ft. aren park)", 10, 6.0]}
+{"fn": "marquee", "args": ["♪ [lyric video] time machine - mj apanay (ft. aren park)", 10, 7.25]}
+{"fn": "marquee", "args": ["♪ [lyric video] time machine - mj apanay (ft. aren park)", 10, 13.7]}
+{"fn": "marquee", "args": ["♪ [lyric video] time machine - mj apanay (ft. aren park)", 10, 100.0]}
+{"fn": "marquee", "args": ["♪ [lyric video] time machine - mj apanay (ft. aren park)", 10, 1234.5678]}
+{"fn": "marquee", "args": ["♪ [lyric video] time machine - mj apanay (ft. aren park)", 24, 0.0]}
+{"fn": "marquee", "args": ["♪ [lyric video] time machine - mj apanay (ft. aren park)", 24, 1.99]}
+{"fn": "marquee", "args": ["♪ [lyric video] time machine - mj apanay (ft. aren park)", 24, 2.0]}
+{"fn": "marquee", "args": ["♪ [lyric video] time machine - mj apanay (ft. aren park)", 24, 2.06]}
+{"fn": "marquee", "args": ["♪ [lyric video] time machine - mj apanay (ft. aren park)", 24, 3.0]}
+{"fn": "marquee", "args": ["♪ [lyric video] time machine - mj apanay (ft. aren park)", 24, 4.5]}
+{"fn": "marquee", "args": ["♪ [lyric video] time machine - mj apanay (ft. aren park)", 24, 5.999]}
+{"fn": "marquee", "args": ["♪ [lyric video] time machine - mj apanay (ft. aren park)", 24, 6.0]}
+{"fn": "marquee", "args": ["♪ [lyric video] time machine - mj apanay (ft. aren park)", 24, 7.25]}
+{"fn": "marquee", "args": ["♪ [lyric video] time machine - mj apanay (ft. aren park)", 24, 13.7]}
+{"fn": "marquee", "args": ["♪ [lyric video] time machine - mj apanay (ft. aren park)", 24, 100.0]}
+{"fn": "marquee", "args": ["♪ [lyric video] time machine - mj apanay (ft. aren park)", 24, 1234.5678]}
+{"fn": "marquee", "args": ["♪ [lyric video] time machine - mj apanay (ft. aren park)", 40, 0.0]}
+{"fn": "marquee", "args": ["♪ [lyric video] time machine - mj apanay (ft. aren park)", 40, 1.99]}
+{"fn": "marquee", "args": ["♪ [lyric video] time machine - mj apanay (ft. aren park)", 40, 2.0]}
+{"fn": "marquee", "args": ["♪ [lyric video] time machine - mj apanay (ft. aren park)", 40, 2.06]}
+{"fn": "marquee", "args": ["♪ [lyric video] time machine - mj apanay (ft. aren park)", 40, 3.0]}
+{"fn": "marquee", "args": ["♪ [lyric video] time machine - mj apanay (ft. aren park)", 40, 4.5]}
+{"fn": "marquee", "args": ["♪ [lyric video] time machine - mj apanay (ft. aren park)", 40, 5.999]}
+{"fn": "marquee", "args": ["♪ [lyric video] time machine - mj apanay (ft. aren park)", 40, 6.0]}
+{"fn": "marquee", "args": ["♪ [lyric video] time machine - mj apanay (ft. aren park)", 40, 7.25]}
+{"fn": "marquee", "args": ["♪ [lyric video] time machine - mj apanay (ft. aren park)", 40, 13.7]}
+{"fn": "marquee", "args": ["♪ [lyric video] time machine - mj apanay (ft. aren park)", 40, 100.0]}
+{"fn": "marquee", "args": ["♪ [lyric video] time machine - mj apanay (ft. aren park)", 40, 1234.5678]}
+{"fn": "marquee", "args": ["♪ [lyric video] time machine - mj apanay (ft. aren park)", 48, 0.0]}
+{"fn": "marquee", "args": ["♪ [lyric video] time machine - mj apanay (ft. aren park)", 48, 1.99]}
+{"fn": "marquee", "args": ["♪ [lyric video] time machine - mj apanay (ft. aren park)", 48, 2.0]}
+{"fn": "marquee", "args": ["♪ [lyric video] time machine - mj apanay (ft. aren park)", 48, 2.06]}
+{"fn": "marquee", "args": ["♪ [lyric video] time machine - mj apanay (ft. aren park)", 48, 3.0]}
+{"fn": "marquee", "args": ["♪ [lyric video] time machine - mj apanay (ft. aren park)", 48, 4.5]}
+{"fn": "marquee", "args": ["♪ [lyric video] time machine - mj apanay (ft. aren park)", 48, 5.999]}
+{"fn": "marquee", "args": ["♪ [lyric video] time machine - mj apanay (ft. aren park)", 48, 6.0]}
+{"fn": "marquee", "args": ["♪ [lyric video] time machine - mj apanay (ft. aren park)", 48, 7.25]}
+{"fn": "marquee", "args": ["♪ [lyric video] time machine - mj apanay (ft. aren park)", 48, 13.7]}
+{"fn": "marquee", "args": ["♪ [lyric video] time machine - mj apanay (ft. aren park)", 48, 100.0]}
+{"fn": "marquee", "args": ["♪ [lyric video] time machine - mj apanay (ft. aren park)", 48, 1234.5678]}
+{"fn": "marquee", "args": ["Stephanie Poetri - I Love You 3000 (Official Music Video)", 10, 0.0]}
+{"fn": "marquee", "args": ["Stephanie Poetri - I Love You 3000 (Official Music Video)", 10, 1.99]}
+{"fn": "marquee", "args": ["Stephanie Poetri - I Love You 3000 (Official Music Video)", 10, 2.0]}
+{"fn": "marquee", "args": ["Stephanie Poetri - I Love You 3000 (Official Music Video)", 10, 2.06]}
+{"fn": "marquee", "args": ["Stephanie Poetri - I Love You 3000 (Official Music Video)", 10, 3.0]}
+{"fn": "marquee", "args": ["Stephanie Poetri - I Love You 3000 (Official Music Video)", 10, 4.5]}
+{"fn": "marquee", "args": ["Stephanie Poetri - I Love You 3000 (Official Music Video)", 10, 5.999]}
+{"fn": "marquee", "args": ["Stephanie Poetri - I Love You 3000 (Official Music Video)", 10, 6.0]}
+{"fn": "marquee", "args": ["Stephanie Poetri - I Love You 3000 (Official Music Video)", 10, 7.25]}
+{"fn": "marquee", "args": ["Stephanie Poetri - I Love You 3000 (Official Music Video)", 10, 13.7]}
+{"fn": "marquee", "args": ["Stephanie Poetri - I Love You 3000 (Official Music Video)", 10, 100.0]}
+{"fn": "marquee", "args": ["Stephanie Poetri - I Love You 3000 (Official Music Video)", 10, 1234.5678]}
+{"fn": "marquee", "args": ["Stephanie Poetri - I Love You 3000 (Official Music Video)", 24, 0.0]}
+{"fn": "marquee", "args": ["Stephanie Poetri - I Love You 3000 (Official Music Video)", 24, 1.99]}
+{"fn": "marquee", "args": ["Stephanie Poetri - I Love You 3000 (Official Music Video)", 24, 2.0]}
+{"fn": "marquee", "args": ["Stephanie Poetri - I Love You 3000 (Official Music Video)", 24, 2.06]}
+{"fn": "marquee", "args": ["Stephanie Poetri - I Love You 3000 (Official Music Video)", 24, 3.0]}
+{"fn": "marquee", "args": ["Stephanie Poetri - I Love You 3000 (Official Music Video)", 24, 4.5]}
+{"fn": "marquee", "args": ["Stephanie Poetri - I Love You 3000 (Official Music Video)", 24, 5.999]}
+{"fn": "marquee", "args": ["Stephanie Poetri - I Love You 3000 (Official Music Video)", 24, 6.0]}
+{"fn": "marquee", "args": ["Stephanie Poetri - I Love You 3000 (Official Music Video)", 24, 7.25]}
+{"fn": "marquee", "args": ["Stephanie Poetri - I Love You 3000 (Official Music Video)", 24, 13.7]}
+{"fn": "marquee", "args": ["Stephanie Poetri - I Love You 3000 (Official Music Video)", 24, 100.0]}
+{"fn": "marquee", "args": ["Stephanie Poetri - I Love You 3000 (Official Music Video)", 24, 1234.5678]}
+{"fn": "marquee", "args": ["Stephanie Poetri - I Love You 3000 (Official Music Video)", 40, 0.0]}
+{"fn": "marquee", "args": ["Stephanie Poetri - I Love You 3000 (Official Music Video)", 40, 1.99]}
+{"fn": "marquee", "args": ["Stephanie Poetri - I Love You 3000 (Official Music Video)", 40, 2.0]}
+{"fn": "marquee", "args": ["Stephanie Poetri - I Love You 3000 (Official Music Video)", 40, 2.06]}
+{"fn": "marquee", "args": ["Stephanie Poetri - I Love You 3000 (Official Music Video)", 40, 3.0]}
+{"fn": "marquee", "args": ["Stephanie Poetri - I Love You 3000 (Official Music Video)", 40, 4.5]}
+{"fn": "marquee", "args": ["Stephanie Poetri - I Love You 3000 (Official Music Video)", 40, 5.999]}
+{"fn": "marquee", "args": ["Stephanie Poetri - I Love You 3000 (Official Music Video)", 40, 6.0]}
+{"fn": "marquee", "args": ["Stephanie Poetri - I Love You 3000 (Official Music Video)", 40, 7.25]}
+{"fn": "marquee", "args": ["Stephanie Poetri - I Love You 3000 (Official Music Video)", 40, 13.7]}
+{"fn": "marquee", "args": ["Stephanie Poetri - I Love You 3000 (Official Music Video)", 40, 100.0]}
+{"fn": "marquee", "args": ["Stephanie Poetri - I Love You 3000 (Official Music Video)", 40, 1234.5678]}
+{"fn": "marquee", "args": ["Stephanie Poetri - I Love You 3000 (Official Music Video)", 48, 0.0]}
+{"fn": "marquee", "args": ["Stephanie Poetri - I Love You 3000 (Official Music Video)", 48, 1.99]}
+{"fn": "marquee", "args": ["Stephanie Poetri - I Love You 3000 (Official Music Video)", 48, 2.0]}
+{"fn": "marquee", "args": ["Stephanie Poetri - I Love You 3000 (Official Music Video)", 48, 2.06]}
+{"fn": "marquee", "args": ["Stephanie Poetri - I Love You 3000 (Official Music Video)", 48, 3.0]}
+{"fn": "marquee", "args": ["Stephanie Poetri - I Love You 3000 (Official Music Video)", 48, 4.5]}
+{"fn": "marquee", "args": ["Stephanie Poetri - I Love You 3000 (Official Music Video)", 48, 5.999]}
+{"fn": "marquee", "args": ["Stephanie Poetri - I Love You 3000 (Official Music Video)", 48, 6.0]}
+{"fn": "marquee", "args": ["Stephanie Poetri - I Love You 3000 (Official Music Video)", 48, 7.25]}
+{"fn": "marquee", "args": ["Stephanie Poetri - I Love You 3000 (Official Music Video)", 48, 13.7]}
+{"fn": "marquee", "args": ["Stephanie Poetri - I Love You 3000 (Official Music Video)", 48, 100.0]}
+{"fn": "marquee", "args": ["Stephanie Poetri - I Love You 3000 (Official Music Video)", 48, 1234.5678]}
+{"fn": "marquee", "args": ["日本語のとても長いタイトルがここにありますよ本当に長い", 10, 0.0]}
+{"fn": "marquee", "args": ["日本語のとても長いタイトルがここにありますよ本当に長い", 10, 1.99]}
+{"fn": "marquee", "args": ["日本語のとても長いタイトルがここにありますよ本当に長い", 10, 2.0]}
+{"fn": "marquee", "args": ["日本語のとても長いタイトルがここにありますよ本当に長い", 10, 2.06]}
+{"fn": "marquee", "args": ["日本語のとても長いタイトルがここにありますよ本当に長い", 10, 3.0]}
+{"fn": "marquee", "args": ["日本語のとても長いタイトルがここにありますよ本当に長い", 10, 4.5]}
+{"fn": "marquee", "args": ["日本語のとても長いタイトルがここにありますよ本当に長い", 10, 5.999]}
+{"fn": "marquee", "args": ["日本語のとても長いタイトルがここにありますよ本当に長い", 10, 6.0]}
+{"fn": "marquee", "args": ["日本語のとても長いタイトルがここにありますよ本当に長い", 10, 7.25]}
+{"fn": "marquee", "args": ["日本語のとても長いタイトルがここにありますよ本当に長い", 10, 13.7]}
+{"fn": "marquee", "args": ["日本語のとても長いタイトルがここにありますよ本当に長い", 10, 100.0]}
+{"fn": "marquee", "args": ["日本語のとても長いタイトルがここにありますよ本当に長い", 10, 1234.5678]}
+{"fn": "marquee", "args": ["日本語のとても長いタイトルがここにありますよ本当に長い", 24, 0.0]}
+{"fn": "marquee", "args": ["日本語のとても長いタイトルがここにありますよ本当に長い", 24, 1.99]}
+{"fn": "marquee", "args": ["日本語のとても長いタイトルがここにありますよ本当に長い", 24, 2.0]}
+{"fn": "marquee", "args": ["日本語のとても長いタイトルがここにありますよ本当に長い", 24, 2.06]}
+{"fn": "marquee", "args": ["日本語のとても長いタイトルがここにありますよ本当に長い", 24, 3.0]}
+{"fn": "marquee", "args": ["日本語のとても長いタイトルがここにありますよ本当に長い", 24, 4.5]}
+{"fn": "marquee", "args": ["日本語のとても長いタイトルがここにありますよ本当に長い", 24, 5.999]}
+{"fn": "marquee", "args": ["日本語のとても長いタイトルがここにありますよ本当に長い", 24, 6.0]}
+{"fn": "marquee", "args": ["日本語のとても長いタイトルがここにありますよ本当に長い", 24, 7.25]}
+{"fn": "marquee", "args": ["日本語のとても長いタイトルがここにありますよ本当に長い", 24, 13.7]}
+{"fn": "marquee", "args": ["日本語のとても長いタイトルがここにありますよ本当に長い", 24, 100.0]}
+{"fn": "marquee", "args": ["日本語のとても長いタイトルがここにありますよ本当に長い", 24, 1234.5678]}
+{"fn": "marquee", "args": ["日本語のとても長いタイトルがここにありますよ本当に長い", 40, 0.0]}
+{"fn": "marquee", "args": ["日本語のとても長いタイトルがここにありますよ本当に長い", 40, 1.99]}
+{"fn": "marquee", "args": ["日本語のとても長いタイトルがここにありますよ本当に長い", 40, 2.0]}
+{"fn": "marquee", "args": ["日本語のとても長いタイトルがここにありますよ本当に長い", 40, 2.06]}
+{"fn": "marquee", "args": ["日本語のとても長いタイトルがここにありますよ本当に長い", 40, 3.0]}
+{"fn": "marquee", "args": ["日本語のとても長いタイトルがここにありますよ本当に長い", 40, 4.5]}
+{"fn": "marquee", "args": ["日本語のとても長いタイトルがここにありますよ本当に長い", 40, 5.999]}
+{"fn": "marquee", "args": ["日本語のとても長いタイトルがここにありますよ本当に長い", 40, 6.0]}
+{"fn": "marquee", "args": ["日本語のとても長いタイトルがここにありますよ本当に長い", 40, 7.25]}
+{"fn": "marquee", "args": ["日本語のとても長いタイトルがここにありますよ本当に長い", 40, 13.7]}
+{"fn": "marquee", "args": ["日本語のとても長いタイトルがここにありますよ本当に長い", 40, 100.0]}
+{"fn": "marquee", "args": ["日本語のとても長いタイトルがここにありますよ本当に長い", 40, 1234.5678]}
+{"fn": "marquee", "args": ["日本語のとても長いタイトルがここにありますよ本当に長い", 48, 0.0]}
+{"fn": "marquee", "args": ["日本語のとても長いタイトルがここにありますよ本当に長い", 48, 1.99]}
+{"fn": "marquee", "args": ["日本語のとても長いタイトルがここにありますよ本当に長い", 48, 2.0]}
+{"fn": "marquee", "args": ["日本語のとても長いタイトルがここにありますよ本当に長い", 48, 2.06]}
+{"fn": "marquee", "args": ["日本語のとても長いタイトルがここにありますよ本当に長い", 48, 3.0]}
+{"fn": "marquee", "args": ["日本語のとても長いタイトルがここにありますよ本当に長い", 48, 4.5]}
+{"fn": "marquee", "args": ["日本語のとても長いタイトルがここにありますよ本当に長い", 48, 5.999]}
+{"fn": "marquee", "args": ["日本語のとても長いタイトルがここにありますよ本当に長い", 48, 6.0]}
+{"fn": "marquee", "args": ["日本語のとても長いタイトルがここにありますよ本当に長い", 48, 7.25]}
+{"fn": "marquee", "args": ["日本語のとても長いタイトルがここにありますよ本当に長い", 48, 13.7]}
+{"fn": "marquee", "args": ["日本語のとても長いタイトルがここにありますよ本当に長い", 48, 100.0]}
+{"fn": "marquee", "args": ["日本語のとても長いタイトルがここにありますよ本当に長い", 48, 1234.5678]}
+{"fn": "marquee", "args": ["short", 10, 0.0]}
+{"fn": "marquee", "args": ["short", 10, 1.99]}
+{"fn": "marquee", "args": ["short", 10, 2.0]}
+{"fn": "marquee", "args": ["short", 10, 2.06]}
+{"fn": "marquee", "args": ["short", 10, 3.0]}
+{"fn": "marquee", "args": ["short", 10, 4.5]}
+{"fn": "marquee", "args": ["short", 10, 5.999]}
+{"fn": "marquee", "args": ["short", 10, 6.0]}
+{"fn": "marquee", "args": ["short", 10, 7.25]}
+{"fn": "marquee", "args": ["short", 10, 13.7]}
+{"fn": "marquee", "args": ["short", 10, 100.0]}
+{"fn": "marquee", "args": ["short", 10, 1234.5678]}
+{"fn": "marquee", "args": ["short", 24, 0.0]}
+{"fn": "marquee", "args": ["short", 24, 1.99]}
+{"fn": "marquee", "args": ["short", 24, 2.0]}
+{"fn": "marquee", "args": ["short", 24, 2.06]}
+{"fn": "marquee", "args": ["short", 24, 3.0]}
+{"fn": "marquee", "args": ["short", 24, 4.5]}
+{"fn": "marquee", "args": ["short", 24, 5.999]}
+{"fn": "marquee", "args": ["short", 24, 6.0]}
+{"fn": "marquee", "args": ["short", 24, 7.25]}
+{"fn": "marquee", "args": ["short", 24, 13.7]}
+{"fn": "marquee", "args": ["short", 24, 100.0]}
+{"fn": "marquee", "args": ["short", 24, 1234.5678]}
+{"fn": "marquee", "args": ["short", 40, 0.0]}
+{"fn": "marquee", "args": ["short", 40, 1.99]}
+{"fn": "marquee", "args": ["short", 40, 2.0]}
+{"fn": "marquee", "args": ["short", 40, 2.06]}
+{"fn": "marquee", "args": ["short", 40, 3.0]}
+{"fn": "marquee", "args": ["short", 40, 4.5]}
+{"fn": "marquee", "args": ["short", 40, 5.999]}
+{"fn": "marquee", "args": ["short", 40, 6.0]}
+{"fn": "marquee", "args": ["short", 40, 7.25]}
+{"fn": "marquee", "args": ["short", 40, 13.7]}
+{"fn": "marquee", "args": ["short", 40, 100.0]}
+{"fn": "marquee", "args": ["short", 40, 1234.5678]}
+{"fn": "marquee", "args": ["short", 48, 0.0]}
+{"fn": "marquee", "args": ["short", 48, 1.99]}
+{"fn": "marquee", "args": ["short", 48, 2.0]}
+{"fn": "marquee", "args": ["short", 48, 2.06]}
+{"fn": "marquee", "args": ["short", 48, 3.0]}
+{"fn": "marquee", "args": ["short", 48, 4.5]}
+{"fn": "marquee", "args": ["short", 48, 5.999]}
+{"fn": "marquee", "args": ["short", 48, 6.0]}
+{"fn": "marquee", "args": ["short", 48, 7.25]}
+{"fn": "marquee", "args": ["short", 48, 13.7]}
+{"fn": "marquee", "args": ["short", 48, 100.0]}
+{"fn": "marquee", "args": ["short", 48, 1234.5678]}
+{"fn": "parse_lrc", "args": ["[00:12.34]First line\n[00:15.00]Second line\n[01:02.5]Third"]}
+{"fn": "parse_lrc", "args": ["[ar:Artist]\n[ti:Title]\n[length:03:20]\n[00:00.00]\n[00:01.10]Hello [00:02.20]there"]}
+{"fn": "parse_lrc", "args": ["[00:05.00][00:30.00]Chorus line twice\n[00:10.00]Verse"]}
+{"fn": "parse_lrc", "args": ["[03:59.99]late\n[00:00.01]early\r\n[10:00]ten minutes\n[1:5]short stamps"]}
+{"fn": "parse_lrc", "args": ["no stamps at all\n\n[xx:yy]bad"]}
+{"fn": "parse_lrc", "args": ["[00:01.123]milli  spaces   inside  \n[00:02.5]   "]}
+{"fn": "parse_lrc", "args": [""]}
+{"fn": "parse_lrc", "args": ["[00:07.00]ünïcödé ♪ 日本語\n[00:08.00]— dash — line —"]}
+{"fn": "clean_title", "args": ["Dandelions - Ruth B | #coverbyfaithcns"]}
+{"fn": "clean_title", "args": ["[lyric video] time machine - mj apanay (ft. aren park)"]}
+{"fn": "clean_title", "args": ["Stephanie Poetri - I Love You 3000 (Official Music Video)"]}
+{"fn": "clean_title", "args": ["Ruth B. - Dandelions (Official Lyric Video) [HD]"]}
+{"fn": "clean_title", "args": ["Song Name feat. Someone Else"]}
+{"fn": "clean_title", "args": ["Song ft. X - Remix"]}
+{"fn": "clean_title", "args": ["Plain Title"]}
+{"fn": "clean_title", "args": ["Artist – Title (Audio)"]}
+{"fn": "clean_title", "args": ["Artist — Title [4K] MV"]}
+{"fn": "clean_title", "args": ["#tag only"]}
+{"fn": "clean_title", "args": ["(only parens)"]}
+{"fn": "clean_title", "args": ["Cover Me - Some Band"]}
+{"fn": "clean_title", "args": ["Lyrics of my life"]}
+{"fn": "clean_title", "args": ["Songs of Officialdom"]}
+{"fn": "clean_title", "args": [""]}
+{"fn": "clean_title", "args": ["  - weird - spacing -  "]}
+{"fn": "clean_title", "args": ["日本語 - タイトル (公式)"]}
+{"fn": "clean_title", "args": ["Video Killed the Radio Star"]}
+{"fn": "candidates", "args": ["Faith CNS", "Dandelions - Ruth B | #coverbyfaithcns"]}
+{"fn": "candidates", "args": ["Rick Astley", "Never Gonna Give You Up"]}
+{"fn": "candidates", "args": ["", "Artist - Song"]}
+{"fn": "candidates", "args": ["X", "A – B (Official)"]}
+{"fn": "candidates", "args": ["Y", ""]}
+{"fn": "candidates", "args": ["Z", "Same - Same"]}
+{"fn": "candidates", "args": ["Ruth B", "Ruth B - Dandelions"]}
+{"fn": "blocks_for", "args": [[[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], 1]}
+{"fn": "blocks_for", "args": [[[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], 3]}
+{"fn": "blocks_for", "args": [[[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], 7]}
+{"fn": "blocks_for", "args": [[[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], 12]}
+{"fn": "blocks_for", "args": [[[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], 20]}
+{"fn": "blocks_for", "args": [[[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], 30]}
+{"fn": "blocks_for", "args": [[[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], 48]}
+{"fn": "blocks_for", "args": [[[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], 80]}
+{"fn": "blocks_for", "args": [[[0, "well-known hyphenated-words break-here maybe"], [1, "supercalifragilisticexpialidocious-and-more-words"], [2, "tabs\there\tand\nnewlines"], [3, "   leading and trailing   "], [4, "a b c d e f g h i j k l m n o p"], [5, "—em—dash—words— and -- double"], [6, "x"], [7, "2-3 ranges 10-20 and e-mail"]], 1]}
+{"fn": "blocks_for", "args": [[[0, "well-known hyphenated-words break-here maybe"], [1, "supercalifragilisticexpialidocious-and-more-words"], [2, "tabs\there\tand\nnewlines"], [3, "   leading and trailing   "], [4, "a b c d e f g h i j k l m n o p"], [5, "—em—dash—words— and -- double"], [6, "x"], [7, "2-3 ranges 10-20 and e-mail"]], 3]}
+{"fn": "blocks_for", "args": [[[0, "well-known hyphenated-words break-here maybe"], [1, "supercalifragilisticexpialidocious-and-more-words"], [2, "tabs\there\tand\nnewlines"], [3, "   leading and trailing   "], [4, "a b c d e f g h i j k l m n o p"], [5, "—em—dash—words— and -- double"], [6, "x"], [7, "2-3 ranges 10-20 and e-mail"]], 7]}
+{"fn": "blocks_for", "args": [[[0, "well-known hyphenated-words break-here maybe"], [1, "supercalifragilisticexpialidocious-and-more-words"], [2, "tabs\there\tand\nnewlines"], [3, "   leading and trailing   "], [4, "a b c d e f g h i j k l m n o p"], [5, "—em—dash—words— and -- double"], [6, "x"], [7, "2-3 ranges 10-20 and e-mail"]], 12]}
+{"fn": "blocks_for", "args": [[[0, "well-known hyphenated-words break-here maybe"], [1, "supercalifragilisticexpialidocious-and-more-words"], [2, "tabs\there\tand\nnewlines"], [3, "   leading and trailing   "], [4, "a b c d e f g h i j k l m n o p"], [5, "—em—dash—words— and -- double"], [6, "x"], [7, "2-3 ranges 10-20 and e-mail"]], 20]}
+{"fn": "blocks_for", "args": [[[0, "well-known hyphenated-words break-here maybe"], [1, "supercalifragilisticexpialidocious-and-more-words"], [2, "tabs\there\tand\nnewlines"], [3, "   leading and trailing   "], [4, "a b c d e f g h i j k l m n o p"], [5, "—em—dash—words— and -- double"], [6, "x"], [7, "2-3 ranges 10-20 and e-mail"]], 30]}
+{"fn": "blocks_for", "args": [[[0, "well-known hyphenated-words break-here maybe"], [1, "supercalifragilisticexpialidocious-and-more-words"], [2, "tabs\there\tand\nnewlines"], [3, "   leading and trailing   "], [4, "a b c d e f g h i j k l m n o p"], [5, "—em—dash—words— and -- double"], [6, "x"], [7, "2-3 ranges 10-20 and e-mail"]], 48]}
+{"fn": "blocks_for", "args": [[[0, "well-known hyphenated-words break-here maybe"], [1, "supercalifragilisticexpialidocious-and-more-words"], [2, "tabs\there\tand\nnewlines"], [3, "   leading and trailing   "], [4, "a b c d e f g h i j k l m n o p"], [5, "—em—dash—words— and -- double"], [6, "x"], [7, "2-3 ranges 10-20 and e-mail"]], 80]}
+{"fn": "blocks_for", "args": [[], 1]}
+{"fn": "blocks_for", "args": [[], 3]}
+{"fn": "blocks_for", "args": [[], 7]}
+{"fn": "blocks_for", "args": [[], 12]}
+{"fn": "blocks_for", "args": [[], 20]}
+{"fn": "blocks_for", "args": [[], 30]}
+{"fn": "blocks_for", "args": [[], 48]}
+{"fn": "blocks_for", "args": [[], 80]}
+{"fn": "current_index", "args": [[[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], -1000]}
+{"fn": "current_index", "args": [[[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], 0]}
+{"fn": "current_index", "args": [[[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], 1249]}
+{"fn": "current_index", "args": [[[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], 1250]}
+{"fn": "current_index", "args": [[[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], 3749]}
+{"fn": "current_index", "args": [[[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], 3750]}
+{"fn": "current_index", "args": [[[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], 5999]}
+{"fn": "current_index", "args": [[[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], 99999]}
+{"fn": "current_index", "args": [[], 0]}
+{"fn": "scroll_target", "args": [[[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], -1, 48, 14]}
+{"fn": "scroll_target", "args": [[[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], -1, 20, 8]}
+{"fn": "scroll_target", "args": [[[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], -1, 30, 12]}
+{"fn": "scroll_target", "args": [[[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], -1, 60, 20]}
+{"fn": "scroll_target", "args": [[[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], -1, 10, 4]}
+{"fn": "scroll_target", "args": [[[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], 0, 48, 14]}
+{"fn": "scroll_target", "args": [[[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], 0, 20, 8]}
+{"fn": "scroll_target", "args": [[[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], 0, 30, 12]}
+{"fn": "scroll_target", "args": [[[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], 0, 60, 20]}
+{"fn": "scroll_target", "args": [[[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], 0, 10, 4]}
+{"fn": "scroll_target", "args": [[[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], 1, 48, 14]}
+{"fn": "scroll_target", "args": [[[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], 1, 20, 8]}
+{"fn": "scroll_target", "args": [[[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], 1, 30, 12]}
+{"fn": "scroll_target", "args": [[[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], 1, 60, 20]}
+{"fn": "scroll_target", "args": [[[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], 1, 10, 4]}
+{"fn": "scroll_target", "args": [[[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], 2, 48, 14]}
+{"fn": "scroll_target", "args": [[[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], 2, 20, 8]}
+{"fn": "scroll_target", "args": [[[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], 2, 30, 12]}
+{"fn": "scroll_target", "args": [[[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], 2, 60, 20]}
+{"fn": "scroll_target", "args": [[[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], 2, 10, 4]}
+{"fn": "scroll_target", "args": [[[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], 4, 48, 14]}
+{"fn": "scroll_target", "args": [[[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], 4, 20, 8]}
+{"fn": "scroll_target", "args": [[[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], 4, 30, 12]}
+{"fn": "scroll_target", "args": [[[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], 4, 60, 20]}
+{"fn": "scroll_target", "args": [[[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], 4, 10, 4]}
+{"fn": "scroll_target", "args": [[[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], 5, 48, 14]}
+{"fn": "scroll_target", "args": [[[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], 5, 20, 8]}
+{"fn": "scroll_target", "args": [[[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], 5, 30, 12]}
+{"fn": "scroll_target", "args": [[[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], 5, 60, 20]}
+{"fn": "scroll_target", "args": [[[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], 5, 10, 4]}
+{"fn": "ease", "args": [0.0, 0]}
+{"fn": "ease", "args": [0.0, 5]}
+{"fn": "ease", "args": [4.9, 5]}
+{"fn": "ease", "args": [4.96, 5]}
+{"fn": "ease", "args": [-3.0, 2]}
+{"fn": "ease", "args": [10.0, -2]}
+{"fn": "ease", "args": [2.5, 3]}
+{"fn": "ease", "args": [7.25, -1]}
+{"fn": "render", "args": [48, 14, "Song", "Artist", [[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], false, -1, -2, -4.0, 1.0, 0.0]}
+{"fn": "render", "args": [48, 14, "Song", "Artist", [[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], false, 0, -1, -3.5, 0.0, 0.0]}
+{"fn": "render", "args": [48, 14, "Song", "Artist", [[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], false, 2, 1, 0.5, 0.1, 0.0]}
+{"fn": "render", "args": [48, 14, "Song", "Artist", [[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], false, 2, 1, 1.5, 0.2, 0.0]}
+{"fn": "render", "args": [48, 14, "Song", "Artist", [[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], false, 2, 1, 2.5, 0.35, 0.0]}
+{"fn": "render", "args": [48, 14, "Song", "Artist", [[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], false, 4, 2, 3.7, 1.0, 0.0]}
+{"fn": "render", "args": [48, 14, "Song", "Artist", [[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], false, 5, 4, 12.49, 0.05, 0.0]}
+{"fn": "render", "args": [48, 14, "Song", "Artist", [[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], false, 1, 0, -2.5, 0.4, 0.0]}
+{"fn": "render", "args": [20, 8, "Song", "Artist", [[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], false, -1, -2, -4.0, 1.0, 0.0]}
+{"fn": "render", "args": [20, 8, "Song", "Artist", [[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], false, 0, -1, -3.5, 0.0, 0.0]}
+{"fn": "render", "args": [20, 8, "Song", "Artist", [[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], false, 2, 1, 0.5, 0.1, 0.0]}
+{"fn": "render", "args": [20, 8, "Song", "Artist", [[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], false, 2, 1, 1.5, 0.2, 0.0]}
+{"fn": "render", "args": [20, 8, "Song", "Artist", [[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], false, 2, 1, 2.5, 0.35, 0.0]}
+{"fn": "render", "args": [20, 8, "Song", "Artist", [[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], false, 4, 2, 3.7, 1.0, 0.0]}
+{"fn": "render", "args": [20, 8, "Song", "Artist", [[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], false, 5, 4, 12.49, 0.05, 0.0]}
+{"fn": "render", "args": [20, 8, "Song", "Artist", [[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], false, 1, 0, -2.5, 0.4, 0.0]}
+{"fn": "render", "args": [30, 12, "Song", "Artist", [[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], false, -1, -2, -4.0, 1.0, 0.0]}
+{"fn": "render", "args": [30, 12, "Song", "Artist", [[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], false, 0, -1, -3.5, 0.0, 0.0]}
+{"fn": "render", "args": [30, 12, "Song", "Artist", [[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], false, 2, 1, 0.5, 0.1, 0.0]}
+{"fn": "render", "args": [30, 12, "Song", "Artist", [[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], false, 2, 1, 1.5, 0.2, 0.0]}
+{"fn": "render", "args": [30, 12, "Song", "Artist", [[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], false, 2, 1, 2.5, 0.35, 0.0]}
+{"fn": "render", "args": [30, 12, "Song", "Artist", [[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], false, 4, 2, 3.7, 1.0, 0.0]}
+{"fn": "render", "args": [30, 12, "Song", "Artist", [[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], false, 5, 4, 12.49, 0.05, 0.0]}
+{"fn": "render", "args": [30, 12, "Song", "Artist", [[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], false, 1, 0, -2.5, 0.4, 0.0]}
+{"fn": "render", "args": [10, 6, "Song", "Artist", [[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], false, -1, -2, -4.0, 1.0, 0.0]}
+{"fn": "render", "args": [10, 6, "Song", "Artist", [[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], false, 0, -1, -3.5, 0.0, 0.0]}
+{"fn": "render", "args": [10, 6, "Song", "Artist", [[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], false, 2, 1, 0.5, 0.1, 0.0]}
+{"fn": "render", "args": [10, 6, "Song", "Artist", [[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], false, 2, 1, 1.5, 0.2, 0.0]}
+{"fn": "render", "args": [10, 6, "Song", "Artist", [[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], false, 2, 1, 2.5, 0.35, 0.0]}
+{"fn": "render", "args": [10, 6, "Song", "Artist", [[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], false, 4, 2, 3.7, 1.0, 0.0]}
+{"fn": "render", "args": [10, 6, "Song", "Artist", [[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], false, 5, 4, 12.49, 0.05, 0.0]}
+{"fn": "render", "args": [10, 6, "Song", "Artist", [[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], false, 1, 0, -2.5, 0.4, 0.0]}
+{"fn": "render", "args": [24, 10, "A very long video title [Official Music Video] (ft. someone)", "Somebody With A Long Name Here", [[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], false, 2, 1, 1.0, 1.0, 0.0]}
+{"fn": "render", "args": [24, 10, "A very long video title [Official Music Video] (ft. someone)", "Somebody With A Long Name Here", [[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], false, 2, 1, 1.0, 1.0, 2.5]}
+{"fn": "render", "args": [24, 10, "A very long video title [Official Music Video] (ft. someone)", "Somebody With A Long Name Here", [[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], false, 2, 1, 1.0, 1.0, 3.3]}
+{"fn": "render", "args": [24, 10, "A very long video title [Official Music Video] (ft. someone)", "Somebody With A Long Name Here", [[0, "Intro ♪"], [1500, "Never gonna give you up"], [4000, "Never gonna let you down — ünïcödé 日本語"], [6000, ""], [9000, "A very long line that will certainly need to be wrapped across more than one row of the panel"], [12000, "End"]], false, 2, 1, 1.0, 1.0, 9.0]}
+{"fn": "render", "args": [48, 14, "Song", "Artist", null, true, -2, -2, 0.0, 0.0, 0.0]}
+{"fn": "render", "args": [48, 14, "Song", "", null, false, -2, -2, 0.0, 0.0, 0.0]}
+{"fn": "render", "args": [48, 14, "Song", "Artist", [], false, -2, -2, 0.0, 0.0, 0.0]}
+{"fn": "render", "args": [48, 14, "", "", [], true, -2, -2, 0.0, 0.0, 0.0]}
+{"fn": "render", "args": [30, 12, "日本語", "アーティスト", [[0, "well-known hyphenated-words break-here maybe"], [1, "supercalifragilisticexpialidocious-and-more-words"], [2, "tabs\there\tand\nnewlines"], [3, "   leading and trailing   "], [4, "a b c d e f g h i j k l m n o p"], [5, "—em—dash—words— and -- double"], [6, "x"], [7, "2-3 ranges 10-20 and e-mail"]], false, 3, 2, 2.0, 0.17, 1.0]}
+{"fn": "clean_title", "args": ["Song (OFFİCİAL VIDEO)"]}
+{"fn": "candidates", "args": ["Some Artist", "Song (OFFİCİAL VIDEO)"]}
+{"fn": "clean_title", "args": ["Song Ofﬁcial Video"]}
+{"fn": "candidates", "args": ["Some Artist", "Song Ofﬁcial Video"]}
+{"fn": "clean_title", "args": ["Song K-pop MV"]}
+{"fn": "candidates", "args": ["Some Artist", "Song K-pop MV"]}
+{"fn": "clean_title", "args": ["Artist - Title"]}
+{"fn": "candidates", "args": ["Some Artist", "Artist - Title"]}
+{"fn": "clean_title", "args": ["Song ４Ｋ ＨＤ"]}
+{"fn": "candidates", "args": ["Some Artist", "Song ４Ｋ ＨＤ"]}
+{"fn": "clean_title", "args": ["Song‍ - Title"]}
+{"fn": "candidates", "args": ["Some Artist", "Song‍ - Title"]}
+{"fn": "clean_title", "args": ["Lyrıcs of Life"]}
+{"fn": "candidates", "args": ["Some Artist", "Lyrıcs of Life"]}
+{"fn": "clean_title", "args": ["Song lyrics"]}
+{"fn": "candidates", "args": ["Some Artist", "Song lyrics"]}
+{"fn": "clean_title", "args": ["Song LYRICS video"]}
+{"fn": "candidates", "args": ["Some Artist", "Song LYRICS video"]}
+{"fn": "clean_title", "args": ["Song Audio only"]}
+{"fn": "candidates", "args": ["Some Artist", "Song Audio only"]}
+{"fn": "clean_title", "args": ["Song (Live) [Remastered 2021]"]}
+{"fn": "candidates", "args": ["Some Artist", "Song (Live) [Remastered 2021]"]}
+{"fn": "clean_title", "args": ["Title　-　Artist"]}
+{"fn": "candidates", "args": ["Some Artist", "Title　-　Artist"]}
+{"fn": "clean_title", "args": ["Artist - Title\tfeat.\tSomeone"]}
+{"fn": "candidates", "args": ["Some Artist", "Artist - Title\tfeat.\tSomeone"]}
+{"fn": "clean_title", "args": ["Artist - Title FT. X"]}
+{"fn": "candidates", "args": ["Some Artist", "Artist - Title FT. X"]}
+{"fn": "clean_title", "args": ["Artist - Title featuring Y"]}
+{"fn": "candidates", "args": ["Some Artist", "Artist - Title featuring Y"]}
+{"fn": "clean_title", "args": ["Song #1 hit #2026"]}
+{"fn": "candidates", "args": ["Some Artist", "Song #1 hit #2026"]}
+{"fn": "clean_title", "args": ["Song | part | two"]}
+{"fn": "candidates", "args": ["Some Artist", "Song | part | two"]}
+{"fn": "clean_title", "args": ["Song (unclosed paren"]}
+{"fn": "candidates", "args": ["Some Artist", "Song (unclosed paren"]}
+{"fn": "clean_title", "args": ["Song ]weird[ brackets"]}
+{"fn": "candidates", "args": ["Some Artist", "Song ]weird[ brackets"]}
+{"fn": "clean_title", "args": ["café - naïve (Official)"]}
+{"fn": "candidates", "args": ["Some Artist", "café - naïve (Official)"]}
+{"fn": "clean_title", "args": ["Ünlü Şarkı - Türkçe İsim"]}
+{"fn": "candidates", "args": ["Some Artist", "Ünlü Şarkı - Türkçe İsim"]}
+{"fn": "clean_title", "args": ["Song hd remaster"]}
+{"fn": "candidates", "args": ["Some Artist", "Song hd remaster"]}
+{"fn": "clean_title", "args": ["The Video Game Song"]}
+{"fn": "candidates", "args": ["Some Artist", "The Video Game Song"]}
+{"fn": "clean_title", "args": ["Songs of 4k Days"]}
+{"fn": "candidates", "args": ["Some Artist", "Songs of 4k Days"]}
+{"fn": "parse_lrc", "args": ["[٠٠:١٢.٠٠]arabic-indic digits"]}
+{"fn": "parse_lrc", "args": ["[०१:०५.५]devanagari"]}
+{"fn": "parse_lrc", "args": ["[00:１２.00]fullwidth"]}
+{"fn": "parse_lrc", "args": ["[00:12.]trailing dot"]}
+{"fn": "parse_lrc", "args": ["[00:12.5.6]two dots"]}
+{"fn": "parse_lrc", "args": ["[-1:00]negative"]}
+{"fn": "parse_lrc", "args": ["[999:59.999]huge minutes"]}
+{"fn": "parse_lrc", "args": ["[00:00.000001]tiny"]}
+{"fn": "parse_lrc", "args": ["[00:12.34]a[00:13.00]b[bad]c"]}
+{"fn": "parse_lrc", "args": ["[00:01] nbsp text "]}
+{"fn": "blocks_for", "args": [[[0, "no break here at all please"], [1, "em space split"], [2, "soft­hyphen­word"], [3, "under_score_words_are_long_too"], [4, "--leading-dashes and trailing--"], [5, "a-b-c-d-e-f-g-h-i-j-k"], [6, "\u000bvt\fff\rcr"]], 1]}
+{"fn": "blocks_for", "args": [[[0, "no break here at all please"], [1, "em space split"], [2, "soft­hyphen­word"], [3, "under_score_words_are_long_too"], [4, "--leading-dashes and trailing--"], [5, "a-b-c-d-e-f-g-h-i-j-k"], [6, "\u000bvt\fff\rcr"]], 4]}
+{"fn": "blocks_for", "args": [[[0, "no break here at all please"], [1, "em space split"], [2, "soft­hyphen­word"], [3, "under_score_words_are_long_too"], [4, "--leading-dashes and trailing--"], [5, "a-b-c-d-e-f-g-h-i-j-k"], [6, "\u000bvt\fff\rcr"]], 6]}
+{"fn": "blocks_for", "args": [[[0, "no break here at all please"], [1, "em space split"], [2, "soft­hyphen­word"], [3, "under_score_words_are_long_too"], [4, "--leading-dashes and trailing--"], [5, "a-b-c-d-e-f-g-h-i-j-k"], [6, "\u000bvt\fff\rcr"]], 10]}
+{"fn": "blocks_for", "args": [[[0, "no break here at all please"], [1, "em space split"], [2, "soft­hyphen­word"], [3, "under_score_words_are_long_too"], [4, "--leading-dashes and trailing--"], [5, "a-b-c-d-e-f-g-h-i-j-k"], [6, "\u000bvt\fff\rcr"]], 16]}
+{"fn": "blocks_for", "args": [[[0, "no break here at all please"], [1, "em space split"], [2, "soft­hyphen­word"], [3, "under_score_words_are_long_too"], [4, "--leading-dashes and trailing--"], [5, "a-b-c-d-e-f-g-h-i-j-k"], [6, "\u000bvt\fff\rcr"]], 25]}
+{"fn": "centre", "args": ["a b", 3]}
+{"fn": "centre", "args": ["a b", 10]}
+{"fn": "marquee", "args": ["a ba ba ba ba ba ba ba b", 10, 2.5]}
+{"fn": "centre", "args": ["​", 3]}
+{"fn": "centre", "args": ["​", 10]}
+{"fn": "marquee", "args": ["​​​​​​​​", 10, 2.5]}
+{"fn": "centre", "args": ["é", 3]}
+{"fn": "centre", "args": ["é", 10]}
+{"fn": "marquee", "args": ["éééééééé", 10, 2.5]}
+{"fn": "centre", "args": ["👍🏽 emoji", 3]}
+{"fn": "centre", "args": ["👍🏽 emoji", 10]}
+{"fn": "marquee", "args": ["👍🏽 emoji👍🏽 emoji👍🏽 emoji👍🏽 emoji👍🏽 emoji👍🏽 emoji👍🏽 emoji👍🏽 emoji", 10, 2.5]}
+{"fn": "centre", "args": ["ﾊﾝｶｸ", 3]}
+{"fn": "centre", "args": ["ﾊﾝｶｸ", 10]}
+{"fn": "marquee", "args": ["ﾊﾝｶｸﾊﾝｶｸﾊﾝｶｸﾊﾝｶｸﾊﾝｶｸﾊﾝｶｸﾊﾝｶｸﾊﾝｶｸ", 10, 2.5]}

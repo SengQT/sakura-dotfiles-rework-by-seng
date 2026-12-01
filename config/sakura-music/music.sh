@@ -4,6 +4,14 @@
 # Started from hyprland.lua. Polls all MPRIS players twice a second.
 DIR="$HOME/.config/sakura-music"
 
+# Lyrics renderer: the Rust port (~/.local/bin/sakura-lyrics, ~10x less CPU) when installed,
+# else the Python original. SAKURA_LYRICS=python forces Python (kill switch).
+if [[ "${SAKURA_LYRICS:-}" != python ]] && command -v sakura-lyrics >/dev/null; then
+    LYRICS_CMD=(sakura-lyrics)
+else
+    LYRICS_CMD=(python3 -u "$DIR/lyrics.py")
+fi
+
 # Layout (pixels). Visualizer: wide band across the middle of the screen.
 CAVA_TOP=330; CAVA_BOTTOM=110; CAVA_SIDES=60
 # Lyrics: glass panel centred horizontally, just under the desktop clock.
@@ -28,7 +36,7 @@ start() {
         -o background=#2e3644 -o background_opacity=0.55 \
         -o font_size=15 -o window_padding_width=22 \
         -o cursor_shape=beam -o cursor_beam_thickness=0 \
-        python3 -u "$DIR/lyrics.py" >/dev/null 2>&1 &
+        "${LYRICS_CMD[@]}" >/dev/null 2>&1 &
 }
 
 stop() {

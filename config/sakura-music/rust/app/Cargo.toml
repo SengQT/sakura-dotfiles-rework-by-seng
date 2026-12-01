@@ -1,0 +1,29 @@
+[package]
+name = "sakura-lyrics"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+publish = false
+description = "Spotify-style synced lyrics for a kitty panel (Rust port of lyrics.py)"
+
+[[bin]]
+name = "sakura-lyrics"
+path = "src/main.rs"
+
+[dependencies]
+fancy-regex = "0.14"
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+sha1_smol = "1"
+terminal_size = "0.4"
+ureq = { version = "2", default-features = false, features = ["tls", "json"] }
+zbus = { version = "5", default-features = false, features = ["blocking-api", "async-io"] }
+
+[profile.release]
+lto = true
+codegen-units = 1
+opt-level = "s"
+strip = true
+panic = "abort"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }

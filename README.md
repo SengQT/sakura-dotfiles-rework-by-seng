@@ -74,6 +74,7 @@ It asks before every step — press **Enter** for yes, **n** to skip:
 | **Wallpapers** | Downloads `pixel_sakura.gif` + `pixel_sakura_static.png` into `~/Pictures/wallpapers/` |
 | **Login screen** | Installs sddm-astronaut-theme, selects the `pixel_sakura` style, and makes **SDDM** your login screen (replacing GDM / cosmic-greeter / whatever you had) |
 | **Dock** | Copies the pinned-apps list to `~/.cache/nwg-dock-pinned` |
+| **Lyrics** | Builds `sakura-lyrics`, the Rust lyrics panel (a gated port of `lyrics.py`: same output, ~10× less CPU), into `~/.local/bin` |
 | **rEFInd** *(optional)* | Installs the rEFInd boot menu with the Pixel Sakura theme (in the style of rEFInd-minimal): soft sakura gradient, flat slate logos, frosted shadowed selection card, names at the bottom centre, slate restart/shut-down buttons, exactly two entries (ARCHLINUX + WINDOWS, auto-detected even on another drive), no firmware button, 20 s timeout. Asks again before touching the boot loader. Re-run just this part any time with `refind/install-refind-theme.sh`. |
 
 Non-interactive options:
@@ -84,7 +85,7 @@ Non-interactive options:
 ./install.sh refind                    # just the boot menu
 ```
 
-Step names: `packages` `dotfiles` `wallpaper` `greeter` `dock` `refind`
+Step names: `packages` `dotfiles` `wallpaper` `greeter` `dock` `lyrics` `refind`
 
 ### 4. Reboot
 

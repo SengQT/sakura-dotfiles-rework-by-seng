@@ -27,22 +27,23 @@ EDGE_ROWS = 3                     # rows over which lines fade out at the top/bo
 
 def fg(c): return f'\x1b[38;2;{c[0]};{c[1]};{c[2]}m'
 def mix(a, b, t): return tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(3))
-def centre(text, cols): return ' ' * max(0, (cols - len(text)) // 2) + text
+def centre(text: str, cols: int) -> str: return ' ' * max(0, (cols - len(text)) // 2) + text
 
 MARQUEE_PAUSE = 2.0      # seconds to rest at the start and at the end
 MARQUEE_SPEED = 8.0      # characters per second
-def marquee(text, cols, since):
-    """Text that fits is returned as-is; longer text rests, scrolls to its end, rests, repeats."""
+def marquee(text: str, cols: int, elapsed: float) -> str:
+    """Text that fits is returned as-is; longer text rests, scrolls to its end, rests, repeats.
+    `elapsed` = seconds since the text was first shown."""
     over = len(text) - cols
     if over <= 0:
         return text
     scroll = over / MARQUEE_SPEED
-    t = (time.monotonic() - since) % (MARQUEE_PAUSE * 2 + scroll)
+    t = elapsed % (MARQUEE_PAUSE * 2 + scroll)
     off = 0 if t < MARQUEE_PAUSE else min(over, int((t - MARQUEE_PAUSE) * MARQUEE_SPEED))
     return text[off:off + cols]
 
 # ------------------------------------------------------------------ lyrics
-def parse_lrc(lrc):
+def parse_lrc(lrc: str) -> list:
     out = []
     for raw in lrc.splitlines():
         stamps = re.findall(r'\[(\d+):(\d+(?:\.\d+)?)\]', raw)
@@ -56,7 +57,7 @@ def http_json(url):
     with urllib.request.urlopen(req, timeout=6) as r:
         return json.load(r)
 
-def clean_title(t):
+def clean_title(t: str) -> str:
     """Strip YouTube-style noise: '| ...', #tags, (Official Video), [Lyrics], feat. ..."""
     t = t.split('|')[0]
     t = re.sub(r'#\S+', '', t)
@@ -65,7 +66,7 @@ def clean_title(t):
     t = re.sub(r'\s+(ft\.?|feat\.?|featuring)\s.*$', '', t, flags=re.I)
     return re.sub(r'\s+', ' ', t).strip(' -–—')
 
-def candidates(artist, title):
+def candidates(artist: str, title: str) -> tuple:
     """(artist, title) pairs to try, most likely first."""
     out = [(artist, title)]
     ct = clean_title(title)
@@ -158,7 +159,7 @@ def poll():
         time.sleep(0.2)
 
 # ------------------------------------------------------------------ drawing
-def blocks_for(lines, width):
+def blocks_for(lines: list, width: int) -> list:
     """Wrap each lyric line; returns list of (first_row, [rows]) with 1 blank row between lines."""
     out, row = [], 0
     for _, text in lines:
@@ -166,6 +167,68 @@ def blocks_for(lines, width):
         out.append((row, wrapped))
         row += len(wrapped) + 1
     return out
+
+def current_index(lines: list, pos: int) -> int:
+    """Index of the line being sung at `pos` ms (-1 before the first line)."""
+    idx = -1
+    for i, (ms, _) in enumerate(lines):
+        if ms <= pos + LEAD_MS: idx = i
+        else: break
+    return idx
+
+def scroll_target(lines: list, idx: int, cols: int, rows: int) -> int:
+    """Scroll offset (rows) that puts line `idx` a third of the way down the lyrics area."""
+    blocks = blocks_for(lines, cols)
+    anchor = max(1, (rows - 3) // 3)
+    return (blocks[idx][0] if idx >= 0 else 0) - anchor
+
+def ease(disp: float, target: int) -> float:
+    """One animation step of the push-up scroll."""
+    disp += (target - disp) * 0.30
+    if abs(target - disp) < 0.05: disp = target
+    return disp
+
+def render(cols: int, rows: int, title: str, artist: str, lines: list | None, loading: bool,
+           idx: int, prev_idx: int, disp: float, fade_elapsed: float, marquee_elapsed: float) -> str:
+    """One whole frame (ANSI text) for the given state. Pure: no clock, no I/O."""
+    screen = [''] * rows
+    head = f'{fg(C_TITLE)}\x1b[1m' + centre(marquee(f'♪ {title}', cols, marquee_elapsed), cols) + '\x1b[22m'
+    screen[0] = head
+    if artist:
+        screen[1] = fg(C_ARTIST) + centre(marquee(artist, cols, marquee_elapsed), cols)
+    top = 3                                  # first row of the lyrics area
+    area = rows - top
+    if lines:
+        blocks = blocks_for(lines, cols)
+        off = round(disp)
+        fade = min(1.0, fade_elapsed / 0.35)
+        fade = fade * fade * (3 - 2 * fade)          # smoothstep
+        for i, (r0, wrapped) in enumerate(blocks):
+            d = i - idx
+            # 1) base colour + transition: new line fades in, previous line fades out
+            if i == idx:
+                col, bold = mix(C_NEXT, C_CUR, fade), True
+            elif i == prev_idx and fade < 1:
+                col, bold = mix(C_CUR, C_PAST, fade), False
+            elif i < idx:
+                col, bold = C_PAST, False
+            else:
+                col, bold = C_NEXT, False
+            # 2) distance fade: further from the current line = fainter
+            if d != 0:
+                strength = (0.85 if d > 0 else 0.80) - 0.17 * (abs(d) - 1)
+                col = mix(C_GLASS, col, max(0.18, strength))
+            for j, text in enumerate(wrapped):
+                y = top + r0 + j - off
+                if top <= y < rows:
+                    # 3) edge fade: melt away near the top and bottom of the area
+                    edge = min((y - top + 1) / EDGE_ROWS, (rows - y) / EDGE_ROWS, 1.0)
+                    c = mix(C_GLASS, col, max(0.0, edge))
+                    screen[y] = fg(c) + ('\x1b[1m' if bold else '') + centre(text, cols) + '\x1b[22m'
+    else:
+        msg = 'Loading lyrics…' if (loading or lines is None) else 'No synced lyrics for this song'
+        screen[top + max(0, area // 3)] = fg(C_ARTIST) + centre(msg, cols)
+    return '\x1b[H' + '\r\n'.join('\x1b[2K' + s + '\x1b[0m' for s in screen)
 
 def main():
     sys.stdout.write('\x1b[?25l\x1b[?7l\x1b[2J')   # hide cursor, no auto-wrap, clear
@@ -179,56 +242,16 @@ def main():
         with lock:
             title, artist, lines, loading = S['title'], S['artist'], S['lines'], S['loading']
             pos = S['pos_ms'] + (int((time.monotonic() - S['pos_at']) * 1000) if S['playing'] else 0)
-        screen = [''] * rows
         if (title, artist) != track_shown:
             track_shown, track_since = (title, artist), time.monotonic()
-        head = f'{fg(C_TITLE)}\x1b[1m' + centre(marquee(f'♪ {title}', cols, track_since), cols) + '\x1b[22m'
-        screen[0] = head
-        if artist:
-            screen[1] = fg(C_ARTIST) + centre(marquee(artist, cols, track_since), cols)
-        top = 3                                  # first row of the lyrics area
-        area = rows - top
         if lines:
-            idx = -1
-            for i, (ms, _) in enumerate(lines):
-                if ms <= pos + LEAD_MS: idx = i
-                else: break
+            idx = current_index(lines, pos)
             if idx != cur_idx:
                 prev_idx, cur_idx, changed_at = cur_idx, idx, time.monotonic()
-            blocks = blocks_for(lines, cols)
-            anchor = max(1, area // 3)           # current line sits a third of the way down
-            target = (blocks[idx][0] if idx >= 0 else 0) - anchor
-            disp += (target - disp) * 0.30       # ease: the push-up effect
-            if abs(target - disp) < 0.05: disp = target
-            off = round(disp)
-            fade = min(1.0, (time.monotonic() - changed_at) / 0.35)
-            fade = fade * fade * (3 - 2 * fade)          # smoothstep
-            for i, (r0, wrapped) in enumerate(blocks):
-                d = i - idx
-                # 1) base colour + transition: new line fades in, previous line fades out
-                if i == idx:
-                    col, bold = mix(C_NEXT, C_CUR, fade), True
-                elif i == prev_idx and fade < 1:
-                    col, bold = mix(C_CUR, C_PAST, fade), False
-                elif i < idx:
-                    col, bold = C_PAST, False
-                else:
-                    col, bold = C_NEXT, False
-                # 2) distance fade: further from the current line = fainter
-                if d != 0:
-                    strength = (0.85 if d > 0 else 0.80) - 0.17 * (abs(d) - 1)
-                    col = mix(C_GLASS, col, max(0.18, strength))
-                for j, text in enumerate(wrapped):
-                    y = top + r0 + j - off
-                    if top <= y < rows:
-                        # 3) edge fade: melt away near the top and bottom of the area
-                        edge = min((y - top + 1) / EDGE_ROWS, (rows - y) / EDGE_ROWS, 1.0)
-                        c = mix(C_GLASS, col, max(0.0, edge))
-                        screen[y] = fg(c) + ('\x1b[1m' if bold else '') + centre(text, cols) + '\x1b[22m'
-        else:
-            msg = 'Loading lyrics…' if (loading or lines is None) else 'No synced lyrics for this song'
-            screen[top + max(0, area // 3)] = fg(C_ARTIST) + centre(msg, cols)
-        frame = '\x1b[H' + '\r\n'.join('\x1b[2K' + s + '\x1b[0m' for s in screen)
+            disp = ease(disp, scroll_target(lines, idx, cols, rows))
+        now = time.monotonic()
+        frame = render(cols, rows, title, artist, lines, loading,
+                       cur_idx, prev_idx, disp, now - changed_at, now - track_since)
         if frame != last_frame:
             sys.stdout.write(frame); sys.stdout.flush(); last_frame = frame
         time.sleep(1 / FPS)
