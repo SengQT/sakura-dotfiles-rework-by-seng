@@ -2,42 +2,128 @@
 //! `port::render` still matches exactly):
 //! * lyrics glide: a line between two rows is drawn in both, brightness split by how far it
 //!   has moved, so the push-up looks continuous instead of jumping a row at a time;
-//! * the title/artist marquee loops continuously (`text • text …`) with a rest at the start
-//!   of each loop, instead of scrolling to the end and snapping back.
+//! * text is measured in terminal cells (CJK = 2), so Korean/Japanese/Chinese lines centre
+//!   and wrap correctly;
+//! * no scrolling title: the panel widens to fit it (main.rs), and only a title too long for
+//!   the widest panel is cut with "…".
 
 use crate::port::{self, C_ARTIST, C_CUR, C_GLASS, C_NEXT, C_PAST, C_TITLE, EDGE_ROWS, Rgb};
 use serde_json::Value;
 
-const MARQUEE_PAUSE: f64 = 2.0; // seconds of rest at the start of every loop
-const MARQUEE_SPEED: f64 = 9.0; // characters per second
-const MARQUEE_GAP: &str = "   •   ";
+/// Terminal cells a character takes: 2 for East Asian wide/fullwidth and emoji, 0 for
+/// combining marks and zero-width characters, else 1.
+fn char_width(c: char) -> i64 {
+    match c as u32 {
+        0x0300..=0x036F | 0x200B..=0x200F | 0xFE00..=0xFE0F | 0x20D0..=0x20FF => 0,
+        0x1100..=0x115F
+        | 0x2E80..=0x303E
+        | 0x3041..=0x33FF
+        | 0x3400..=0x4DBF
+        | 0x4E00..=0x9FFF
+        | 0xA000..=0xA4CF
+        | 0xA960..=0xA97F
+        | 0xAC00..=0xD7A3
+        | 0xF900..=0xFAFF
+        | 0xFE30..=0xFE4F
+        | 0xFF00..=0xFF60
+        | 0xFFE0..=0xFFE6
+        | 0x1F300..=0x1F64F
+        | 0x1F900..=0x1F9FF
+        | 0x20000..=0x3FFFD => 2,
+        _ => 1,
+    }
+}
+
+pub fn width(text: &str) -> i64 {
+    text.chars().map(char_width).sum()
+}
 
 fn centre(text: &str, cols: i64) -> String {
-    let pad = port::floor_div(cols - port::chars_len(text), 2).max(0);
+    let pad = port::floor_div(cols - width(text), 2).max(0);
     " ".repeat(pad as usize) + text
 }
 
-/// Seamless looping marquee: text that fits is returned as-is.
-pub fn marquee(text: &str, cols: i64, elapsed: f64) -> String {
-    let n = port::chars_len(text);
-    if n <= cols || cols <= 0 {
+/// `text` cut to `cols` cells, ending in "…" when it had to be cut.
+pub fn fit(text: &str, cols: i64) -> String {
+    if width(text) <= cols {
         return text.to_owned();
     }
-    let looped: Vec<char> = format!("{text}{MARQUEE_GAP}").chars().collect();
-    let period_chars = looped.len() as f64;
-    let cycle = MARQUEE_PAUSE + period_chars / MARQUEE_SPEED;
-    let t = elapsed.rem_euclid(cycle);
-    let off = if t < MARQUEE_PAUSE {
-        0
-    } else {
-        ((t - MARQUEE_PAUSE) * MARQUEE_SPEED) as usize % looped.len()
-    };
-    looped
+    let mut out = String::new();
+    let mut w = 0;
+    for c in text.chars() {
+        if w + char_width(c) > cols - 1 {
+            break;
+        }
+        w += char_width(c);
+        out.push(c);
+    }
+    out.trim_end().to_owned() + "…"
+}
+
+/// Word-wrap to `cols` cells; words wider than a line are broken (CJK has no spaces).
+fn wrap(text: &str, cols: i64) -> Vec<String> {
+    let cols = cols.max(1);
+    let mut out: Vec<String> = Vec::new();
+    let (mut line, mut w) = (String::new(), 0);
+    for word in text.split_whitespace() {
+        let ww = width(word);
+        if w > 0 && w + 1 + ww <= cols {
+            line.push(' ');
+            line.push_str(word);
+            w += 1 + ww;
+            continue;
+        }
+        if w > 0 {
+            out.push(std::mem::take(&mut line));
+            w = 0;
+        }
+        for c in word.chars() {
+            let cw = char_width(c);
+            if w + cw > cols && w > 0 {
+                out.push(std::mem::take(&mut line));
+                w = 0;
+            }
+            line.push(c);
+            w += cw;
+        }
+    }
+    if w > 0 || out.is_empty() {
+        out.push(line);
+    }
+    out
+}
+
+/// Like `port::blocks` (first row + wrapped rows per line, a blank row between lines),
+/// but wrapping by cell width.
+/// A lyric line: its first row and its wrapped rows.
+pub type Block = (i64, Vec<String>);
+
+pub fn blocks(lines: &[Value], cols: i64) -> Vec<Block> {
+    let mut row = 0;
+    lines
         .iter()
-        .cycle()
-        .skip(off)
-        .take(cols as usize)
+        .map(|l| {
+            let text = l
+                .get("$tuple")
+                .and_then(|t| t.get(1))
+                .and_then(Value::as_str)
+                .unwrap_or("");
+            let wrapped = wrap(text, cols);
+            let b = (row, wrapped);
+            row += b.1.len() as i64 + 1;
+            b
+        })
         .collect()
+}
+
+/// Like `port::scroll_target`: the row to scroll to so line `idx` sits a third of the way down.
+pub fn scroll_target(blocks: &[(i64, Vec<String>)], idx: i64, rows: i64) -> i64 {
+    let anchor = port::floor_div(rows - 3, 3).max(1);
+    let first = usize::try_from(idx)
+        .ok()
+        .and_then(|i| blocks.get(i))
+        .map_or(0, |b| b.0);
+    first - anchor
 }
 
 #[expect(clippy::too_many_arguments, reason = "same inputs as port::render")]
@@ -46,13 +132,12 @@ pub fn render(
     rows: i64,
     title: &str,
     artist: &str,
-    lines: Option<&[Value]>,
+    lines: Option<&[(i64, Vec<String>)]>,
     loading: bool,
     idx: i64,
     prev_idx: i64,
     disp: f64,
     fade_elapsed: f64,
-    marquee_elapsed: f64,
 ) -> Option<String> {
     if rows < 4 || cols < 1 {
         return None;
@@ -61,15 +146,15 @@ pub fn render(
     screen[0] = format!(
         "{}\x1b[1m{}\x1b[22m",
         port::fg_rgb(C_TITLE),
-        centre(&marquee(&format!("♪ {title}"), cols, marquee_elapsed), cols)
+        centre(&fit(&format!("♪ {title}"), cols), cols)
     );
     if !artist.is_empty() {
-        screen[1] = port::fg_rgb(C_ARTIST) + &centre(&marquee(artist, cols, marquee_elapsed), cols);
+        screen[1] = port::fg_rgb(C_ARTIST) + &centre(&fit(artist, cols), cols);
     }
     let top = 3;
     match lines {
         Some(lines) if !lines.is_empty() => {
-            let blocks = port::blocks(lines, cols).ok()?;
+            let blocks = lines;
             let fade = (fade_elapsed / 0.35).min(1.0);
             let fade = fade * fade * (3.0 - 2.0 * fade);
             // best (weight, text) per screen row: a gliding line covers two rows

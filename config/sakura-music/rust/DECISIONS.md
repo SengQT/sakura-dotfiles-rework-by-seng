@@ -29,3 +29,9 @@ Status: accepted (2026-12-01)
 Context: The user asked for a smoother lyrics push-up and title scroll. A terminal moves text in whole rows/characters.
 Decision: `rust/app/src/view.rs` draws at 60 fps with time-based easing; a line between two rows is drawn in both with its brightness split by distance (glide), and the marquee loops seamlessly (`text • text`) with a 2 s rest per loop. The gated `port::render` is unchanged and still matches lyrics.py (487/487); lyrics.py (the fallback) keeps the old look.
 Consequences: The app's frames intentionally differ from Python's while animating; ~2% CPU at 60 fps (Python: ~9.6%).
+
+## ADR-007: Lyrics sync fixes, panel widens instead of scrolling
+Status: accepted (2026-12-02)
+Context: Lyrics were sometimes seconds out of sync: for YouTube titles like "Artist - Song (Lyric Video)" the first lrclib lookup used "Artist - Song" as the track name and matched fan uploads timed to other videos; ties on duration were broken arbitrarily; and the clock was reset to every (often stale) MPRIS Position sample. The user also asked for long titles to fit, centred, without scrolling.
+Decision (Rust app only): try (Artist, Song) first and prefer lrclib entries named like the song on duration ties; keep a local clock that only moves forward to newer samples or back on a >500 ms jump, scaled by MPRIS Rate, with a 500 ms D-Bus call timeout; per-song manual offset via lyrics-sync.sh (Super+Shift+] / [ / \), saved as <cache key>.offset. Text is measured in cells (CJK = 2) for centring and wrapping; the marquee is gone — the panel resizes itself through kitty remote control (allow_remote_control on that panel only) to fit the title, and cuts with "…" only past the screen width.
+Consequences: Frames only change when the lyrics move (~0.8% CPU, ~9 MB RSS measured). lyrics.py (fallback) keeps the old behaviour.

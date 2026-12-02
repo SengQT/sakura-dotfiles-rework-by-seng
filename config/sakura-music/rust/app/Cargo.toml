@@ -13,6 +13,7 @@ path = "src/main.rs"
 [dependencies]
 fancy-regex = "0.14"
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+rustix = { version = "1", features = ["termios"] }
 sha1_smol = "1"
 terminal_size = "0.4"
 ureq = { version = "2", default-features = false, features = ["tls", "json"] }

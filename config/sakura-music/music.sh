@@ -27,6 +27,8 @@ LYR_TOP=330; LYR_W=620; LYR_H=400
 # screen width in logical pixels (resolution / scale) -> centre the panel
 SCREEN_W=$(hyprctl monitors | awk '/^\t[0-9]+x[0-9]+@/{split($1,r,/[x@]/); w=r[1]} /^\tscale:/{s=$2} END{if(!s)s=1; printf "%d", w/s}')
 LYR_LEFT=$(( (${SCREEN_W:-1920} - LYR_W - 60) / 2 ))   # 60 = panel padding
+# sakura-lyrics widens the panel (kitty remote control, this panel only) to fit long titles
+export SAKURA_LYR_W=$LYR_W SAKURA_SCREEN_W=${SCREEN_W:-1920} SAKURA_LYR_PAD=60
 
 start() {
     pgrep -f 'app-id=[s]akura-cava' >/dev/null || kitten panel --edge=center --layer=bottom \
@@ -44,6 +46,7 @@ start() {
         -o background=#2e3644 -o background_opacity=0.55 \
         -o font_size=15 -o window_padding_width=22 \
         -o cursor_shape=beam -o cursor_beam_thickness=0 \
+        -o allow_remote_control=yes \
         "${LYRICS_CMD[@]}" >/dev/null 2>&1 &
 }
 

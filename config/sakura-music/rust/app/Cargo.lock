@@ -787,6 +787,7 @@ name = "sakura-lyrics"
 version = "0.1.0"
 dependencies = [
  "fancy-regex",
+ "rustix",
  "serde_json",
  "sha1_smol",
  "terminal_size",

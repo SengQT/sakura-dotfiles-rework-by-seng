@@ -291,6 +291,10 @@ hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("Telegram"))
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(browser))
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())
 hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exec_cmd("~/.config/sakura-music/toggle.sh"))  -- music visualizer + lyrics on/off
+-- lyrics out of sync with this song? nudge them 0.5 s (remembered per song)
+hl.bind(mainMod .. " + SHIFT + bracketright", hl.dsp.exec_cmd("~/.config/sakura-music/lyrics-sync.sh sooner"), { repeating = true })
+hl.bind(mainMod .. " + SHIFT + bracketleft",  hl.dsp.exec_cmd("~/.config/sakura-music/lyrics-sync.sh later"),  { repeating = true })
+hl.bind(mainMod .. " + SHIFT + backslash",    hl.dsp.exec_cmd("~/.config/sakura-music/lyrics-sync.sh reset"))
 
 -- Windows-style switcher: hold SUPER (or ALT), tap TAB to step through all windows
 -- in a fixed order, release the key to stay on the selected window.
