@@ -36,7 +36,7 @@ hl.monitor({
 
 -- Set programs that you use
 local terminal    = "kitty"
-local fileManager = "dolphin"
+local fileManager = "nautilus --new-window"  -- GNOME Files (sandboxed thumbnails, Space = quick look)
 local menu        = "pkill wofi || wofi --show drun"
 local browser     = "firefox"
 
@@ -279,7 +279,6 @@ local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal))
 local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close())
 -- closeWindowBind:set_enabled(false)
-hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + R",     hl.dsp.exec_cmd(menu))  -- app launcher
@@ -297,6 +296,12 @@ hl.bind(mainMod .. " + SHIFT + L", hl.dsp.exec_cmd("~/.config/sakura-music/toggl
 hl.bind(mainMod .. " + SHIFT + bracketright", hl.dsp.exec_cmd("~/.config/sakura-music/lyrics-sync.sh sooner"), { repeating = true })
 hl.bind(mainMod .. " + SHIFT + bracketleft",  hl.dsp.exec_cmd("~/.config/sakura-music/lyrics-sync.sh later"),  { repeating = true })
 hl.bind(mainMod .. " + SHIFT + backslash",    hl.dsp.exec_cmd("~/.config/sakura-music/lyrics-sync.sh reset"))
+
+-- Super+` : pull your terminal over everything (maximized); press again to put it back
+hl.bind(mainMod .. " + grave", hl.dsp.exec_cmd("~/.config/hypr/scripts/term-toggle.py"))
+hl.bind(mainMod .. " + period", hl.dsp.exec_cmd("~/.config/hypr/scripts/emoji.py"))   -- emoji picker
+hl.bind(mainMod .. " + equal",  hl.dsp.exec_cmd("~/.config/hypr/scripts/calc.py"))    -- calculator
+hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("swaync-client -d -sw"))          -- Do Not Disturb on/off
 
 -- Windows-style switcher: hold SUPER (or ALT), tap TAB to step through all windows
 -- in a fixed order, release the key to stay on the selected window.
@@ -328,7 +333,7 @@ end
 
 -- Example special workspace (scratchpad)
 hl.bind(mainMod .. " + S",          hl.dsp.workspace.toggle_special("magic"))
-hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }))
+hl.bind(mainMod .. " + ALT + S",   hl.dsp.window.move({ workspace = "special:magic" }))  -- (Super+Shift+S = screenshot)
 
 -- Scroll through existing workspaces with mainMod + scroll
 hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
@@ -347,8 +352,12 @@ hl.bind("XF86MonBrightnessUp",  hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%+")
 hl.bind("XF86MonBrightnessDown",hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%-"),                  { locked = true, repeating = true })
 
 --screenshot
-hl.bind("Print",         hl.dsp.exec_cmd("grim"))                                  -- full screen to ~/Pictures
-hl.bind("SHIFT + Print", hl.dsp.exec_cmd("grim -g \"$(slurp)\" - | wl-copy"))      -- select area -> clipboard
+-- saved to ~/Pictures/Screenshots + copied; click the notification to annotate
+local shot = "~/.config/hypr/scripts/screenshot.sh"
+hl.bind("Print",         hl.dsp.exec_cmd(shot .. " full"))    -- whole screen
+hl.bind("SHIFT + Print", hl.dsp.exec_cmd(shot .. " snip"))    -- drag an area or click a window
+hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd(shot .. " snip"))  -- same, like Windows (laptop screenshot keys send this)
+hl.bind("CTRL + Print",  hl.dsp.exec_cmd(shot .. " window"))  -- active window
 
 -- Requires playerctl
 hl.bind("XF86AudioNext",  hl.dsp.exec_cmd("playerctl next"),       { locked = true })

@@ -23,6 +23,8 @@ cliphist
 wl-clipboard
 grim
 slurp
+satty
+wtype
 playerctl
 brightnessctl
 network-manager-applet
@@ -32,7 +34,10 @@ iwd
 nmap
 libnotify
 xorg-xhost
-dolphin
+nautilus
+sushi
+loupe
+ffmpegthumbnailer
 firefox
 # Needed by the installer
 git

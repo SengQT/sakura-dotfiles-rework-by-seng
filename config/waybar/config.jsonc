@@ -1,6 +1,6 @@
 // Waybar — floating, three-section bar.
 //   Left:   app launcher · workspaces · current window
-//   Center: clock (hover = calendar)
+//   Center: now playing · notifications
 //   Right:  tray · audio · mic · brightness · wifi · bluetooth · battery · power
 // Every icon has a tooltip; left-click does the obvious thing, scroll adjusts levels.
 {
@@ -19,6 +19,7 @@
         "hyprland/window"
     ],
     "modules-center": [
+        "mpris",
         "custom/notification"
     ],
     "modules-right": [
@@ -90,6 +91,20 @@
     },
 
     // ---------- Center ----------
+    // Now playing (any MPRIS player). Click: play/pause · Right: next · Middle: previous · Scroll: volume
+    "mpris": {
+        "format": "{status_icon}  {title}",
+        "format-stopped": "",
+        "title-len": 42,
+        "status-icons": { "playing": "󰎈", "paused": "󰏤" },
+        "tooltip-format": "{title}\n{artist}\n\nClick: play/pause · Right-click: next · Middle-click: previous\nScroll: volume",
+        "on-click": "playerctl play-pause",
+        "on-click-right": "playerctl next",
+        "on-click-middle": "playerctl previous",
+        "on-scroll-up": "swayosd-client --output-volume raise",
+        "on-scroll-down": "swayosd-client --output-volume lower"
+    },
+
     // Notification bell (SwayNotificationCenter). Click: open panel · Right-click: Do Not Disturb
     "custom/notification": {
         "format": "{icon}  {text}",

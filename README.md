@@ -110,16 +110,20 @@ sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/sddm-astronaut-theme
 |---|---|
 | Open apps | `Super + Space` / `Super + R`, or click ✿ in the top-left, or the grid button in the dock |
 | Terminal | `Super + Q` |
+| Terminal over everything | `` Super + ` `` pulls your terminal to this workspace, maximized; press again to put it back |
 | Files | `Super + E` |
 | Browser | `Super + B` |
 | Close window | `Super + C` |
 | Workspaces | `Super + 1…0`, move window: `Super + Shift + 1…0` |
 | Window switcher | `Super + Tab` / `Alt + Tab` |
 | Clipboard history | `Super + H` |
-| Screenshot | `Print` (full screen) · `Shift + Print` (area → clipboard) |
-| Notifications | Click the bell in the middle of the bar. Right-click it for **Do Not Disturb** |
+| Screenshot | `Super + Shift + S` or `Shift + Print`: drag an area or click a window · `Print` full screen · `Ctrl + Print` active window. Saved to ~/Pictures/Screenshots and copied; click the notification to annotate |
+| Emoji / calculator | `Super + .` / `Super + =` |
+| Notifications | Click the bell in the middle of the bar. Right-click it (or `Super + Shift + N`) for **Do Not Disturb** |
 | Power menu | Click ⏻ in the top-right |
-| Music visualizer + lyrics on/off | `Super + Shift + M` (they only show while music is playing; the setting is remembered) |
+| Music visualizer + lyrics on/off | `Super + Shift + M` both · `Super + Shift + P` visualizer · `Super + Shift + L` lyrics (they only show while music is playing; remembered) |
+| Lyrics out of sync | `Super + Shift + ]` sooner · `Super + Shift + [` later · `Super + Shift + \` reset (remembered per song) |
+| Now playing | Bar, middle: click play/pause · right-click next · middle-click previous · scroll volume |
 | Pin / unpin an app in the dock | Right-click its icon in the dock |
 
 ---

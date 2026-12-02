@@ -46,6 +46,7 @@ tooltip label {
 #custom-launcher,
 #workspaces,
 #window,
+#mpris,
 #tray,
 #controls,
 #battery,
@@ -174,6 +175,14 @@ window#waybar.empty #window {
     color: @mist;
     background: @sakura-dk;
 }
+
+/* ---------- Center: now playing ---------- */
+#mpris {
+    color: @sakura-dk;
+    padding: 0 14px;
+}
+#mpris:hover   { background: alpha(@sakura, 0.25); }
+#mpris.paused  { color: @steel; }
 
 /* ---------- Center: notification bell ---------- */
 #custom-notification {
