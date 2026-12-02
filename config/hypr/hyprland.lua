@@ -291,6 +291,8 @@ hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("Telegram"))
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(browser))
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())
 hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exec_cmd("~/.config/sakura-music/toggle.sh"))  -- music visualizer + lyrics on/off
+hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd("~/.config/sakura-music/toggle.sh cava"))    -- music visualizer only
+hl.bind(mainMod .. " + SHIFT + L", hl.dsp.exec_cmd("~/.config/sakura-music/toggle.sh lyrics"))  -- lyrics only
 -- lyrics out of sync with this song? nudge them 0.5 s (remembered per song)
 hl.bind(mainMod .. " + SHIFT + bracketright", hl.dsp.exec_cmd("~/.config/sakura-music/lyrics-sync.sh sooner"), { repeating = true })
 hl.bind(mainMod .. " + SHIFT + bracketleft",  hl.dsp.exec_cmd("~/.config/sakura-music/lyrics-sync.sh later"),  { repeating = true })

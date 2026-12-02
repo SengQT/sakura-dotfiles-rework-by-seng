@@ -30,16 +30,18 @@ LYR_LEFT=$(( (${SCREEN_W:-1920} - LYR_W - 60) / 2 ))   # 60 = panel padding
 # sakura-lyrics widens the panel (kitty remote control, this panel only) to fit long titles
 export SAKURA_LYR_W=$LYR_W SAKURA_SCREEN_W=${SCREEN_W:-1920} SAKURA_LYR_PAD=60
 
-start() {
-    pgrep -f 'app-id=[s]akura-cava' >/dev/null || kitten panel --edge=center --layer=bottom \
+start_cava() {
+    kitten panel --edge=center --layer=bottom \
         --app-id=sakura-cava --focus-policy=not-allowed \
         --margin-top=$CAVA_TOP --margin-bottom=$CAVA_BOTTOM \
         --margin-left=$CAVA_SIDES --margin-right=$CAVA_SIDES \
         -o background_opacity=0 -o font_size=8 -o window_padding_width=0 \
         -o cursor_shape=beam -o cursor_beam_thickness=0 \
         cava -p "$DIR/cava.conf" >/dev/null 2>&1 &
-    sleep 0.15   # cava first, so the lyrics panel stacks on top of the bars
-    pgrep -f 'app-id=[s]akura-lyrics' >/dev/null || kitten panel --edge=none --layer=bottom \
+    sleep 0.15   # let it map before the lyrics panel, so the lyrics stack on top of the bars
+}
+start_lyrics() {
+    kitten panel --edge=none --layer=bottom \
         --app-id=sakura-lyrics --focus-policy=not-allowed \
         --margin-left=$LYR_LEFT --margin-top=$LYR_TOP \
         --columns=${LYR_W}px --lines=${LYR_H}px \
@@ -49,20 +51,32 @@ start() {
         -o allow_remote_control=yes \
         "${LYRICS_CMD[@]}" >/dev/null 2>&1 &
 }
+stop_cava()   { pkill -f 'app-id=[s]akura-cava'; }
+stop_lyrics() { pkill -f 'app-id=[s]akura-lyrics'; }
 
-stop() {
-    pkill -f 'app-id=[s]akura-cava'
-    pkill -f 'app-id=[s]akura-lyrics'
-}
-
-trap 'stop; exit 0' INT TERM
-OFF_FLAG="${XDG_STATE_HOME:-$HOME/.local/state}/sakura-music.off"   # created by toggle.sh (Super+Shift+M)
-shown=0
+trap 'stop_cava; stop_lyrics; exit 0' INT TERM
+# Each panel can be switched off on its own (toggle.sh: Super+Shift+P visualizer,
+# Super+Shift+L lyrics, Super+Shift+M both). The flag files are remembered across reboots.
+STATE="${XDG_STATE_HOME:-$HOME/.local/state}"
+CAVA_OFF="$STATE/sakura-cava.off"
+LYRICS_OFF="$STATE/sakura-lyrics.off"
+cava_on=0; lyrics_on=0
 while true; do
-    if [[ ! -e "$OFF_FLAG" ]] && playerctl -a status 2>/dev/null | grep -qx Playing; then
-        [[ $shown == 0 ]] && { start; shown=1; }
-    else
-        [[ $shown == 1 ]] && { stop; shown=0; }
+    playing=0
+    playerctl -a status 2>/dev/null | grep -qx Playing && playing=1
+    want_cava=0;   [[ $playing == 1 && ! -e "$CAVA_OFF" ]] && want_cava=1
+    want_lyrics=0; [[ $playing == 1 && ! -e "$LYRICS_OFF" ]] && want_lyrics=1
+    if [[ $want_cava == 1 && $cava_on == 0 ]]; then
+        # the bars must sit under the lyrics: bring the lyrics back on top after them
+        [[ $lyrics_on == 1 ]] && { stop_lyrics; lyrics_on=0; }
+        start_cava; cava_on=1
+    elif [[ $want_cava == 0 && $cava_on == 1 ]]; then
+        stop_cava; cava_on=0
+    fi
+    if [[ $want_lyrics == 1 && $lyrics_on == 0 ]]; then
+        start_lyrics; lyrics_on=1
+    elif [[ $want_lyrics == 0 && $lyrics_on == 1 ]]; then
+        stop_lyrics; lyrics_on=0
     fi
     sleep 0.5
 done
