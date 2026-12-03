@@ -31,6 +31,10 @@ network-manager-applet
 polkit-kde-agent
 blueman
 iwd
+# Wi-Fi flyout (waybar/scripts/wifi-menu.py)
+python-gobject
+gtk-layer-shell
+python-dbus
 nmap
 libnotify
 xorg-xhost

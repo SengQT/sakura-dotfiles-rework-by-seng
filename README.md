@@ -198,8 +198,9 @@ Waybar picks the first backlight device automatically. If you have several, add
 (names: `ls /sys/class/backlight`).
 
 **Wi-Fi click does nothing**
-It opens `iwctl` in kitty. If you use NetworkManager only, change `on-click` in the
-`network` block to `nm-connection-editor`.
+Click opens a Wi-Fi panel (`config/waybar/scripts/wifi-menu.py`) that talks to iwd;
+right-click opens `iwctl` in kitty. If you use NetworkManager only, change `on-click` in
+the `network` block to `nm-connection-editor`.
 
 **A tray icon is invisible**
 Some apps ship white tray icons; the bar adds a slate outline, but app settings like

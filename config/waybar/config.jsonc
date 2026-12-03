@@ -135,8 +135,28 @@
 
     "group/controls": {
         "orientation": "horizontal",
-        "modules": ["pulseaudio", "pulseaudio#microphone", "backlight", "network", "bluetooth"]
+        "modules": ["group/speaker", "group/mic", "group/brightness", "network", "bluetooth"]
     },
+
+    // Hover an icon to slide out its slider (drag or click to set)
+    "group/speaker": {
+        "orientation": "horizontal",
+        "drawer": { "transition-duration": 250, "children-class": "slider-child", "transition-left-to-right": true },
+        "modules": ["pulseaudio", "pulseaudio/slider"]
+    },
+    "group/mic": {
+        "orientation": "horizontal",
+        "drawer": { "transition-duration": 250, "children-class": "slider-child", "transition-left-to-right": true },
+        "modules": ["pulseaudio#microphone", "pulseaudio/slider#mic"]
+    },
+    "group/brightness": {
+        "orientation": "horizontal",
+        "drawer": { "transition-duration": 250, "children-class": "slider-child", "transition-left-to-right": true },
+        "modules": ["backlight", "backlight/slider"]
+    },
+    "pulseaudio/slider": { "min": 0, "max": 100, "orientation": "horizontal" },
+    "pulseaudio/slider#mic": { "min": 0, "max": 100, "orientation": "horizontal", "target": "source" },
+    "backlight/slider": { "min": 5, "max": 100, "orientation": "horizontal" },
 
     "pulseaudio": {
         "format": "<span font_size='15pt' rise='-1pt'>{icon}</span>  <span font_size='10pt'>{volume}%</span>",
@@ -172,10 +192,11 @@
         "format-ethernet": "<span font_size='15pt' rise='-1pt'>\udb80\ude00</span>",
         "format-linked": "<span font_size='15pt' rise='-1pt'>\udb82\udd2b</span>",
         "format-disconnected": "<span font_size='15pt' rise='-1pt'>\udb82\udd2e</span>",
-        "tooltip-format-wifi": "Wi-Fi: {essid} ({signalStrength}%)\nClick: Wi-Fi settings",
+        "tooltip-format-wifi": "Wi-Fi: {essid} ({signalStrength}%)\nClick: networks",
         "tooltip-format-ethernet": "Wired: {ipaddr}",
-        "tooltip-format-disconnected": "Not connected\nClick: Wi-Fi settings",
-        "on-click": "kitty --title wifi -e iwctl"
+        "tooltip-format-disconnected": "Not connected\nClick: networks",
+        "on-click": "~/.config/waybar/scripts/wifi-menu.py",
+        "on-click-right": "kitty --title wifi -e iwctl"
     },
 
     "bluetooth": {

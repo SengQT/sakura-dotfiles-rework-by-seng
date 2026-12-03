@@ -140,10 +140,17 @@ hl.config({
         },
 
         blur = {
-            enabled   = true,
-            size      = 3,
-            passes    = 1,
-            vibrancy  = 0.1696,
+            enabled           = true,
+            size              = 8,
+            passes            = 3,
+            new_optimizations = true,
+            xray              = false,
+            noise             = 0.02,
+            contrast          = 0.9,
+            brightness        = 0.85,
+            vibrancy          = 0.25,
+            vibrancy_darkness = 0.2,
+            popups            = true,
         },
     },
 
@@ -437,4 +444,12 @@ hl.layer_rule({
     match = { namespace = "^sakura-lyrics$" },
     blur         = true,
     ignore_alpha = 0,
+})
+
+-- Frosted-glass blur behind the Wi-Fi flyout (waybar/scripts/wifi-menu.py)
+hl.layer_rule({
+    name  = "blur-wifi-menu",
+    match = { namespace = "^wifi-menu$" },
+    blur         = true,
+    ignore_alpha = 0.1,
 })

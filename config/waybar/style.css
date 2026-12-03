@@ -143,6 +143,48 @@ window#waybar.empty #window {
 #controls {
     padding: 0 6px;
 }
+
+/* ---------- Hover sliders (speaker / mic / brightness) ---------- */
+#pulseaudio-slider,
+#backlight-slider {
+    padding: 0 8px 0 2px;
+    margin: 0;
+    min-height: 0;
+}
+#pulseaudio-slider scale,
+#backlight-slider scale,
+#pulseaudio-slider contents,
+#backlight-slider contents {
+    padding: 0;
+    margin: 0;
+    min-height: 0;
+}
+#pulseaudio-slider slider,
+#backlight-slider slider {
+    min-width: 0;
+    min-height: 0;
+    opacity: 0;
+    background-image: none;
+    border: none;
+    box-shadow: none;
+}
+#pulseaudio-slider trough,
+#backlight-slider trough {
+    min-width: 80px;
+    min-height: 6px;
+    margin: 0;
+    padding: 0;
+    border-radius: 6px;
+    background: alpha(@haze, 0.8);
+}
+#pulseaudio-slider highlight,
+#backlight-slider highlight {
+    min-height: 6px;
+    border-radius: 6px;
+}
+#pulseaudio-slider highlight          { background: @branch; }
+#pulseaudio-slider.mic highlight      { background: @sakura-dk; }
+#backlight-slider highlight           { background: @amber; }
 #battery {
     padding: 0 14px;
 }
