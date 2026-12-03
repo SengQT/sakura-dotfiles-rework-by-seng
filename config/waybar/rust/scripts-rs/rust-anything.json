@@ -1,0 +1,50 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "scripts/",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "scripts-rs",
+  "exports": [
+    {
+      "name": "strength",
+      "file": "scripts/wifi-menu.py",
+      "line": 79,
+      "params": [
+        {
+          "name": "signal_100dbm",
+          "ts_type": "number",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "main",
+      "file": "scripts/wifi-menu.py",
+      "line": 456,
+      "reason": "a command-line entry point: it stays in Python, and `app front-door` takes the command line over when the whole app moves"
+    },
+    {
+      "name": "Agent",
+      "file": "scripts/wifi-menu.py",
+      "line": 86,
+      "reason": "class: `@dbus.service.method` method `Cancel`, `@dbus.service.method` method `Release`, `@dbus.service.method` method `RequestPassphrase`, inherits from dbus.service.Object, public attribute `pending`"
+    },
+    {
+      "name": "WifiMenu",
+      "file": "scripts/wifi-menu.py",
+      "line": 109,
+      "reason": "class: inherits from Gtk.Window, public attribute `agent`, public attribute `bus`, public attribute `busy`, public attribute `dev_path`, public attribute `dirty`, public attribute `expanded`"
+    }
+  ],
+  "end_state": "scaffold"
+}

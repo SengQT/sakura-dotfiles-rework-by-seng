@@ -122,6 +122,18 @@ step_lyrics() {
     info "installed ~/.local/bin/sakura-lyrics (music.sh falls back to lyrics.py without it)"
 }
 
+step_wifi() {
+    say "Building sakura-wifi (the Rust Wi-Fi panel) with cargo"
+    if ! command -v cargo >/dev/null; then
+        sudo pacman -S --needed rustup
+        rustup default stable
+    fi
+    cargo build --release --manifest-path "$REPO/config/waybar/rust/app/Cargo.toml"
+    mkdir -p "$HOME/.local/bin"
+    install -m 755 "$REPO/config/waybar/rust/app/target/release/sakura-wifi" "$HOME/.local/bin/sakura-wifi"
+    info "installed ~/.local/bin/sakura-wifi (the bar falls back to wifi-menu.py without it)"
+}
+
 step_refind() {
     say "Boot menu: rEFInd with the Pixel Sakura theme (Arch + Windows only)"
     echo "  This changes your boot loader. It is optional and safe to skip."
@@ -137,7 +149,7 @@ step_refind() {
 }
 
 # ---------------------------------------------------------------------------
-ALL=(packages dotfiles wallpaper greeter dock lyrics)
+ALL=(packages dotfiles wallpaper greeter dock lyrics wifi)
 steps=()
 if [[ $# -eq 0 ]]; then
     printf '\n%s%s  Pixel Sakura dotfiles%s\n\n' "$bold" "$pink" "$reset"
@@ -147,6 +159,7 @@ if [[ $# -eq 0 ]]; then
     ask "Install the sakura login screen (SDDM)?"        && steps+=(greeter)
     ask "Set up the dock's pinned apps?"                 && steps+=(dock)
     ask "Build the Rust lyrics panel (needs Rust/cargo)?" && steps+=(lyrics)
+    ask "Build the Rust Wi-Fi panel (needs Rust/cargo)?"  && steps+=(wifi)
     ask "Install the rEFInd boot menu theme? (optional)" && steps+=(refind)
 elif [[ "$1" == "--all" ]]; then
     steps=("${ALL[@]}")

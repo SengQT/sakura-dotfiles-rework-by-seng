@@ -1,0 +1,41 @@
+{"fn": "strength", "args": [2.0], "ok": {"$tuple": [100, "󰤨"]}, "post": true}
+{"fn": "strength", "args": [{"$num": "NaN"}], "ok": {"$tuple": [100, "󰤯"]}, "post": true}
+{"fn": "strength", "args": [1.0], "ok": {"$tuple": [100, "󰤨"]}, "post": true}
+{"fn": "strength", "args": [3], "ok": {"$tuple": [100, "󰤨"]}, "post": true}
+{"fn": "strength", "args": [42.0], "ok": {"$tuple": [100, "󰤨"]}, "post": true}
+{"fn": "strength", "args": [10.0], "ok": {"$tuple": [100, "󰤨"]}, "post": true}
+{"fn": "strength", "args": [9007199254740992.0], "ok": {"$tuple": [100, "󰤨"]}, "post": true}
+{"fn": "strength", "args": [{"$num": "-0"}], "ok": {"$tuple": [100, "󰤨"]}, "post": true}
+{"fn": "strength", "args": [100.0], "ok": {"$tuple": [100, "󰤨"]}, "post": true}
+{"fn": "strength", "args": [-1.0], "ok": {"$tuple": [100, "󰤨"]}, "post": true}
+{"fn": "strength", "args": [{"$num": "Infinity"}], "ok": {"$tuple": [100, "󰤨"]}, "post": true}
+{"fn": "strength", "args": [0], "ok": {"$tuple": [100, "󰤨"]}, "post": true}
+{"fn": "strength", "args": [{"$num": "-Infinity"}], "ok": {"$tuple": [0, "󰤯"]}, "post": true}
+{"fn": "strength", "args": [2147483648.0], "ok": {"$tuple": [100, "󰤨"]}, "post": true}
+{"fn": "strength", "args": [1000.0], "ok": {"$tuple": [100, "󰤨"]}, "post": true}
+{"fn": "strength", "args": [1000000], "ok": {"$tuple": [100, "󰤨"]}, "post": true}
+{"fn": "strength", "args": [0.5], "ok": {"$tuple": [100, "󰤨"]}, "post": true}
+{"fn": "strength", "args": [-2.5], "ok": {"$tuple": [100, "󰤨"]}, "post": true}
+{"fn": "strength", "args": [-7.5], "ok": {"$tuple": [100, "󰤨"]}, "post": true}
+{"fn": "strength", "args": [0.1], "ok": {"$tuple": [100, "󰤨"]}, "post": true}
+{"fn": "strength", "args": [0.30000000000000004], "ok": {"$tuple": [100, "󰤨"]}, "post": true}
+{"fn": "strength", "args": [1e+21], "ok": {"$tuple": [100, "󰤨"]}, "post": true}
+{"fn": "strength", "args": [1e-07], "ok": {"$tuple": [100, "󰤨"]}, "post": true}
+{"fn": "strength", "args": [5e-324], "ok": {"$tuple": [100, "󰤨"]}, "post": true}
+{"fn": "strength", "args": [1.7976931348623157e+308], "ok": {"$tuple": [100, "󰤨"]}, "post": true}
+{"fn": "strength", "args": [-3000], "ok": {"$tuple": [100, "󰤨"]}, "post": true}
+{"fn": "strength", "args": [-5000], "ok": {"$tuple": [100, "󰤨"]}, "post": true}
+{"fn": "strength", "args": [-6000], "ok": {"$tuple": [80, "󰤨"]}, "post": true}
+{"fn": "strength", "args": [-6001], "ok": {"$tuple": [79, "󰤥"]}, "post": true}
+{"fn": "strength", "args": [-6700], "ok": {"$tuple": [66, "󰤥"]}, "post": true}
+{"fn": "strength", "args": [-6701], "ok": {"$tuple": [65, "󰤢"]}, "post": true}
+{"fn": "strength", "args": [-7500], "ok": {"$tuple": [50, "󰤢"]}, "post": true}
+{"fn": "strength", "args": [-7550], "ok": {"$tuple": [49, "󰤟"]}, "post": true}
+{"fn": "strength", "args": [-8500], "ok": {"$tuple": [30, "󰤟"]}, "post": true}
+{"fn": "strength", "args": [-8501], "ok": {"$tuple": [29, "󰤯"]}, "post": true}
+{"fn": "strength", "args": [-9000], "ok": {"$tuple": [20, "󰤯"]}, "post": true}
+{"fn": "strength", "args": [-10000], "ok": {"$tuple": [0, "󰤯"]}, "post": true}
+{"fn": "strength", "args": [-12000], "ok": {"$tuple": [0, "󰤯"]}, "post": true}
+{"fn": "strength", "args": [0], "ok": {"$tuple": [100, "󰤨"]}, "post": true}
+{"fn": "strength", "args": [-5025], "ok": {"$tuple": [99, "󰤨"]}, "post": true}
+{"fn": "strength", "args": [-7349], "ok": {"$tuple": [53, "󰤢"]}, "post": true}
