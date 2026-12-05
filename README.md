@@ -10,12 +10,14 @@ a big desktop clock and a macOS-style dock.
 |---|---|---|
 | Wallpaper | Animated pixel sakura (GIF) | [awww](https://archlinux.org/packages/extra/x86_64/awww/) |
 | Login screen | `pixel_sakura` style of sddm-astronaut-theme | [SDDM](https://github.com/sddm/sddm) + [sddm-astronaut-theme](https://github.com/Keyitdev/sddm-astronaut-theme) |
-| Top bar | Frosted mist pills, sakura accents, notification bell in the middle | [Waybar](https://github.com/Alexays/Waybar) |
+| Top bar | Frosted mist pills, sakura accents, notification bell in the middle; hover volume / mic / brightness for a slider | [Waybar](https://github.com/Alexays/Waybar) |
+| Wi-Fi panel | Click the Wi-Fi icon: connected network + networks in range, password inline, on/off, rescan, forget | GTK4 + iwd (Rust `sakura-wifi`, Python fallback) |
 | Desktop clock | Big time with the date + year underneath, sits on the wallpaper | Waybar (2nd instance) |
+| Corner clock | Date + time beside the dock, only while windows cover the desktop clock | Waybar (3rd instance) |
 | Dock | Bottom centre, pinned apps · divider · recently opened apps | [nwg-dock-hyprland](https://github.com/nwg-piotr/nwg-dock-hyprland) |
 | Notifications | Pop up top-middle, panel with close buttons + **Clear All** | [SwayNotificationCenter](https://github.com/ErikReider/SwayNotificationCenter) |
 | App launcher | Slate + pink | [wofi](https://hg.sr.ht/~scoopta/wofi) |
-| Terminal | "Pixel Sakura" colour scheme | [kitty](https://sw.kovidgoyal.net/kitty/) |
+| Terminal | "Pixel Sakura" colour scheme, frosted-glass background, fastfetch greeting | [kitty](https://sw.kovidgoyal.net/kitty/) + [fastfetch](https://github.com/fastfetch-cli/fastfetch) |
 | Boot menu *(optional)* | rEFInd, minimal sakura theme: soft gradient, flat slate logos, frosted card with a drop shadow on the selection, its name (ARCHLINUX / WINDOWS) in the bottom centre, slate restart + shut-down buttons, no firmware/"BIOS" button | [rEFInd](https://www.rodsbooks.com/refind/) |
 
 **Palette** (taken from the wallpaper)
@@ -37,6 +39,32 @@ a big desktop clock and a macOS-style dock.
 
 Every package comes from the official repos (`core`/`extra`) — no AUR helper needed.
 The full list is in [`packages.txt`](packages.txt).
+
+### Hardware
+
+**Tested on:** a laptop with an AMD Ryzen 7 5800H, 16 GB RAM and a 1920×1080 144 Hz screen.
+Hyprland renders on the **integrated** Radeon (Vega 8); the laptop's NVIDIA RTX 3060 stays idle,
+so a dedicated graphics card is not needed.
+
+**What the rice itself uses** (measured, idle, no music playing):
+
+| | |
+|---|---|
+| RAM | about **320 MB** for the whole desktop (Hyprland 135 MB, the three Waybars 65 MB, dock 48 MB, notifications + OSD 34 MB, wallpaper 8 MB, helper scripts 26 MB) |
+| CPU | about **12 % of one core**, mostly redrawing the animated wallpaper at 144 Hz |
+| GPU | blur (3 passes) behind the terminal, bar, dock and panels; the animated wallpaper |
+
+**Should run on** (estimates, not tested):
+
+| | Minimum | Comfortable |
+|---|---|---|
+| CPU | any 64-bit (x86_64) dual-core | 4 cores or more |
+| RAM | 4 GB | 8 GB or more |
+| Graphics | integrated Intel or AMD with Mesa drivers | any recent Intel / AMD; NVIDIA works with the `nvidia-open` driver and the setup in the [Hyprland wiki](https://wiki.hypr.land/Nvidia/) |
+| Disk | about 4 GB for the packages and their dependencies (measured; less if Hyprland is already installed) | + about 3 GB for the optional Rust apps (`lyrics`, `wifi` steps): 1.5 GB Rust toolchain + 1.5 GB build files, which `cargo clean` frees afterwards |
+
+**On a weak or old machine:** use the still wallpaper, lower the blur, and make the
+terminal less transparent (see [Customising](#customising)).
 
 ---
 
@@ -75,6 +103,7 @@ It asks before every step — press **Enter** for yes, **n** to skip:
 | **Login screen** | Installs sddm-astronaut-theme, selects the `pixel_sakura` style, and makes **SDDM** your login screen (replacing GDM / cosmic-greeter / whatever you had) |
 | **Dock** | Copies the pinned-apps list to `~/.cache/nwg-dock-pinned` |
 | **Lyrics** | Builds `sakura-lyrics`, the Rust lyrics panel (a gated port of `lyrics.py`: same output, ~10× less CPU), into `~/.local/bin` |
+| **Wi-Fi** | Builds `sakura-wifi`, the Rust Wi-Fi panel, into `~/.local/bin`. Without it the bar uses `wifi-menu.py` (same panel, needs Python) |
 | **rEFInd** *(optional)* | Installs the rEFInd boot menu with the Pixel Sakura theme (in the style of rEFInd-minimal): soft sakura gradient, flat slate logos, frosted shadowed selection card, names at the bottom centre, slate restart/shut-down buttons, exactly two entries (ARCHLINUX + WINDOWS, auto-detected even on another drive), no firmware button, 20 s timeout. Asks again before touching the boot loader. Re-run just this part any time with `refind/install-refind-theme.sh`. |
 
 Non-interactive options:
@@ -85,7 +114,7 @@ Non-interactive options:
 ./install.sh refind                    # just the boot menu
 ```
 
-Step names: `packages` `dotfiles` `wallpaper` `greeter` `dock` `lyrics` `refind`
+Step names: `packages` `dotfiles` `wallpaper` `greeter` `dock` `lyrics` `wifi` `refind`
 
 ### 4. Reboot
 
@@ -120,6 +149,9 @@ sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/sddm-astronaut-theme
 | Screenshot | `Super + Shift + S` or `Shift + Print`: drag an area or click a window · `Print` full screen · `Ctrl + Print` active window. Saved to ~/Pictures/Screenshots and copied; click the notification to annotate |
 | Emoji / calculator | `Super + .` / `Super + =` |
 | Notifications | Click the bell in the middle of the bar. Right-click it (or `Super + Shift + N`) for **Do Not Disturb** |
+| Wi-Fi | Click the Wi-Fi icon for the network panel (click a network to connect); right-click opens `iwctl` |
+| Volume / mic / brightness | Hover the icon in the bar for a slider · click mutes · scroll adjusts |
+| Terminal transparency | In kitty: `Ctrl + Shift + A`, then `M` more see-through · `L` less · `1` solid |
 | Power menu | Click ⏻ in the top-right |
 | Music visualizer + lyrics on/off | `Super + Shift + M` both · `Super + Shift + P` visualizer · `Super + Shift + L` lyrics (they only show while music is playing; remembered) |
 | Lyrics out of sync | `Super + Shift + ]` sooner · `Super + Shift + [` later · `Super + Shift + \` reset (remembered per song) |
@@ -143,7 +175,10 @@ git add -A && git commit -m "tweak bar" && git push
 | Lyrics animation frame rate | `config/sakura-music/music.sh` → `LYRICS_FPS=auto` (your monitor's refresh rate) or a number 1–240; lower uses less CPU |
 | Move the desktop clock up/down | `config/waybar/desktop-clock.jsonc` → `"margin-top"` (smaller = higher) |
 | Change clock size/colours | `config/waybar/desktop-clock.css` → `font-size`, `color` |
-| 24-hour clock | `desktop-clock.jsonc` → `"format": "{:%H:%M}"` |
+| 24-hour clock | `desktop-clock.jsonc` → `"format": "{:%H:%M}"` (corner clock: `%I:%M %p` → `%H:%M` in `config/waybar/scripts/corner-clock.sh`) |
+| Corner clock size / position | `config/waybar/corner-clock.jsonc` → `"height"` (the dock's height, 57) and `"margin-bottom"` (minus the dock's height, -57); change both if you resize the dock |
+| Terminal transparency | `config/kitty/kitty.conf` → `background_opacity` (1.0 = solid) |
+| Blur strength (lower = lighter on the GPU) | `config/hypr/hyprland.lua` → `blur` → `size` and `passes` |
 | Change bar colours | `config/waybar/style.css` → the `@define-color` lines at the top |
 | Change dock size / position | `config/hypr/hyprland.lua` → the `nwg-dock-hyprland` line (`-i 44` = icon size, `-mb 10` = gap from the bottom, add `-d` for auto-hide) |
 | Change dock look | `config/nwg-dock-hyprland/style.css` |
@@ -166,7 +201,7 @@ sakura-dotfiles/
 ├── packages.txt                pacman packages
 ├── config/                     → linked into ~/.config/
 │   ├── hypr/                   hyprland.lua (autostart, colours, blur, keybinds) + scripts
-│   ├── waybar/                 top bar + desktop clock + helper scripts
+│   ├── waybar/                 top bar, desktop + corner clocks, Wi-Fi panel (rust/ = sakura-wifi), helper scripts
 │   ├── nwg-dock-hyprland/      dock style
 │   ├── swaync/                 notification settings
 │   ├── wofi/                   app launcher
