@@ -150,6 +150,7 @@ git add -A && git commit -m "tweak bar" && git push
 | Default pinned apps | `dock/pinned` (one `.desktop` name per line; keep `dock-separator` last — it draws the divider) |
 | Use the still wallpaper (lighter on battery) | `hyprland.lua` → change `pixel_sakura.gif` to `pixel_sakura_static.png` |
 | Other login-screen style | `sudo sed -i 's\|^ConfigFile=.*\|ConfigFile=Themes/cyberpunk.conf\|' /usr/share/sddm/themes/sddm-astronaut-theme/metadata.desktop` (styles: `astronaut`, `black_hole`, `cyberpunk`, `hyprland_kath`, `jake_the_dog`, `japanese_aesthetic`, `pixel_sakura`, `pixel_sakura_static`, `post-apocalyptic_hacker`, `purple_leaves`) |
+| Terminal greeting (fastfetch) | Add `[ -f ~/.config/fastfetch/kitty-greeting.sh ] && . ~/.config/fastfetch/kitty-greeting.sh` to `~/.bashrc`; put pictures in `~/Pictures/fastfetch/` for a random one beside the info (none = text only). Info lines: `config/fastfetch/config.jsonc` |
 | Boot menu look | colours in `refind/tools/make-theme.py` → run `python3 -I refind/tools/make-theme.py`, then re-run `refind/install-refind-theme.sh` |
 
 After editing: Hyprland reloads `hyprland.lua` by itself on save. For the bar run
@@ -169,7 +170,8 @@ sakura-dotfiles/
 │   ├── nwg-dock-hyprland/      dock style
 │   ├── swaync/                 notification settings
 │   ├── wofi/                   app launcher
-│   └── kitty/                  terminal + colour scheme
+│   ├── kitty/                  terminal + colour scheme
+│   └── fastfetch/              terminal greeting (config + kitty-greeting.sh)
 ├── dock/pinned                 default pinned apps (copied, the dock edits it)
 ├── local/share/                → linked into ~/.local/share/ (dock divider icon)
 ├── refind/                     sakura boot-menu theme + install-refind-theme.sh
@@ -178,6 +180,7 @@ sakura-dotfiles/
 
 Not included on purpose (downloaded by the installer from the original authors instead):
 the **sddm-astronaut-theme** (GPL-3.0, includes the pixel sakura wallpapers).
+The fastfetch pictures are not included either (the artists allow personal use only).
 The rEFInd Arch icon is recoloured from **rEFInd-minimal** (MIT) and the tool icons from **catppuccin/refind** (MIT); licences are in `refind/sakura/icons/`.
 
 ---

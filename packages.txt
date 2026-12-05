@@ -39,6 +39,7 @@ nmap
 libnotify
 xorg-xhost
 nautilus
+fastfetch
 sushi
 loupe
 ffmpegthumbnailer
