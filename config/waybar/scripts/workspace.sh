@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # One workspace button for waybar (custom/wsN). Usage: workspace.sh N
 # Prints JSON whenever Hyprland reports a workspace/window change.
+# Shown only while the workspace is active or has windows (empty text hides the button).
 # (Waybar's built-in hyprland/workspaces can't switch workspaces on the new Lua config.)
 
 n="$1"
@@ -17,7 +18,8 @@ print_state() {
     elif [ "${windows:-0}" -gt 0 ]; then
         class="occupied"
     else
-        class="empty"
+        echo '{"text":""}'
+        return
     fi
     local tip="Workspace $n"
     [ "${windows:-0}" -gt 0 ] && tip="$tip — ${windows} window(s)"

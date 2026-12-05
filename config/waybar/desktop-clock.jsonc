@@ -20,7 +20,7 @@
     },
 
     "clock#time": {
-        "format": "{:%I:%M}",
+        "format": "{:%I:%M<span font_size='36pt' foreground='#697f90'> %p</span>}",
         "interval": 1,
         "tooltip": false
     },

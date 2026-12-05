@@ -1,18 +1,26 @@
-/* wofi — Pixel Sakura */
+/* wofi — Pixel Sakura (light mist, like the bar and the Wi-Fi panel) */
+* {
+    font-family: "Adwaita Sans", "JetBrainsMono Nerd Font Propo", sans-serif;
+}
+
 window {
-    background-color: rgba(61, 73, 91, 0.94);   /* slate */
-    border: 2px solid #f4a7b9;                  /* sakura */
-    border-radius: 14px;
+    background-color: rgba(242, 242, 240, 0.86);   /* mist, blurred by Hyprland */
+    border: 1px solid rgba(61, 73, 91, 0.18);
+    border-radius: 16px;
     font-size: 15px;
 }
 
 #input {
     margin: 10px;
     padding: 8px 12px;
-    border: none;
+    border: 1px solid rgba(61, 73, 91, 0.18);
     border-radius: 10px;
-    background-color: rgba(242, 242, 240, 0.10);
-    color: #f2f2f0;
+    background-color: rgba(255, 255, 255, 0.85);
+    color: #3d495b;                                 /* slate */
+    box-shadow: none;
+}
+#input:focus {
+    border-color: #d9758f;                          /* sakura, deep */
 }
 
 #outer-box {
@@ -25,10 +33,14 @@ window {
 }
 
 #entry:selected {
-    background-color: rgba(244, 167, 185, 0.28);
+    background-color: rgba(244, 167, 185, 0.35);   /* sakura */
+    outline: none;
 }
 
 #text {
     margin-left: 8px;
-    color: #f2f2f0;
+    color: #3d495b;
+}
+#entry:selected #text {
+    color: #3d495b;
 }

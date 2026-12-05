@@ -143,7 +143,8 @@ sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/sddm-astronaut-theme
 | Files | `Super + E` |
 | Browser | `Super + B` |
 | Close window | `Super + C` |
-| Workspaces | `Super + 1…0`, move window: `Super + Shift + 1…0` |
+| Workspaces | `Super + 1…9`, move window: `Super + Shift + 1…9`. The bar shows only the active workspace and the ones with windows |
+| Lock | Close the lid: you go back to the sakura login screen; log in to return to your open windows |
 | Window switcher | `Super + Tab` / `Alt + Tab` |
 | Clipboard history | `Super + H` |
 | Screenshot | `Super + Shift + S` or `Shift + Print`: drag an area or click a window · `Print` full screen · `Ctrl + Print` active window. Saved to ~/Pictures/Screenshots and copied; click the notification to annotate |
@@ -152,7 +153,7 @@ sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/sddm-astronaut-theme
 | Wi-Fi | Click the Wi-Fi icon for the network panel (click a network to connect); right-click opens `iwctl` |
 | Volume / mic / brightness | Hover the icon in the bar for a slider · click mutes · scroll adjusts |
 | Terminal transparency | In kitty: `Ctrl + Shift + A`, then `M` more see-through · `L` less · `1` solid |
-| Power menu | Click ⏻ in the top-right |
+| Power menu | Click ⏻ in the top-right. Shortcuts: `Super + Shift + R` restart, `Super + Shift + X` shut down; both ask first (Enter to confirm, Esc to cancel) |
 | Music visualizer + lyrics on/off | `Super + Shift + M` both · `Super + Shift + P` visualizer · `Super + Shift + L` lyrics (they only show while music is playing; remembered) |
 | Lyrics out of sync | `Super + Shift + ]` sooner · `Super + Shift + [` later · `Super + Shift + \` reset (remembered per song) |
 | Now playing | Bar, middle: click play/pause · right-click next · middle-click previous · scroll volume |
@@ -175,7 +176,7 @@ git add -A && git commit -m "tweak bar" && git push
 | Lyrics animation frame rate | `config/sakura-music/music.sh` → `LYRICS_FPS=auto` (your monitor's refresh rate) or a number 1–240; lower uses less CPU |
 | Move the desktop clock up/down | `config/waybar/desktop-clock.jsonc` → `"margin-top"` (smaller = higher) |
 | Change clock size/colours | `config/waybar/desktop-clock.css` → `font-size`, `color` |
-| 24-hour clock | `desktop-clock.jsonc` → `"format": "{:%H:%M}"` (corner clock: `%I:%M %p` → `%H:%M` in `config/waybar/scripts/corner-clock.sh`) |
+| 24-hour clock | `desktop-clock.jsonc` → `"format": "{:%H:%M}"` (drops the AM/PM) (corner clock: `%I:%M %p` → `%H:%M` in `config/waybar/scripts/corner-clock.sh`) |
 | Corner clock size / position | `config/waybar/corner-clock.jsonc` → `"height"` (the dock's height, 57) and `"margin-bottom"` (minus the dock's height, -57); change both if you resize the dock |
 | Terminal transparency | `config/kitty/kitty.conf` → `background_opacity` (1.0 = solid) |
 | Blur strength (lower = lighter on the GPU) | `config/hypr/hyprland.lua` → `blur` → `size` and `passes` |

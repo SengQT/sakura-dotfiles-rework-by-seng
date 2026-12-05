@@ -322,8 +322,8 @@ hl.bind("ALT + SHIFT + TAB",         hl.dsp.exec_cmd(superTab .. " prev"))
 hl.bind("ALT + Alt_L",               hl.dsp.exec_cmd(superTab .. " done"), { release = true })
 
 -- System Power Shortcuts
-hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("systemctl reboot"))    -- Restart
-hl.bind(mainMod .. " + SHIFT + X", hl.dsp.exec_cmd("systemctl poweroff")) -- Shutdown
+hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("~/.config/waybar/scripts/power-menu.sh restart"))   -- Restart (asks: Enter / Esc)
+hl.bind(mainMod .. " + SHIFT + X", hl.dsp.exec_cmd("~/.config/waybar/scripts/power-menu.sh shutdown"))  -- Shut down (asks: Enter / Esc)
 
 -- Move focus with mainMod + arrow keys
 hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }))
@@ -331,12 +331,11 @@ hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }))
 hl.bind(mainMod .. " + up",    hl.dsp.focus({ direction = "up" }))
 hl.bind(mainMod .. " + down",  hl.dsp.focus({ direction = "down" }))
 
--- Switch workspaces with mainMod + [0-9]
--- Move active window to a workspace with mainMod + SHIFT + [0-9]
-for i = 1, 10 do
-    local key = i % 10 -- 10 maps to key 0
-    hl.bind(mainMod .. " + " .. key,             hl.dsp.focus({ workspace = i}))
-    hl.bind(mainMod .. " + SHIFT + " .. key,     hl.dsp.window.move({ workspace = i }))
+-- Switch workspaces with mainMod + [1-9]
+-- Move active window to a workspace with mainMod + SHIFT + [1-9]
+for i = 1, 9 do
+    hl.bind(mainMod .. " + " .. i,             hl.dsp.focus({ workspace = i}))
+    hl.bind(mainMod .. " + SHIFT + " .. i,     hl.dsp.window.move({ workspace = i }))
 end
 
 -- Example special workspace (scratchpad)
@@ -350,6 +349,10 @@ hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }))
 -- Move/resize windows with mainMod + LMB/RMB and dragging
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),    { mouse = true })
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
+
+-- Closing the lid locks: back to the sakura login screen (SDDM); log in to return to this session.
+-- logind still suspends as usual.
+hl.bind("switch:on:Lid Switch", hl.dsp.exec_cmd("busctl call org.freedesktop.DisplayManager /org/freedesktop/DisplayManager/Seat0 org.freedesktop.DisplayManager.Seat SwitchToGreeter"), { locked = true })
 
 -- Laptop multimedia keys for volume and LCD brightness
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
@@ -435,6 +438,14 @@ hl.layer_rule({
 hl.layer_rule({
     name  = "blur-corner-clock",
     match = { namespace = "^corner-clock$" },
+    blur         = true,
+    ignore_alpha = 0.1,
+})
+
+-- Frosted-glass blur behind the app launcher / power menu (wofi)
+hl.layer_rule({
+    name  = "blur-wofi",
+    match = { namespace = "^wofi$" },
     blur         = true,
     ignore_alpha = 0.1,
 })

@@ -1,6 +1,17 @@
 #!/usr/bin/env bash
 # Simple power menu using wofi.
+# power-menu.sh restart|shutdown: only asks to confirm that one action (Super+Shift+R / X).
 pkill -x wofi && exit 0
+
+# Enter confirms, Esc cancels; typed text plus Enter is not a yes.
+confirm() {
+    [ "$(printf '%s\n' "$1" | wofi --dmenu --prompt "Enter to $2 · Esc to cancel" \
+        --width 360 --height 120 --cache-file /dev/null)" = "$1" ]
+}
+case "${1:-}" in
+    restart)  confirm "󰜉  Restart" restart && systemctl reboot; exit 0 ;;
+    shutdown) confirm "󰐥  Shut down" "shut down" && systemctl poweroff; exit 0 ;;
+esac
 
 choice=$(printf '%s\n' \
     "󰒲  Suspend" \

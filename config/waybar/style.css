@@ -85,7 +85,7 @@ tooltip label {
 #workspaces {
     padding: 0 4px;
 }
-#custom-ws1, #custom-ws2, #custom-ws3, #custom-ws4, #custom-ws5 {
+#custom-ws1, #custom-ws2, #custom-ws3, #custom-ws4, #custom-ws5, #custom-ws6, #custom-ws7, #custom-ws8, #custom-ws9 {
     min-width: 22px;
     margin: 5px 2px;
     padding: 0 6px;
@@ -93,20 +93,17 @@ tooltip label {
     color: @haze;
     transition: all 0.25s ease;
 }
-#custom-ws1.occupied, #custom-ws2.occupied, #custom-ws3.occupied,
-#custom-ws4.occupied, #custom-ws5.occupied {
+#custom-ws1.occupied, #custom-ws2.occupied, #custom-ws3.occupied, #custom-ws4.occupied, #custom-ws5.occupied, #custom-ws6.occupied, #custom-ws7.occupied, #custom-ws8.occupied, #custom-ws9.occupied {
     color: @steel;
     border-bottom: 2px solid alpha(@sakura, 0.7);
 }
-#custom-ws1.active, #custom-ws2.active, #custom-ws3.active,
-#custom-ws4.active, #custom-ws5.active {
+#custom-ws1.active, #custom-ws2.active, #custom-ws3.active, #custom-ws4.active, #custom-ws5.active, #custom-ws6.active, #custom-ws7.active, #custom-ws8.active, #custom-ws9.active {
     background: @sakura;
     color: @slate;
     min-width: 36px;
     border-bottom: none;
 }
-#custom-ws1:hover, #custom-ws2:hover, #custom-ws3:hover,
-#custom-ws4:hover, #custom-ws5:hover {
+#custom-ws1:hover, #custom-ws2:hover, #custom-ws3:hover, #custom-ws4:hover, #custom-ws5:hover, #custom-ws6:hover, #custom-ws7:hover, #custom-ws8:hover, #custom-ws9:hover {
     background: @cloud;
     color: @slate;
 }

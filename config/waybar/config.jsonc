@@ -38,7 +38,7 @@
 
     "group/workspaces": {
         "orientation": "horizontal",
-        "modules": ["custom/ws1", "custom/ws2", "custom/ws3", "custom/ws4", "custom/ws5"]
+        "modules": ["custom/ws1", "custom/ws2", "custom/ws3", "custom/ws4", "custom/ws5", "custom/ws6", "custom/ws7", "custom/ws8", "custom/ws9"]
     },
     "custom/ws1": { "exec": "~/.config/waybar/scripts/workspace.sh 1", "return-type": "json", "format": "{}",
                     "on-click": "hyprctl dispatch 'hl.dsp.focus({ workspace = 1 })'",
@@ -58,6 +58,22 @@
                     "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'" },
     "custom/ws5": { "exec": "~/.config/waybar/scripts/workspace.sh 5", "return-type": "json", "format": "{}",
                     "on-click": "hyprctl dispatch 'hl.dsp.focus({ workspace = 5 })'",
+                    "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'",
+                    "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'" },
+    "custom/ws6": { "exec": "~/.config/waybar/scripts/workspace.sh 6", "return-type": "json", "format": "{}",
+                    "on-click": "hyprctl dispatch 'hl.dsp.focus({ workspace = 6 })'",
+                    "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'",
+                    "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'" },
+    "custom/ws7": { "exec": "~/.config/waybar/scripts/workspace.sh 7", "return-type": "json", "format": "{}",
+                    "on-click": "hyprctl dispatch 'hl.dsp.focus({ workspace = 7 })'",
+                    "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'",
+                    "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'" },
+    "custom/ws8": { "exec": "~/.config/waybar/scripts/workspace.sh 8", "return-type": "json", "format": "{}",
+                    "on-click": "hyprctl dispatch 'hl.dsp.focus({ workspace = 8 })'",
+                    "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'",
+                    "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'" },
+    "custom/ws9": { "exec": "~/.config/waybar/scripts/workspace.sh 9", "return-type": "json", "format": "{}",
+                    "on-click": "hyprctl dispatch 'hl.dsp.focus({ workspace = 9 })'",
                     "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'",
                     "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'" },
 
