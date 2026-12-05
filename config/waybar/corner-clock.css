@@ -1,0 +1,22 @@
+/* Corner clock — the old bar clock's text in the dock's glass pill */
+* {
+    font-family: "Adwaita Sans", "JetBrainsMono Nerd Font Propo", sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    border: none;
+    min-height: 0;
+}
+
+window#waybar.corner-clock {
+    background: transparent;
+}
+
+#custom-corner-clock {
+    /* same glass as the dock (nwg-dock-hyprland/style.css) */
+    background: rgba(242, 242, 240, 0.38);
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    border-radius: 18px;
+    padding: 0 18px;
+    margin: 0;
+    color: #3d495b;                                 /* slate */
+}

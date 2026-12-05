@@ -1,0 +1,25 @@
+// Corner clock — a third transparent, click-through waybar at the bottom right.
+// Shows date + time (the old bar clock's format) only while windows cover the desktop clock.
+// Started from hyprland.lua:  waybar -c ~/.config/waybar/corner-clock.jsonc -s ~/.config/waybar/corner-clock.css
+{
+    "name": "corner-clock",
+    "layer": "top",
+    "position": "bottom",
+    "exclusive": false,
+    "passthrough": true,
+    "height": 57,
+    // same row as the dock: cancels the space the dock reserves (57 px tall + 10 px gap)
+    "margin-bottom": -57,
+    "margin-right": 10,
+
+    "modules-left": [],
+    "modules-center": [],
+    "modules-right": ["custom/corner-clock"],
+
+    "custom/corner-clock": {
+        "exec": "~/.config/waybar/scripts/corner-clock.sh",
+        "format": "{}",
+        "tooltip": false,
+        "restart-interval": 5
+    }
+}

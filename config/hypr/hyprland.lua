@@ -56,6 +56,7 @@ hl.on("hyprland.start", function ()
     hl.exec_cmd("swaync")   -- notifications (top middle) + notification panel
     hl.exec_cmd("waybar")
     hl.exec_cmd("waybar -c ~/.config/waybar/desktop-clock.jsonc -s ~/.config/waybar/desktop-clock.css")
+    hl.exec_cmd("waybar -c ~/.config/waybar/corner-clock.jsonc -s ~/.config/waybar/corner-clock.css")   -- date + time when windows cover the desktop clock
     hl.exec_cmd("awww-daemon & sleep 1 && awww img --filter Nearest ~/Pictures/wallpapers/pixel_sakura.gif")
     hl.exec_cmd("~/.config/sakura-music/music.sh")   -- visualizer + lyrics while music plays
     hl.exec_cmd("nwg-dock-hyprland -p bottom -i 44 -mb 10 -x -lp start -c 'wofi --show drun'")
@@ -426,6 +427,14 @@ hl.window_rule({
 hl.layer_rule({
     name  = "blur-waybar",
     match = { namespace = "^waybar$" },
+    blur         = true,
+    ignore_alpha = 0.1,
+})
+
+-- Frosted-glass blur behind the corner clock (corner-clock.jsonc)
+hl.layer_rule({
+    name  = "blur-corner-clock",
+    match = { namespace = "^corner-clock$" },
     blur         = true,
     ignore_alpha = 0.1,
 })
