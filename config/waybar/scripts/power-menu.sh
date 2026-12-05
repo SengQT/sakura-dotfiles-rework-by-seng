@@ -3,14 +3,14 @@
 # power-menu.sh restart|shutdown: only asks to confirm that one action (Super+Shift+R / X).
 pkill -x wofi && exit 0
 
-# Enter confirms, Esc cancels; typed text plus Enter is not a yes.
+# One line, no search bar: Enter confirms, Esc cancels (explained in the README).
 confirm() {
-    [ "$(printf '%s\n' "$1" | wofi --dmenu --prompt "Enter to $2 · Esc to cancel" \
-        --width 360 --height 120 --cache-file /dev/null)" = "$1" ]
+    [ "$(printf '%s\n' "$1" | wofi --dmenu --hide-search --no-custom-entry -D content_halign=center -D valign=center \
+        --width 220 --height 46 --cache-file /dev/null)" = "$1" ]
 }
 case "${1:-}" in
-    restart)  confirm "󰜉  Restart" restart && systemctl reboot; exit 0 ;;
-    shutdown) confirm "󰐥  Shut down" "shut down" && systemctl poweroff; exit 0 ;;
+    restart)  confirm "󰜉  Restart" && systemctl reboot; exit 0 ;;
+    shutdown) confirm "󰐥  Shut down" && systemctl poweroff; exit 0 ;;
 esac
 
 choice=$(printf '%s\n' \
