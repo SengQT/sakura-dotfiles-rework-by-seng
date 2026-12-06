@@ -1,60 +1,62 @@
-/* Pixel Sakura colours for Files (Nautilus) — same palette as the waybar
- * ("misty sky": mist, cloud, slate text, sakura-pink accents).
+/* Files (Nautilus) in the current theme's colours (sakura-themes/current/colors.css).
  * Scoped to the Nautilus window, so other GTK4/libadwaita apps keep their own look.
+ * Open Files windows pick up a theme switch the next time Files starts.
  * Remove this file (or the block) to go back to plain Adwaita.
  */
+@import url("../sakura-themes/current/colors.css");
+
 window.nautilus-window {
     /* accents: selection, focus rings, suggested buttons, switches */
-    --accent-bg-color: #d9758f;            /* sakura, deep */
-    --accent-fg-color: #ffffff;
-    --accent-color: #b85a74;               /* readable pink text/icons on mist */
+    --accent-bg-color: @sakura-dk;
+    --accent-fg-color: @on-accent;
+    --accent-color: @accent-text;
 
     /* main surfaces */
-    --window-bg-color: #f2f2f0;            /* mist */
-    --window-fg-color: #3d495b;            /* slate */
-    --view-bg-color: #f8f8f6;              /* file area */
-    --view-fg-color: #3d495b;
+    --window-bg-color: @mist;
+    --window-fg-color: @slate;
+    --view-bg-color: @view;
+    --view-fg-color: @slate;
 
     /* header bar */
-    --headerbar-bg-color: #e3e8ee;         /* cloud */
-    --headerbar-fg-color: #3d495b;
-    --headerbar-backdrop-color: #eceff2;
-    --headerbar-shade-color: rgba(61, 73, 91, 0.10);
+    --headerbar-bg-color: @cloud;
+    --headerbar-fg-color: @slate;
+    --headerbar-backdrop-color: @cloud;
+    --headerbar-shade-color: alpha(@slate, 0.10);
 
     /* sidebar (places) */
-    --sidebar-bg-color: #e9e4e9;           /* mist with a blush of sakura */
-    --sidebar-fg-color: #3d495b;
-    --sidebar-backdrop-color: #efebef;
-    --sidebar-shade-color: rgba(61, 73, 91, 0.08);
+    --sidebar-bg-color: @sidebar;
+    --sidebar-fg-color: @slate;
+    --sidebar-backdrop-color: @sidebar;
+    --sidebar-shade-color: alpha(@slate, 0.08);
 
     /* menus, cards, dialogs */
-    --popover-bg-color: #fbfbfa;
-    --popover-fg-color: #3d495b;
-    --card-bg-color: rgba(255, 255, 255, 0.70);
-    --card-fg-color: #3d495b;
-    --dialog-bg-color: #f2f2f0;
-    --dialog-fg-color: #3d495b;
+    --popover-bg-color: @view;
+    --popover-fg-color: @slate;
+    --card-bg-color: alpha(@view, 0.70);
+    --card-fg-color: @slate;
+    --dialog-bg-color: @mist;
+    --dialog-fg-color: @slate;
 
-    --border-color: rgba(61, 73, 91, 0.15);
+    --border-color: alpha(@slate, 0.15);
 }
 
-/* selected sidebar place: soft blossom pill instead of grey */
+/* selected sidebar place: soft accent pill instead of grey */
 window.nautilus-window .navigation-sidebar > row:selected {
-    background-color: rgba(244, 167, 185, 0.45);  /* sakura */
-    color: #3d495b;
+    background-color: alpha(@sakura, 0.45);
+    color: @slate;
 }
 window.nautilus-window .navigation-sidebar > row:selected image {
-    color: #b85a74;
+    color: @accent-text;
 }
 
-/* path bar: current folder in pink */
+/* path bar: current folder in the accent colour */
 window.nautilus-window .path-bar button:checked,
 window.nautilus-window .path-bar .current-dir {
-    color: #b85a74;
+    color: @accent-text;
 }
 
-/* hovered files get a faint blossom tint */
+/* hovered files get a faint accent tint */
 window.nautilus-window gridview > child:hover:not(:selected),
 window.nautilus-window columnview > listview > row:hover:not(:selected) {
-    background-color: rgba(244, 167, 185, 0.16);
+    background-color: alpha(@sakura, 0.16);
 }

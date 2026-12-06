@@ -46,13 +46,39 @@ The full list is in [`packages.txt`](packages.txt).
 Hyprland renders on the **integrated** Radeon (Vega 8); the laptop's NVIDIA RTX 3060 stays idle,
 so a dedicated graphics card is not needed.
 
-**What the rice itself uses** (measured, idle, no music playing):
+**What the rice itself uses** (measured after a fresh boot, idle, no music playing):
 
 | | |
 |---|---|
-| RAM | about **320 MB** for the whole desktop (Hyprland 135 MB, the three Waybars 65 MB, dock 48 MB, notifications + OSD 34 MB, wallpaper 8 MB, helper scripts 26 MB) |
-| CPU | about **12 % of one core**, mostly redrawing the animated wallpaper at 144 Hz |
+| RAM | about **425 MB** for the whole desktop: Hyprland 145 MB, Chinese input (fcitx5) 61 MB, Xwayland 44 MB, dock 31 MB, the three Waybars 59 MB, wallpaper 18 MB, notifications + OSD 34 MB, portals 24 MB |
+| CPU | about **5 % of one core** with a 10 fps theme wallpaper (Hyprland 4 %, wallpaper 1 %); about **12 %** with Pixel Sakura, whose GIF redraws more often. Animation off: close to 0 % |
 | GPU | blur (3 passes) behind the terminal, bar, dock and panels; the animated wallpaper |
+
+> **Heads-up before you install — idle RAM, speed and loading**
+>
+> - **Idle RAM grows over a session.** The ~425 MB above is right after login. The notification
+>   daemon (swaync) grows as notifications pile up (17 MB fresh, ~120 MB after a long day);
+>   restarting it (`pkill swaync; swaync &`) gets it back.
+> - **Your apps cost far more than the rice.** On the test laptop Telegram used ~485 MB, Firefox
+>   ~650 MB and each kitty window ~150 MB; the desktop is about 10 % of the total.
+> - **Chinese input** (fcitx5 + Pinyin) is about 61 MB. Don't need it? Remove the `fcitx5` line
+>   from `hyprland.lua` and the `custom/lang` pill from the bar.
+> - **Animated wallpapers** cost a little CPU (1–12 % of one core) and battery. Turn them off with
+>   `A` in the theme carousel (`Super + T`).
+> - **First pick of a new theme is slow:** its wallpaper is downloaded, then the animated version
+>   is made in the background (20–40 s, needs `python-pillow` + `python-numpy`). After that,
+>   switching takes about a second.
+> - **The theme carousel** opens in ~0.2 s (GTK start-up); the dock blinks once on every theme
+>   switch, because it has to restart to load new colours.
+> - **Login screen:** SDDM runs on Wayland (weston) so it quits after login instead of keeping
+>   Xorg in memory (~150 MB) all session. If it comes up blank, see [Troubleshooting](#troubleshooting).
+> - **Lock screen:** closing the lid locks with hyprlock right away, so it is already there when
+>   the lid opens. Without `hyprlock` installed it falls back to the slower SDDM screen (a few seconds).
+> - **Rust helpers are optional but faster:** `` Super + ` `` takes ~2 ms with `sakura-term`
+>   (`install.sh term`) and ~50 ms with the Python fallback; the Wi-Fi panel and lyrics have Rust
+>   versions too (`install.sh wifi lyrics`). They need ~3 GB of disk to build (see below).
+> - **Boot to login screen** is about 10 s after the kernel on the test laptop; the rEFInd menu waits
+>   up to 20 s for you to choose a system.
 
 **Should run on** (estimates, not tested):
 
@@ -61,7 +87,7 @@ so a dedicated graphics card is not needed.
 | CPU | any 64-bit (x86_64) dual-core | 4 cores or more |
 | RAM | 4 GB | 8 GB or more |
 | Graphics | integrated Intel or AMD with Mesa drivers | any recent Intel / AMD; NVIDIA works with the `nvidia-open` driver and the setup in the [Hyprland wiki](https://wiki.hypr.land/Nvidia/) |
-| Disk | about 4 GB for the packages and their dependencies (measured; less if Hyprland is already installed) | + about 3 GB for the optional Rust apps (`lyrics`, `wifi` steps): 1.5 GB Rust toolchain + 1.5 GB build files, which `cargo clean` frees afterwards |
+| Disk | about 4 GB for the packages and their dependencies (measured; less if Hyprland is already installed) | + about 3 GB for the optional Rust apps (`lyrics`, `wifi`, `term` steps): 1.5 GB Rust toolchain + 1.5 GB build files, which `cargo clean` frees afterwards |
 
 **On a weak or old machine:** use the still wallpaper, lower the blur, and make the
 terminal less transparent (see [Customising](#customising)).
@@ -137,14 +163,16 @@ sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/sddm-astronaut-theme
 
 | Action | How |
 |---|---|
-| Open apps | `Super + Space` / `Super + R`, or click ✿ in the top-left, or the grid button in the dock |
+| Open apps | `Super + R`, or click ✿ in the top-left, or the grid button in the dock |
+| Switch theme | `Super + T`: a carousel of the 6 themes (Pixel Sakura, Neon Rain, Matcha Falls, Ember Sunset, Frost Lake, Starfall). Each has its own wallpaper, colours, bar shape, terminal colours and window borders. From a terminal: `~/.config/sakura-themes/sakura-theme neon-rain`. ← → slide (it loops), Enter applies, Esc closes. Animated wallpapers on/off: `A` in the carousel, or `sakura-theme --animation off` (remembered) |
+| Keyboard language | `Super + Space` switches English ⇄ Chinese (Pinyin), like Windows. The **EN / 中** pill on the right of the bar shows which one is on; click it to switch, right-click for input settings |
 | Terminal | `Super + Q` |
-| Terminal over everything | `` Super + ` `` pulls your terminal to this workspace, maximized; press again to put it back |
+| Terminal over everything | `` Super + ` `` pulls your terminal to this workspace, maximized; press again to put it back. Runs `sakura-term` (Rust, ~2 ms) when installed (`install.sh term`), else `term-toggle.py` |
 | Files | `Super + E` |
 | Browser | `Super + B` |
 | Close window | `Super + C` |
 | Workspaces | `Super + 1…9`, move window: `Super + Shift + 1…9`. The bar shows only the active workspace and the ones with windows |
-| Lock | Close the lid: you go back to the sakura login screen; log in to return to your open windows |
+| Lock | Close the lid: the lock screen (hyprlock: your theme's wallpaper, blurred, with the time) is already up when you open it; type your password and press Enter. It also locks before any sleep (hypridle). Without hyprlock installed, the lid falls back to the sakura login screen |
 | Window switcher | `Super + Tab` / `Alt + Tab` |
 | Clipboard history | `Super + H` |
 | Screenshot | `Super + Shift + S` or `Shift + Print`: drag an area or click a window · `Print` full screen · `Ctrl + Print` active window. Saved to ~/Pictures/Screenshots and copied; click the notification to annotate |
@@ -194,6 +222,22 @@ After editing: Hyprland reloads `hyprland.lua` by itself on save. For the bar ru
 
 ---
 
+### Themes
+
+Each theme is a folder in `config/sakura-themes/`:
+
+| File | What it sets |
+|---|---|
+| `colors.css` | the palette (`@define-color`), used by the bar, both clocks, the dock, wofi and Files |
+| `design.css` | the bar's shape: radius, borders, shadows (loaded after `waybar/base.css`) |
+| `kitty.conf` | terminal colours |
+| `hypr.lua` | window border colours, border size, rounding, gaps |
+| `theme.conf` | name, description and wallpaper. The 5 new themes have animated wallpapers: a still picture (`STILL`, downloaded from `WALLPAPER_URL` the first time you pick the theme; personal use only, not in this repo) plus an `EFFECT` (rain, snow, motes, embers, stars) that `animate.py` turns into a looping GIF in the background. Delete the `.gif` in ~/Pictures/wallpapers to make it again |
+
+To make your own, copy a folder, edit it, and pick it with `Super + T`.
+`~/.config/sakura-themes/current` is a link to the active theme.
+The Wi-Fi panel, login screen and music panels keep the Pixel Sakura colours.
+
 ## Repo layout
 
 ```
@@ -226,6 +270,11 @@ The rEFInd Arch icon is recoloured from **rEFInd-minimal** (MIT) and the tool ic
 **Black screen / Hyprland won't start after install**
 Switch to a text console with `Ctrl + Alt + F3`, log in, and check
 `hyprctl configerrors`, or restore your old config from `~/.config-backup-<date>/`.
+
+**Login screen blank after the Wayland switch**
+The login screen runs on Wayland (weston) so it can exit after login. If it stays blank:
+`Ctrl + Alt + F3`, log in, run `sudo rm /etc/sddm.conf.d/10-wayland.conf && sudo systemctl restart sddm`
+to go back to the Xorg login screen.
 
 **Login screen broken / want the old one back**
 `Ctrl + Alt + F3`, log in, then e.g.

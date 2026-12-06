@@ -1,0 +1,24 @@
+[package]
+name = "sakura-term"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+publish = false
+description = "Super+` terminal toggle for Hyprland over its IPC socket (Rust port of term-toggle.py)"
+
+[[bin]]
+name = "sakura-term"
+path = "src/main.rs"
+
+[dependencies]
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+
+[profile.release]
+lto = true
+codegen-units = 1
+opt-level = "s"
+strip = true
+panic = "abort"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }

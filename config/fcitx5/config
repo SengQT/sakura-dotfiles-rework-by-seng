@@ -1,0 +1,4 @@
+# fcitx5 global options (the rest stay at fcitx5's defaults)
+[Behavior]
+# one input language for every window, like Windows: Super+Space and the bar pill switch it everywhere
+ShareInputState=All

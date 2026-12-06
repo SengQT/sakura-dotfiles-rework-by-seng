@@ -1,4 +1,5 @@
 /* Corner clock — the old bar clock's text in the dock's glass pill */
+@import "../sakura-themes/current/colors.css";
 * {
     font-family: "Adwaita Sans", "JetBrainsMono Nerd Font Propo", sans-serif;
     font-size: 13px;
@@ -13,10 +14,10 @@ window#waybar.corner-clock {
 
 #custom-corner-clock {
     /* same glass as the dock (nwg-dock-hyprland/style.css) */
-    background: rgba(242, 242, 240, 0.38);
-    border: 1px solid rgba(255, 255, 255, 0.55);
+    background: @glass;
+    border: 1px solid @glass-edge;
     border-radius: 18px;
     padding: 0 18px;
     margin: 0;
-    color: #3d495b;                                 /* slate */
+    color: @slate;
 }

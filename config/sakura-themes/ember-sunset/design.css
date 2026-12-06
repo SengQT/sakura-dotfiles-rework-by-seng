@@ -1,0 +1,10 @@
+/* Ember Sunset: flat dusk tabs with an ember underline instead of pill outlines */
+#custom-launcher, #workspaces, #window, #mpris, #tray, #custom-lang, #controls, #battery, #custom-power, #custom-notification, #clock {
+    background: alpha(@mist, 0.70);
+    border: none;
+    border-bottom: 3px solid @sakura;
+    border-radius: 8px 8px 2px 2px;
+    box-shadow: none;
+}
+#custom-ws1, #custom-ws2, #custom-ws3, #custom-ws4, #custom-ws5, #custom-ws6, #custom-ws7, #custom-ws8, #custom-ws9 { border-radius: 4px; }
+#window { color: @amber; }

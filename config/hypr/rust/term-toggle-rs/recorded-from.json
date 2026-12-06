@@ -1,0 +1,27 @@
+{
+  "unit": "scripts/term-toggle.py",
+  "files": 1,
+  "fingerprint": "191dff3c37f676b9",
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false
+  },
+  "cases": 70,
+  "cases_hash": "3993cf38659851ef",
+  "coverage": {
+    "lines": 93,
+    "reached": 20,
+    "files": [
+      {
+        "file": "scripts/term-toggle.py",
+        "lines": 93,
+        "reached": 20,
+        "missed": "21-25, 29, 43-55, 59, 69-73, 77-79, 81-85, 87-91, 93-102, 105-107, 109-111, 113-124, 126-131, 135"
+      }
+    ]
+  },
+  "generated": 70,
+  "dropped": 0,
+  "inapplicable": 0
+}

@@ -1,0 +1,27 @@
+/* Neon Rain palette. Names are roles, not hues:
+ * mist = surfaces, slate = main text, sakura = accent, sakura-dk = accent that reads on mist.
+ * Shared by waybar, the clocks, the dock, wofi and Files (gtk-4.0/gtk.css). */
+@define-color mist         #0e1320;
+@define-color cloud        #1b2335;
+@define-color haze         #2e3a52;
+@define-color off          #56627a;
+@define-color steel        #8fa2c2;
+@define-color slate        #e6ecf7;
+@define-color sakura       #ff4fa3;
+@define-color sakura-dk    #ff6db4;
+@define-color accent-text  #ff6db4;
+@define-color on-accent    #0e1320;
+@define-color branch       #4fd6ff;
+@define-color bird         #3de0c8;
+@define-color sun          #ff7a59;
+@define-color amber        #ffc857;
+@define-color leaf         #5df2a0;
+@define-color view         #121a2a;
+@define-color sidebar      #0b101b;
+@define-color field        rgba(27, 35, 53, 0.90);
+@define-color glass        rgba(14, 19, 32, 0.55);
+@define-color glass-edge   rgba(79, 214, 255, 0.35);
+@define-color halo         rgba(0, 0, 0, 0);
+@define-color clock        #e6ecf7;
+@define-color clock-dim    #4fd6ff;
+@define-color clock-shadow rgba(255, 79, 163, 0.55);

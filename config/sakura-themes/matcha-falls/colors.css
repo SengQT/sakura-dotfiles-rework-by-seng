@@ -1,0 +1,27 @@
+/* Matcha Falls palette. Names are roles, not hues:
+ * mist = surfaces, slate = main text, sakura = accent, sakura-dk = accent that reads on mist.
+ * Shared by waybar, the clocks, the dock, wofi and Files (gtk-4.0/gtk.css). */
+@define-color mist         #eef3ea;
+@define-color cloud        #dce8d5;
+@define-color haze         #b7cab2;
+@define-color off          #93a597;
+@define-color steel        #5b7a6b;
+@define-color slate        #2b3f37;
+@define-color sakura       #7cc4a8;
+@define-color sakura-dk    #3f8f74;
+@define-color accent-text  #2f7a61;
+@define-color on-accent    #ffffff;
+@define-color branch       #4f7a9a;
+@define-color bird         #2f8f8a;
+@define-color sun          #d2774f;
+@define-color amber        #b98a3a;
+@define-color leaf         #4f8a4a;
+@define-color view         #f6f9f3;
+@define-color sidebar      #e3ecdd;
+@define-color field        rgba(255, 255, 255, 0.85);
+@define-color glass        rgba(238, 243, 234, 0.45);
+@define-color glass-edge   rgba(255, 255, 255, 0.60);
+@define-color halo         rgba(43, 63, 55, 0.85);
+@define-color clock        #f6f9f3;
+@define-color clock-dim    #dce8d5;
+@define-color clock-shadow rgba(20, 40, 34, 0.65);

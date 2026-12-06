@@ -53,11 +53,13 @@ local browser     = "brave"
 hl.on("hyprland.start", function ()
     hl.exec_cmd("nm-applet")
     -- Pixel Sakura desktop (matches the SDDM greeter)
+    hl.exec_cmd("fcitx5 -d --replace")   -- keyboard languages: English / Chinese (pinyin)
+    hl.exec_cmd("hypridle")   -- locks before sleep (hypr/hypridle.conf -> hyprlock)
     hl.exec_cmd("swaync")   -- notifications (top middle) + notification panel
     hl.exec_cmd("waybar")
     hl.exec_cmd("waybar -c ~/.config/waybar/desktop-clock.jsonc -s ~/.config/waybar/desktop-clock.css")
     hl.exec_cmd("waybar -c ~/.config/waybar/corner-clock.jsonc -s ~/.config/waybar/corner-clock.css")   -- date + time when windows cover the desktop clock
-    hl.exec_cmd("awww-daemon & sleep 1 && awww img --filter Nearest ~/Pictures/wallpapers/pixel_sakura.gif")
+    hl.exec_cmd("awww-daemon & sleep 1 && ~/.config/sakura-themes/sakura-theme --apply")   -- wallpaper of the current theme
     hl.exec_cmd("~/.config/sakura-music/music.sh")   -- visualizer + lyrics while music plays
     hl.exec_cmd("nwg-dock-hyprland -p bottom -i 44 -mb 10 -x -lp start -c 'wofi --show drun'")
     hl.exec_cmd("/usr/lib/polkit-kde-authentication-agent-1")
@@ -79,6 +81,12 @@ end)
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
 hl.env("MOZ_ENABLE_WAYLAND", "1")
+-- Chinese input (fcitx5): GTK apps use the Wayland input method on their own
+hl.env("XMODIFIERS", "@im=fcitx")
+hl.env("QT_IM_MODULE", "fcitx")
+hl.env("QT_IM_MODULES", "wayland;fcitx")
+hl.env("SDL_IM_MODULE", "fcitx")
+hl.env("GLFW_IM_MODULE", "ibus")   -- kitty talks to fcitx5 through its ibus frontend
 
 -----------------------
 ----- PERMISSIONS -----
@@ -103,17 +111,22 @@ hl.env("MOZ_ENABLE_WAYLAND", "1")
 ---- LOOK AND FEEL ----
 -----------------------
 
+-- Borders, rounding and gaps come from the current theme (sakura-themes/current/hypr.lua);
+-- the values after "or" are used if no theme is set. Switch themes with Super+Shift+T.
+local okTheme, theme = pcall(dofile, os.getenv("HOME") .. "/.config/sakura-themes/current/hypr.lua")
+if not okTheme or type(theme) ~= "table" then theme = {} end
+
 -- Refer to https://wiki.hypr.land/Configuring/Basics/Variables/
 hl.config({
     general = {
-        gaps_in  = 5,
-        gaps_out = 20,
+        gaps_in  = theme.gaps_in  or 5,
+        gaps_out = theme.gaps_out or 20,
 
-        border_size = 2,
+        border_size = theme.border_size or 2,
 
         col = {
-            active_border   = { colors = {"rgba(f4a7b9ee)", "rgba(9d8cc8ee)"}, angle = 45 }, -- sakura -> branch purple
-            inactive_border = "rgba(697f90aa)",                                          -- steel blue
+            active_border   = theme.active_border   or { colors = {"rgba(f4a7b9ee)", "rgba(9d8cc8ee)"}, angle = 45 }, -- sakura -> branch purple
+            inactive_border = theme.inactive_border or "rgba(697f90aa)",                                          -- steel blue
         },
 
         -- Set to true to enable resizing windows by clicking and dragging on borders and gaps
@@ -126,7 +139,7 @@ hl.config({
     },
 
     decoration = {
-        rounding       = 10,
+        rounding       = theme.rounding or 10,
         rounding_power = 2,
 
         -- Change transparency of focused and unfocused windows
@@ -290,11 +303,11 @@ local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close())
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + R",     hl.dsp.exec_cmd(menu))  -- app launcher
-hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(menu))  -- app launcher (easier to reach)
+hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd("~/.config/waybar/scripts/lang.sh toggle"))  -- keyboard language English <-> 中文, like Windows
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
 hl.bind(mainMod .. " + H", hl.dsp.exec_cmd("pkill wofi || cliphist list | wofi --dmenu --prompt 'Clipboard' | cliphist decode | wl-copy"))
-hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("Telegram"))
+hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("~/.config/sakura-themes/picker.py"))  -- theme carousel (press again to close)
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(browser))
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())
 hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exec_cmd("~/.config/sakura-music/toggle.sh"))  -- music visualizer + lyrics on/off
@@ -306,7 +319,7 @@ hl.bind(mainMod .. " + SHIFT + bracketleft",  hl.dsp.exec_cmd("~/.config/sakura-
 hl.bind(mainMod .. " + SHIFT + backslash",    hl.dsp.exec_cmd("~/.config/sakura-music/lyrics-sync.sh reset"))
 
 -- Super+` : pull your terminal over everything (maximized); press again to put it back
-hl.bind(mainMod .. " + grave", hl.dsp.exec_cmd("~/.config/hypr/scripts/term-toggle.py"))
+hl.bind(mainMod .. " + grave", hl.dsp.exec_cmd("command -v sakura-term >/dev/null && exec sakura-term || exec ~/.config/hypr/scripts/term-toggle.py"))  -- Rust (2 ms), Python fallback
 hl.bind(mainMod .. " + period", hl.dsp.exec_cmd("~/.config/hypr/scripts/emoji.py"))   -- emoji picker
 hl.bind(mainMod .. " + equal",  hl.dsp.exec_cmd("~/.config/hypr/scripts/calc.py"))    -- calculator
 hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("swaync-client -d -sw"))          -- Do Not Disturb on/off
@@ -350,9 +363,11 @@ hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }))
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),    { mouse = true })
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
--- Closing the lid locks: back to the sakura login screen (SDDM); log in to return to this session.
--- logind still suspends as usual.
-hl.bind("switch:on:Lid Switch", hl.dsp.exec_cmd("busctl call org.freedesktop.DisplayManager /org/freedesktop/DisplayManager/Seat0 org.freedesktop.DisplayManager.Seat SwitchToGreeter"), { locked = true })
+-- Closing the lid locks at once (hyprlock, in this session: no trip to the login screen), so the
+-- lock screen is already up when the lid opens. hypridle also locks before any sleep.
+-- If hyprlock is missing or fails, it falls back to the SDDM login screen, so the lid always locks.
+local greeter = "busctl call org.freedesktop.DisplayManager /org/freedesktop/DisplayManager/Seat0 org.freedesktop.DisplayManager.Seat SwitchToGreeter"
+hl.bind("switch:on:Lid Switch", hl.dsp.exec_cmd("pidof hyprlock || hyprlock || " .. greeter), { locked = true })
 
 -- Laptop multimedia keys for volume and LCD brightness
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
@@ -446,6 +461,14 @@ hl.layer_rule({
 hl.layer_rule({
     name  = "blur-wofi",
     match = { namespace = "^wofi$" },
+    blur         = true,
+    ignore_alpha = 0.1,
+})
+
+-- Frosted-glass blur behind the theme carousel (sakura-themes/picker.py)
+hl.layer_rule({
+    name  = "blur-theme-picker",
+    match = { namespace = "^sakura-theme-picker$" },
     blur         = true,
     ignore_alpha = 0.1,
 })

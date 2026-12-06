@@ -1,0 +1,27 @@
+/* Starfall palette. Names are roles, not hues:
+ * mist = surfaces, slate = main text, sakura = accent, sakura-dk = accent that reads on mist.
+ * Shared by waybar, the clocks, the dock, wofi and Files (gtk-4.0/gtk.css). */
+@define-color mist         #17152b;
+@define-color cloud        #25213f;
+@define-color haze         #3c3662;
+@define-color off          #6c6492;
+@define-color steel        #aaa3d2;
+@define-color slate        #eeeaff;
+@define-color sakura       #b79cff;
+@define-color sakura-dk    #c7b2ff;
+@define-color accent-text  #c7b2ff;
+@define-color on-accent    #17152b;
+@define-color branch       #7fa8ff;
+@define-color bird         #7fd8e0;
+@define-color sun          #ff9f8a;
+@define-color amber        #ffd27f;
+@define-color leaf         #9fe0b0;
+@define-color view         #1c1a33;
+@define-color sidebar      #131124;
+@define-color field        rgba(37, 33, 63, 0.90);
+@define-color glass        rgba(23, 21, 43, 0.40);
+@define-color glass-edge   rgba(183, 156, 255, 0.40);
+@define-color halo         rgba(0, 0, 0, 0);
+@define-color clock        #eeeaff;
+@define-color clock-dim    #b79cff;
+@define-color clock-shadow rgba(127, 168, 255, 0.45);

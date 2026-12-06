@@ -34,6 +34,7 @@ iwd
 # Wi-Fi flyout (waybar/scripts/wifi-menu.py)
 python-gobject
 gtk-layer-shell
+gtk4-layer-shell
 python-dbus
 nmap
 libnotify
@@ -47,3 +48,21 @@ firefox
 # Needed by the installer
 git
 rustup
+
+# Chinese input (keyboard language switch: Super+Space)
+fcitx5
+fcitx5-chinese-addons
+fcitx5-gtk
+fcitx5-qt
+fcitx5-configtool
+
+# animated theme wallpapers (sakura-themes/animate.py); without them the themes use still pictures
+python-pillow
+python-numpy
+
+# lock screen: hyprlock, locked before sleep by hypridle
+hyprlock
+hypridle
+
+# Wayland login screen compositor (SDDM, see install.sh greeter step)
+weston

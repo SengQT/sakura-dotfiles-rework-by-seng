@@ -1,0 +1,27 @@
+/* Frost Lake palette. Names are roles, not hues:
+ * mist = surfaces, slate = main text, sakura = accent, sakura-dk = accent that reads on mist.
+ * Shared by waybar, the clocks, the dock, wofi and Files (gtk-4.0/gtk.css). */
+@define-color mist         #f4f7fb;
+@define-color cloud        #e2eaf3;
+@define-color haze         #c3d0de;
+@define-color off          #9aa9ba;
+@define-color steel        #647891;
+@define-color slate        #2b394d;
+@define-color sakura       #9cc3e6;
+@define-color sakura-dk    #4f86b8;
+@define-color accent-text  #3f74a5;
+@define-color on-accent    #ffffff;
+@define-color branch       #8b7fb8;
+@define-color bird         #4f9aa8;
+@define-color sun          #d97f73;
+@define-color amber        #c08f50;
+@define-color leaf         #5f957a;
+@define-color view         #fafcfe;
+@define-color sidebar      #e8eef5;
+@define-color field        rgba(255, 255, 255, 0.90);
+@define-color glass        rgba(244, 247, 251, 0.45);
+@define-color glass-edge   rgba(79, 134, 184, 0.45);
+@define-color halo         rgba(43, 57, 77, 0.85);
+@define-color clock        #2b394d;
+@define-color clock-dim    #4f6f93;
+@define-color clock-shadow rgba(255, 255, 255, 0.70);

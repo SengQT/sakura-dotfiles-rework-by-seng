@@ -59,6 +59,8 @@ step_dotfiles() {
         link "$f" "$HOME/.local/${f#"$REPO/local/"}"
     done < <(find "$REPO/local" -type f -print0)
     gtk-update-icon-cache -f -t "$HOME/.local/share/icons/hicolor" >/dev/null 2>&1 || true
+    # the bar, dock, launcher, terminal and window borders read the theme through this link
+    [[ -e "$HOME/.config/sakura-themes/current" ]] || ln -sfn pixel-sakura "$HOME/.config/sakura-themes/current"
     if (( BACKED_UP > 0 )); then say "Old files saved in $BACKUP"; else info "everything was already linked"; fi
 }
 
@@ -92,6 +94,9 @@ step_greeter() {
     printf '[Theme]\nCurrent=sddm-astronaut-theme\n' | sudo tee /etc/sddm.conf >/dev/null
     sudo mkdir -p /etc/sddm.conf.d
     printf '[General]\nInputMethod=qtvirtualkeyboard\n' | sudo tee /etc/sddm.conf.d/virtualkbd.conf >/dev/null
+    # Wayland login screen (weston kiosk) instead of Xorg: it exits after login, where Xorg stayed
+    # running all session (~150 MB). Undo: sudo rm /etc/sddm.conf.d/10-wayland.conf
+    printf '[General]\nDisplayServer=wayland\n\n[Wayland]\nCompositorCommand=weston --shell=kiosk\n' | sudo tee /etc/sddm.conf.d/10-wayland.conf >/dev/null
     # -f replaces whatever display manager was enabled before (gdm, cosmic-greeter, ...)
     sudo systemctl enable -f sddm
     info "SDDM will be your login screen after the next reboot."
@@ -134,6 +139,18 @@ step_wifi() {
     info "installed ~/.local/bin/sakura-wifi (the bar falls back to wifi-menu.py without it)"
 }
 
+step_term() {
+    say "Building sakura-term (the Rust Super+\` terminal toggle) with cargo"
+    if ! command -v cargo >/dev/null; then
+        sudo pacman -S --needed rustup
+        rustup default stable
+    fi
+    cargo build --release --manifest-path "$REPO/config/hypr/rust/app/Cargo.toml"
+    mkdir -p "$HOME/.local/bin"
+    install -m 755 "$REPO/config/hypr/rust/app/target/release/sakura-term" "$HOME/.local/bin/sakura-term"
+    info "installed ~/.local/bin/sakura-term (Super+\` falls back to term-toggle.py without it)"
+}
+
 step_refind() {
     say "Boot menu: rEFInd with the Pixel Sakura theme (Arch + Windows only)"
     echo "  This changes your boot loader. It is optional and safe to skip."
@@ -149,7 +166,7 @@ step_refind() {
 }
 
 # ---------------------------------------------------------------------------
-ALL=(packages dotfiles wallpaper greeter dock lyrics wifi)
+ALL=(packages dotfiles wallpaper greeter dock lyrics wifi term)
 steps=()
 if [[ $# -eq 0 ]]; then
     printf '\n%s%s  Pixel Sakura dotfiles%s\n\n' "$bold" "$pink" "$reset"
@@ -160,6 +177,7 @@ if [[ $# -eq 0 ]]; then
     ask "Set up the dock's pinned apps?"                 && steps+=(dock)
     ask "Build the Rust lyrics panel (needs Rust/cargo)?" && steps+=(lyrics)
     ask "Build the Rust Wi-Fi panel (needs Rust/cargo)?"  && steps+=(wifi)
+    ask "Build the Rust terminal toggle (needs Rust/cargo)?" && steps+=(term)
     ask "Install the rEFInd boot menu theme? (optional)" && steps+=(refind)
 elif [[ "$1" == "--all" ]]; then
     steps=("${ALL[@]}")

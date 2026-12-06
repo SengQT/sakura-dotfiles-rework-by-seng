@@ -1,0 +1,15 @@
+/* Neon Rain: sharp dark panels with a neon edge and glow, monospace text */
+#custom-launcher, #workspaces, #window, #mpris, #tray, #custom-lang, #controls, #battery, #custom-power, #custom-notification, #clock {
+    background: alpha(@mist, 0.78);
+    border: 1px solid alpha(@branch, 0.55);
+    border-radius: 3px;
+    box-shadow: 0 0 8px alpha(@sakura, 0.35);
+    font-family: "JetBrainsMono Nerd Font Propo", monospace;
+}
+#custom-ws1, #custom-ws2, #custom-ws3, #custom-ws4, #custom-ws5, #custom-ws6, #custom-ws7, #custom-ws8, #custom-ws9 { border-radius: 2px; }
+#custom-ws1.active, #custom-ws2.active, #custom-ws3.active, #custom-ws4.active, #custom-ws5.active, #custom-ws6.active, #custom-ws7.active, #custom-ws8.active, #custom-ws9.active {
+    background: @sakura;
+    color: @mist;
+    box-shadow: 0 0 10px alpha(@sakura, 0.8);
+}
+#window { color: @branch; }

@@ -1,0 +1,70 @@
+{"fn": "win", "args": [true], "ok": "window = \"address:True\"", "post": true}
+{"fn": "win", "args": ["x"], "ok": "window = \"address:x\"", "post": true}
+{"fn": "win", "args": [{"a": {"b": "c"}}], "ok": "window = \"address:{'a': {'b': 'c'}}\"", "post": true}
+{"fn": "win", "args": [{"a": "b"}], "ok": "window = \"address:{'a': 'b'}\"", "post": true}
+{"fn": "win", "args": [["a", 1]], "ok": "window = \"address:['a', 1]\"", "post": true}
+{"fn": "win", "args": [0], "ok": "window = \"address:0\"", "post": true}
+{"fn": "win", "args": [[]], "ok": "window = \"address:[]\"", "post": true}
+{"fn": "win", "args": [{}], "ok": "window = \"address:{}\"", "post": true}
+{"fn": "win", "args": [null], "ok": "window = \"address:None\"", "post": true}
+{"fn": "win", "args": [{"zebra": 1, "apple": 2, "10": 3, "2": 4, "é": 5, "Apple": 6}], "ok": "window = \"address:{'zebra': 1, 'apple': 2, '10': 3, '2': 4, 'é': 5, 'Apple': 6}\"", "post": true}
+{"fn": "win", "args": [{"n": 9007199254740993, "f": 1e+21, "t": 0.1, "neg": -7}], "ok": "window = \"address:{'n': 9007199254740993, 'f': 1e+21, 't': 0.1, 'neg': -7}\"", "post": true}
+{"fn": "win", "args": [[3, 1, 2]], "ok": "window = \"address:[3, 1, 2]\"", "post": true}
+{"fn": "lua_ws", "args": [0], "ok": "0", "post": true}
+{"fn": "lua_ws", "args": [{"a": "b"}], "ok": "{\"a\": \"b\"}", "post": true}
+{"fn": "lua_ws", "args": [["a", 1]], "ok": "[\"a\", 1]", "post": true}
+{"fn": "lua_ws", "args": [[]], "ok": "[]", "post": true}
+{"fn": "lua_ws", "args": [{"a": {"b": "c"}}], "ok": "{\"a\": {\"b\": \"c\"}}", "post": true}
+{"fn": "lua_ws", "args": [{}], "ok": "{}", "post": true}
+{"fn": "lua_ws", "args": [true], "ok": "True", "post": true}
+{"fn": "lua_ws", "args": [null], "ok": "null", "post": true}
+{"fn": "lua_ws", "args": ["x"], "ok": "\"x\"", "post": true}
+{"fn": "lua_ws", "args": [{"zebra": 1, "apple": 2, "10": 3, "2": 4, "é": 5, "Apple": 6}], "ok": "{\"zebra\": 1, \"apple\": 2, \"10\": 3, \"2\": 4, \"\\u00e9\": 5, \"Apple\": 6}", "post": true}
+{"fn": "lua_ws", "args": [{"n": 9007199254740993, "f": 1e+21, "t": 0.1, "neg": -7}], "ok": "{\"n\": 9007199254740993, \"f\": 1e+21, \"t\": 0.1, \"neg\": -7}", "post": true}
+{"fn": "lua_ws", "args": [[3, 1, 2]], "ok": "[3, 1, 2]", "post": true}
+{"fn": "ws_of", "args": [{"a": "b"}], "error": "KeyError: 'workspace'", "post": true}
+{"fn": "ws_of", "args": ["x"], "error": "TypeError: string indices must be integers, not 'str'", "post": true}
+{"fn": "ws_of", "args": [true], "error": "TypeError: 'bool' object is not subscriptable", "post": true}
+{"fn": "ws_of", "args": [{}], "error": "KeyError: 'workspace'", "post": true}
+{"fn": "ws_of", "args": [null], "error": "TypeError: 'NoneType' object is not subscriptable", "post": true}
+{"fn": "ws_of", "args": [[]], "error": "TypeError: list indices must be integers or slices, not str", "post": true}
+{"fn": "ws_of", "args": [["a", 1]], "error": "TypeError: list indices must be integers or slices, not str", "post": true}
+{"fn": "ws_of", "args": [0], "error": "TypeError: 'int' object is not subscriptable", "post": true}
+{"fn": "ws_of", "args": [{"a": {"b": "c"}}], "error": "KeyError: 'workspace'", "post": true}
+{"fn": "ws_of", "args": [{"zebra": 1, "apple": 2, "10": 3, "2": 4, "é": 5, "Apple": 6}], "error": "KeyError: 'workspace'", "post": true}
+{"fn": "ws_of", "args": [{"n": 9007199254740993, "f": 1e+21, "t": 0.1, "neg": -7}], "error": "KeyError: 'workspace'", "post": true}
+{"fn": "ws_of", "args": [[3, 1, 2]], "error": "TypeError: list indices must be integers or slices, not str", "post": true}
+{"fn": "lua_ws", "args": [1], "ok": "1", "post": true}
+{"fn": "lua_ws", "args": [10], "ok": "10", "post": true}
+{"fn": "lua_ws", "args": [-98], "ok": "-98", "post": true}
+{"fn": "lua_ws", "args": ["special:term"], "ok": "\"special:term\"", "post": true}
+{"fn": "lua_ws", "args": ["special:magic"], "ok": "\"special:magic\"", "post": true}
+{"fn": "lua_ws", "args": ["name \"quoted\" \\ back"], "ok": "\"name \\\"quoted\\\" \\\\ back\"", "post": true}
+{"fn": "lua_ws", "args": ["日本語 ws"], "ok": "\"\\u65e5\\u672c\\u8a9e ws\"", "post": true}
+{"fn": "lua_ws", "args": ["emoji 🌸"], "ok": "\"emoji \\ud83c\\udf38\"", "post": true}
+{"fn": "lua_ws", "args": ["tab\tnew\nline"], "ok": "\"tab\\tnew\\nline\"", "post": true}
+{"fn": "win", "args": ["0x5576b07148b0"], "ok": "window = \"address:0x5576b07148b0\"", "post": true}
+{"fn": "win", "args": ["0x1"], "ok": "window = \"address:0x1\"", "post": true}
+{"fn": "ws_of", "args": [{"workspace": {"id": 3, "name": "3"}}], "ok": 3, "post": true}
+{"fn": "ws_of", "args": [{"workspace": {"id": 3, "name": "3", "type": "normal"}}], "ok": 3, "post": true}
+{"fn": "ws_of", "args": [{"workspace": {"id": -98, "name": "special:term", "type": "special"}}], "ok": "special:term", "post": true}
+{"fn": "ws_of", "args": [{"workspace": {"id": -98, "name": "special:term"}}], "ok": "special:term", "post": true}
+{"fn": "ws_of", "args": [{"workspace": {"name": "special:magic", "type": "special"}}], "ok": "special:magic", "post": true}
+{"fn": "ws_of", "args": [{"workspace": {"id": 0, "name": "zero"}}], "ok": "zero", "post": true}
+{"fn": "ws_of", "args": [{"workspace": {"id": 5, "name": "5", "type": "special"}}], "ok": "5", "post": true}
+{"fn": "ws_of", "args": [{"workspace": {"name": "no id"}}], "ok": "no id", "post": true}
+{"fn": "ws_of", "args": [{"workspace": {"id": 2}}], "ok": 2, "post": true}
+{"fn": "ws_of", "args": [{"workspace": {"id": -1}}], "error": "KeyError: 'name'", "post": true}
+{"fn": "ws_of", "args": [{}], "error": "KeyError: 'workspace'", "post": true}
+{"fn": "ws_of", "args": [{"workspace": {"id": 2.5, "name": "f"}}], "ok": 2.5, "post": true}
+{"fn": "ws_of", "args": [{"workspace": {"id": "7", "name": "s"}}], "error": "TypeError: '>' not supported between instances of 'str' and 'int'", "post": true}
+{"fn": "ws_of", "args": [{"workspace": {"id": null, "name": "n"}}], "error": "TypeError: '>' not supported between instances of 'NoneType' and 'int'", "post": true}
+{"fn": "ws_of", "args": [{"workspace": {"id": true, "name": "b"}}], "ok": true, "post": true}
+{"fn": "ws_of", "args": [{"workspace": "x"}], "error": "AttributeError: 'str' object has no attribute 'get'", "post": true}
+{"fn": "ws_of", "args": [{"workspace": [1]}], "error": "AttributeError: 'list' object has no attribute 'get'", "post": true}
+{"fn": "ws_of", "args": [{"workspace": {"id": 3, "type": "special"}}], "error": "KeyError: 'name'", "post": true}
+{"fn": "lua_ws", "args": [2.5], "ok": "2.5", "post": true}
+{"fn": "lua_ws", "args": [1e+21], "ok": "1e+21", "post": true}
+{"fn": "lua_ws", "args": [false], "ok": "False", "post": true}
+{"fn": "win", "args": [["it's", "\"q\""]], "ok": "window = \"address:[\"it's\", '\"q\"']\"", "post": true}
+{"fn": "win", "args": [{"k": 1.5e-05}], "ok": "window = \"address:{'k': 1.5e-05}\"", "post": true}

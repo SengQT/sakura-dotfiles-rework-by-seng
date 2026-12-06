@@ -1,0 +1,252 @@
+/* Waybar — Pixel Sakura (light "misty sky" edition)
+ * Matches the SDDM pixel_sakura greeter: airy mist pills, slate text,
+ * sakura-pink accents, status colours taken from the wallpaper.
+ * Colours come from ../sakura-themes/current/colors.css (see style.css).
+ */
+
+
+* {
+    font-family: "Adwaita Sans", "JetBrainsMono Nerd Font Propo", "Noto Sans CJK JP", sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    min-height: 0;
+    border: none;
+    border-radius: 0;
+}
+
+window#waybar {
+    background: transparent;
+    color: @slate;
+}
+
+tooltip {
+    background: alpha(@mist, 0.97);
+    border: 2px solid @sakura;
+    border-radius: 12px;
+}
+tooltip label {
+    color: @slate;
+    padding: 4px 6px;
+}
+
+/* ---------- Shared mist pill ---------- */
+#custom-launcher,
+#workspaces,
+#window,
+#mpris,
+#tray,
+#custom-lang,
+#controls,
+#battery,
+#custom-power {
+    background: alpha(@mist, 0.82);
+    border: 1px solid alpha(@slate, 0.18);
+    border-radius: 14px;
+    padding: 0 12px;
+    margin: 2px 0 6px 0;
+    box-shadow: 0 2px 6px alpha(@slate, 0.22);
+    transition: all 0.2s ease;
+}
+
+#custom-launcher:hover,
+#window:hover,
+#battery:hover,
+#custom-power:hover,
+#pulseaudio:hover,
+#backlight:hover,
+#network:hover,
+#bluetooth:hover {
+    background: alpha(@sakura, 0.25);
+}
+
+/* ---------- Left ---------- */
+#custom-launcher {
+    color: @sakura-dk;
+    font-size: 20px;
+    padding: 0 13px;
+}
+#custom-launcher:hover {
+    color: @mist;
+    background: @sakura;
+}
+
+#workspaces {
+    padding: 0 4px;
+}
+#custom-ws1, #custom-ws2, #custom-ws3, #custom-ws4, #custom-ws5, #custom-ws6, #custom-ws7, #custom-ws8, #custom-ws9 {
+    min-width: 22px;
+    margin: 5px 2px;
+    padding: 0 6px;
+    border-radius: 10px;
+    color: @haze;
+    transition: all 0.25s ease;
+}
+#custom-ws1.occupied, #custom-ws2.occupied, #custom-ws3.occupied, #custom-ws4.occupied, #custom-ws5.occupied, #custom-ws6.occupied, #custom-ws7.occupied, #custom-ws8.occupied, #custom-ws9.occupied {
+    color: @steel;
+    border-bottom: 2px solid alpha(@sakura, 0.7);
+}
+#custom-ws1.active, #custom-ws2.active, #custom-ws3.active, #custom-ws4.active, #custom-ws5.active, #custom-ws6.active, #custom-ws7.active, #custom-ws8.active, #custom-ws9.active {
+    background: @sakura;
+    color: @slate;
+    min-width: 36px;
+    border-bottom: none;
+}
+#custom-ws1:hover, #custom-ws2:hover, #custom-ws3:hover, #custom-ws4:hover, #custom-ws5:hover, #custom-ws6:hover, #custom-ws7:hover, #custom-ws8:hover, #custom-ws9:hover {
+    background: @cloud;
+    color: @slate;
+}
+
+#window {
+    color: @steel;
+    font-style: italic;
+    font-weight: 600;
+}
+window#waybar.empty #window {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+}
+
+/* ---------- Right ---------- */
+#custom-lang {
+    color: @sakura-dk;
+    padding: 0 12px;
+    min-width: 18px;
+}
+#custom-lang.zh { color: @branch; }
+#custom-lang:hover { background: alpha(@sakura, 0.25); }
+
+#tray {
+    padding: 0 10px;
+}
+#tray > .needs-attention {
+    background: @sakura;
+    border-radius: 6px;
+}
+
+#pulseaudio,
+#backlight,
+#network,
+#bluetooth {
+    padding: 0 10px;
+    margin: 4px 1px;
+    border-radius: 10px;
+    transition: all 0.2s ease;
+}
+#controls {
+    padding: 0 6px;
+}
+
+/* ---------- Hover sliders (speaker / mic / brightness) ---------- */
+#pulseaudio-slider,
+#backlight-slider {
+    padding: 0 8px 0 2px;
+    margin: 0;
+    min-height: 0;
+}
+#pulseaudio-slider scale,
+#backlight-slider scale,
+#pulseaudio-slider contents,
+#backlight-slider contents {
+    padding: 0;
+    margin: 0;
+    min-height: 0;
+}
+#pulseaudio-slider slider,
+#backlight-slider slider {
+    min-width: 0;
+    min-height: 0;
+    opacity: 0;
+    background-image: none;
+    border: none;
+    box-shadow: none;
+}
+#pulseaudio-slider trough,
+#backlight-slider trough {
+    min-width: 80px;
+    min-height: 6px;
+    margin: 0;
+    padding: 0;
+    border-radius: 6px;
+    background: alpha(@haze, 0.8);
+}
+#pulseaudio-slider highlight,
+#backlight-slider highlight {
+    min-height: 6px;
+    border-radius: 6px;
+}
+#pulseaudio-slider highlight          { background: @branch; }
+#pulseaudio-slider.mic highlight      { background: @sakura-dk; }
+#backlight-slider highlight           { background: @amber; }
+#battery {
+    padding: 0 14px;
+}
+#pulseaudio                          { color: @branch; }
+#pulseaudio.muted                    { color: @off; }
+#pulseaudio.microphone               { color: @sakura-dk; }
+#pulseaudio.microphone.source-muted  { color: @off; }
+#backlight                           { color: @amber; }
+#network                             { color: @bird; }
+#network.disconnected                { color: @off; }
+#bluetooth                           { color: @branch; }
+#bluetooth.off,
+#bluetooth.disabled                  { color: @off; }
+#bluetooth.connected                 { color: @bird; }
+
+#battery                             { color: @leaf; }
+#battery.charging,
+#battery.plugged                     { color: @leaf; }
+#battery.warning:not(.charging)      { color: @sun; }
+#battery.critical:not(.charging) {
+    color: @mist;
+    background: @sakura-dk;
+}
+
+#custom-power {
+    color: @sakura-dk;
+    padding: 0 14px 0 12px;
+}
+#custom-power:hover {
+    color: @mist;
+    background: @sakura-dk;
+}
+
+/* ---------- Center: now playing ---------- */
+#mpris {
+    color: @sakura-dk;
+    padding: 0 14px;
+}
+#mpris:hover   { background: alpha(@sakura, 0.25); }
+#mpris.paused  { color: @steel; }
+
+/* ---------- Center: notification bell ---------- */
+#custom-notification {
+    background: alpha(@mist, 0.82);
+    border: 1px solid alpha(@slate, 0.18);
+    border-radius: 14px;
+    padding: 0 14px;
+    margin: 2px 0 6px 0;
+    box-shadow: 0 2px 6px alpha(@slate, 0.22);
+    color: @steel;
+}
+#custom-notification:hover        { background: @cloud; }
+#custom-notification.notification { color: @sakura-dk; }     /* unread */
+#custom-notification.dnd-none,
+#custom-notification.dnd-notification { color: @haze; }       /* do not disturb */
+
+/* ---------- Center: clock (date + year) ---------- */
+#clock {
+    background: alpha(@mist, 0.82);
+    border: 1px solid alpha(@slate, 0.18);
+    border-radius: 14px;
+    padding: 0 16px;
+    margin: 2px 0 6px 0;
+    box-shadow: 0 2px 6px alpha(@slate, 0.22);
+    color: @slate;
+}
+#clock:hover { background: @cloud; }
+
+/* tray icons are often white (e.g. Telegram): @halo (per theme) keeps them readable on light pills */
+#tray image {
+    -gtk-icon-shadow: 0 0 2px @halo, 0 0 1px @halo;
+}

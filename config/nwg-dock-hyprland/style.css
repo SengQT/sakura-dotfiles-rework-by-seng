@@ -1,9 +1,11 @@
-/* nwg-dock-hyprland — Pixel Sakura "frosted mist", matches the top bar.
+/* nwg-dock-hyprland: frosted glass in the current theme's colours.
  * Layout (like macOS): [app grid] pinned apps | recent/unpinned running apps
  */
+@import "../sakura-themes/current/colors.css";
+
 window {
-    background-color: rgba(242, 242, 240, 0.38);   /* translucent mist, blurred by Hyprland */
-    border: 1px solid rgba(255, 255, 255, 0.55);
+    background-color: @glass;               /* translucent, blurred by Hyprland */
+    border: 1px solid @glass-edge;
     border-radius: 18px;
 }
 
@@ -15,7 +17,7 @@ button, image {
     background: none;
     border-style: none;
     box-shadow: none;
-    color: #3d495b;
+    color: @slate;
 }
 
 button {
@@ -27,14 +29,14 @@ button {
 }
 
 button:hover {
-    background-color: rgba(255, 255, 255, 0.45);
+    background-color: alpha(@cloud, 0.6);
 }
 
 button:focus {
     box-shadow: none;
 }
 
-/* focused app: soft dusty-sakura glow instead of a hard underline */
+/* focused app: soft accent glow instead of a hard underline */
 #active {
-    background-color: rgba(233, 183, 195, 0.45);
+    background-color: alpha(@sakura, 0.40);
 }

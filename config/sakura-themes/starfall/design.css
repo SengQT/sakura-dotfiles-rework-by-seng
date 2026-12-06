@@ -1,0 +1,10 @@
+/* Starfall: glassy capsules with a lavender rim and a starlight glow */
+#custom-launcher, #workspaces, #window, #mpris, #tray, #custom-lang, #controls, #battery, #custom-power, #custom-notification, #clock {
+    background: alpha(@mist, 0.55);
+    border: 2px solid alpha(@sakura, 0.55);
+    border-radius: 999px;
+    padding: 0 16px;
+    box-shadow: 0 0 12px alpha(@branch, 0.30);
+}
+#custom-ws1, #custom-ws2, #custom-ws3, #custom-ws4, #custom-ws5, #custom-ws6, #custom-ws7, #custom-ws8, #custom-ws9 { border-radius: 999px; }
+#custom-ws1.active, #custom-ws2.active, #custom-ws3.active, #custom-ws4.active, #custom-ws5.active, #custom-ws6.active, #custom-ws7.active, #custom-ws8.active, #custom-ws9.active { box-shadow: 0 0 8px alpha(@sakura, 0.9); }

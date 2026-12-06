@@ -1,4 +1,6 @@
-/* Desktop clock — Pixel Sakura colours */
+/* Desktop clock: colours from the current theme */
+@import "../sakura-themes/current/colors.css";
+
 * {
     font-family: "JetBrainsMono Nerd Font", sans-serif;
     border: none;
@@ -12,7 +14,8 @@ window#waybar.desktop-clock {
 #clock.time {
     font-size: 128px;
     font-weight: 800;
-    color: #3d495b;                       /* slate, same as the greeter */
+    color: @clock;
+    text-shadow: 0 2px 12px @clock-shadow;
     padding: 0;
     margin-bottom: -10px;
 }
@@ -20,9 +23,9 @@ window#waybar.desktop-clock {
 #clock.date {
     font-size: 26px;
     font-weight: 600;
-    color: #697f90;                       /* steel blue */
+    color: @clock-dim;
+    text-shadow: 0 1px 8px @clock-shadow;
     padding: 6px 0 0 0;
     margin: 0 40px;
-    border-top: 3px solid #f4a7b9;        /* sakura line between time and date */
+    border-top: 3px solid @sakura;        /* accent line between time and date */
 }
-

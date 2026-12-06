@@ -1,0 +1,104 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "scripts/term-toggle.py",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "term-toggle-rs",
+  "exports": [
+    {
+      "name": "win",
+      "file": "scripts/term-toggle.py",
+      "line": 32,
+      "params": [
+        {
+          "name": "addr",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "lua_ws",
+      "file": "scripts/term-toggle.py",
+      "line": 36,
+      "params": [
+        {
+          "name": "ws",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "ws_of",
+      "file": "scripts/term-toggle.py",
+      "line": 62,
+      "params": [
+        {
+          "name": "c",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "hypr",
+      "file": "scripts/term-toggle.py",
+      "line": 20,
+      "reason": "I/O, rewritten over the Hyprland socket in the app"
+    },
+    {
+      "name": "dispatch",
+      "file": "scripts/term-toggle.py",
+      "line": 28,
+      "reason": "I/O, rewritten over the Hyprland socket"
+    },
+    {
+      "name": "runs_claude",
+      "file": "scripts/term-toggle.py",
+      "line": 41,
+      "reason": "reads /proc, rewritten in the app and checked live"
+    },
+    {
+      "name": "set_fullscreen",
+      "file": "scripts/term-toggle.py",
+      "line": 58,
+      "reason": "I/O"
+    },
+    {
+      "name": "summon",
+      "file": "scripts/term-toggle.py",
+      "line": 68,
+      "reason": "I/O"
+    },
+    {
+      "name": "main",
+      "file": "scripts/term-toggle.py",
+      "line": 76,
+      "reason": "script entry point; the Rust app replaces it"
+    }
+  ],
+  "end_state": "scaffold"
+}

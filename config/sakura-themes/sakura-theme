@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# Switch the desktop theme: bar, clocks, dock, launcher, terminal, window borders, wallpaper.
+#   sakura-theme            open the theme carousel (Super+T, picker.py)
+#   sakura-theme <theme>    switch directly, e.g. sakura-theme neon-rain
+#   sakura-theme --list     list themes
+#   sakura-theme --apply    re-apply the current theme (wallpaper, on login)
+#   sakura-theme --animation [on|off]   animated wallpapers on/off (no argument: flip); also A in the carousel
+# A theme is a folder next to this script; "current" is a symlink to the active one.
+# The file "no-animation" next to it means: show the still picture of every theme.
+set -euo pipefail
+DIR="$HOME/.config/sakura-themes"
+DOCK_ARGS="-p bottom -i 44 -mb 10 -x -lp start -c 'wofi --show drun'"   # keep in step with hypr/hyprland.lua
+
+NOANIM="$DIR/no-animation"
+
+themes() { for d in "$DIR"/*/theme.conf; do d=${d%/theme.conf}; [[ -L $d ]] || basename "$d"; done; }
+
+set_wallpaper() {
+    STILL="" EFFECT="" WALLPAPER_URL="" AWWW_ARGS=""
+    # shellcheck source=/dev/null
+    source "$DIR/current/theme.conf"
+    local still=${STILL:-$WALLPAPER}
+    ln -sfn "$still" "$DIR/lock-wallpaper"   # the lock screen's background (hypr/hyprlock.conf)
+    if [[ ! -f $WALLPAPER && ! -f $still && -n $WALLPAPER_URL ]]; then
+        notify-send -a "Theme" "Downloading the $NAME wallpaper…" 2>/dev/null || true
+        mkdir -p "$(dirname "$still")"
+        local tmp; tmp=$(mktemp)
+        curl -fsSL "$WALLPAPER_URL" -o "$tmp" \
+            && magick "$tmp" -resize '1920x1080^' -gravity center -extent 1920x1080 -quality 90 "$still"
+        rm -f "$tmp"
+    fi
+    if [[ -f $NOANIM && -f $still ]]; then
+        show "$still"
+    elif [[ -f $WALLPAPER ]]; then
+        show "$WALLPAPER"
+    elif [[ -f $still ]]; then
+        show "$still"
+        # first pick: make the animated version in the background (~1 min), then swap to it
+        # if this theme is still on; needs python-pillow + python-numpy, else stays still
+        if [[ -n $EFFECT && ! -f $NOANIM ]] && python3 -c 'import PIL, numpy' 2>/dev/null; then
+            local me; me=$(readlink "$DIR/current")
+            ( python3 "$DIR/animate.py" "$EFFECT" "$still" "$WALLPAPER" \
+                && [[ $(readlink "$DIR/current") == "$me" ]] && show "$WALLPAPER" ) >/dev/null 2>&1 &
+        fi
+    fi
+}
+
+show() {
+    # shellcheck disable=SC2086  # AWWW_ARGS holds several words
+    awww img $AWWW_ARGS --transition-type grow --transition-pos 0.5,0.5 --transition-fps 60 "$1"
+}
+
+case "${1:-}" in
+    --list)  themes; exit ;;
+    --apply) set_wallpaper; exit ;;
+    --animation)
+        case "${2:-}" in
+            on)  rm -f "$NOANIM" ;;
+            off) touch "$NOANIM" ;;
+            *)   if [[ -f $NOANIM ]]; then rm -f "$NOANIM"; else touch "$NOANIM"; fi ;;
+        esac
+        set_wallpaper
+        notify-send -a "Theme" "Animated wallpaper $([[ -f $NOANIM ]] && echo off || echo on)" 2>/dev/null || true
+        exit ;;
+    "")      exec "$DIR/picker.py" ;;   # the carousel (Super+T)
+esac
+
+theme=$1
+[[ -f $DIR/$theme/theme.conf ]] || { echo "no theme '$theme'; try: $(themes | xargs)" >&2; exit 1; }
+
+ln -sfn "$theme" "$DIR/current"
+set_wallpaper
+pkill -USR2 -x waybar || true                 # reload bar + both clocks (styles import current/)
+pkill -USR1 -x kitty || true                  # reload kitty colours (kitty.conf includes current/kitty.conf)
+hyprctl reload >/dev/null                     # borders, rounding, gaps (hyprland.lua reads current/hypr.lua)
+if pkill -f '^nwg-dock-hyprland'; then          # the dock only reads its CSS at start
+    # wait for it to exit: a new dock started while the old one holds its lock just exits again
+    for _ in {1..40}; do pgrep -f '^nwg-dock-hyprland' >/dev/null || break; sleep 0.05; done
+    # start it through Hyprland, so it gets the session's environment, not this script's caller's
+    hyprctl dispatch "hl.dsp.exec_cmd(\"nwg-dock-hyprland $DOCK_ARGS\")" >/dev/null
+fi
+notify-send -a "Theme" "$NAME" "$DESC" 2>/dev/null || true

@@ -1,0 +1,27 @@
+/* Pixel Sakura palette. Names are roles, not hues:
+ * mist = surfaces, slate = main text, sakura = accent, sakura-dk = accent that reads on mist.
+ * Shared by waybar, the clocks, the dock, wofi and Files (gtk-4.0/gtk.css). */
+@define-color mist         #f2f2f0;
+@define-color cloud        #e3e8ee;
+@define-color haze         #c5ced8;
+@define-color off          #98a6b5;
+@define-color steel        #697f90;
+@define-color slate        #3d495b;
+@define-color sakura       #f4a7b9;
+@define-color sakura-dk    #d9758f;
+@define-color accent-text  #b85a74;
+@define-color on-accent    #ffffff;
+@define-color branch       #5c5f86;
+@define-color bird         #5f8f96;
+@define-color sun          #e8876c;
+@define-color amber        #c98a4b;
+@define-color leaf         #5f8f74;
+@define-color view         #f8f8f6;
+@define-color sidebar      #e9e4e9;
+@define-color field        rgba(255, 255, 255, 0.85);
+@define-color glass        rgba(242, 242, 240, 0.38);
+@define-color glass-edge   rgba(255, 255, 255, 0.55);
+@define-color halo         rgba(61, 73, 91, 0.85);
+@define-color clock        #3d495b;
+@define-color clock-dim    #697f90;
+@define-color clock-shadow rgba(0, 0, 0, 0);

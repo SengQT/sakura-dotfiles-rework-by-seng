@@ -1,0 +1,27 @@
+/* Ember Sunset palette. Names are roles, not hues:
+ * mist = surfaces, slate = main text, sakura = accent, sakura-dk = accent that reads on mist.
+ * Shared by waybar, the clocks, the dock, wofi and Files (gtk-4.0/gtk.css). */
+@define-color mist         #1d2233;
+@define-color cloud        #2b3047;
+@define-color haze         #474461;
+@define-color off          #787090;
+@define-color steel        #d0b1a4;
+@define-color slate        #fbebdf;
+@define-color sakura       #ff7a45;
+@define-color sakura-dk    #ff8d5c;
+@define-color accent-text  #ff8d5c;
+@define-color on-accent    #1d2233;
+@define-color branch       #f2b84b;
+@define-color bird         #58b4c9;
+@define-color sun          #ff5a4e;
+@define-color amber        #f2b84b;
+@define-color leaf         #9fcf7a;
+@define-color view         #22273a;
+@define-color sidebar      #191d2c;
+@define-color field        rgba(43, 48, 71, 0.90);
+@define-color glass        rgba(29, 34, 51, 0.50);
+@define-color glass-edge   rgba(255, 122, 69, 0.35);
+@define-color halo         rgba(0, 0, 0, 0);
+@define-color clock        #fbebdf;
+@define-color clock-dim    #ffe1cc;
+@define-color clock-shadow rgba(0, 0, 0, 0.85);

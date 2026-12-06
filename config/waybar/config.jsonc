@@ -1,7 +1,7 @@
 // Waybar — floating, three-section bar.
 //   Left:   app launcher · workspaces · current window
 //   Center: now playing · notifications
-//   Right:  tray · audio · mic · brightness · wifi · bluetooth · battery · power
+//   Right:  keyboard language · tray · audio · mic · brightness · wifi · bluetooth · battery · power
 // Every icon has a tooltip; left-click does the obvious thing, scroll adjusts levels.
 {
     "layer": "top",
@@ -23,16 +23,27 @@
         "custom/notification"
     ],
     "modules-right": [
+        "custom/lang",
         "tray",
         "group/controls",
         "battery",
         "custom/power"
     ],
 
+    // ---------- Right: keyboard language (fcitx5) ----------
+    "custom/lang": {
+        "exec": "~/.config/waybar/scripts/lang.sh",
+        "return-type": "json",
+        "interval": 2,
+        "signal": 9,
+        "on-click": "~/.config/waybar/scripts/lang.sh toggle",
+        "on-click-right": "fcitx5-configtool"
+    },
+
     // ---------- Left ----------
     "custom/launcher": {
         "format": "✿",
-        "tooltip-format": "Open apps (Super+Space)",
+        "tooltip-format": "Open apps (Super+R)",
         "on-click": "pkill wofi || wofi --show drun"
     },
 
