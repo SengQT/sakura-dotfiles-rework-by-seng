@@ -54,12 +54,17 @@ window, window.background { background-color: rgba(8, 10, 18, 0.55); }
 """
 
 
-def read_conf(path):
+def parse_conf(text, home):
     """theme.conf is shell (KEY="value"); only plain assignments and $HOME are used."""
     conf = {}
-    for m in re.finditer(r'^([A-Z_]+)="([^"]*)"', open(path).read(), re.M):
-        conf[m[1]] = m[2].replace("$HOME", os.path.expanduser("~"))
+    for m in re.finditer(r'^([A-Z_]+)="([^"]*)"', text, re.M):
+        conf[m[1]] = m[2].replace("$HOME", home)
     return conf
+
+
+def parse_colors(css):
+    """colors.css: name -> colour of every @define-color (a later one wins)"""
+    return dict(re.findall(r"@define-color\s+(\S+)\s+([^;]+);", css))
 
 
 def rounded(rect, radius):
@@ -81,8 +86,8 @@ def load_themes():
         conf_path = os.path.join(DIR, key, "theme.conf")
         if key == "current" or not os.path.isfile(conf_path):
             continue
-        conf = read_conf(conf_path)
-        colors = dict(re.findall(r"@define-color\s+(\S+)\s+([^;]+);", open(os.path.join(DIR, key, "colors.css")).read()))
+        conf = parse_conf(open(conf_path).read(), os.path.expanduser("~"))
+        colors = parse_colors(open(os.path.join(DIR, key, "colors.css")).read())
         pics = [p for p in (conf.get("STILL"), conf.get("WALLPAPER")) if p and os.path.isfile(p)]
         themes.append(dict(key=key, name=conf.get("NAME", key), desc=conf.get("DESC", ""), pic=pics[0] if pics else None,
                            dots=[rgba(colors[d]) for d in DOTS if d in colors],
@@ -93,6 +98,26 @@ def load_themes():
 def wrap(rel, n):
     """distance in the loop, in (-n/2, n/2]"""
     return (rel + n / 2) % n - n / 2
+
+
+def card_style(rel):
+    """[x offset from the centre, scale, opacity, rim] of the card `rel` places from the middle"""
+    a = abs(rel)
+    scale = 1 - (1 - SIDE) * min(a, 1) - 0.15 * max(a - 1, 0)
+    alpha = (1 - 0.40 * min(a, 1)) * (1 if a <= 1 else max(0.0, 1 - (a - 1) / 0.9))
+    return [rel * STEP, scale, alpha, max(0.0, 1 - a * 2)]
+
+
+def card_at(dx):
+    """-1, 0 or 1 for the card dx pixels right of the centre (None between cards)"""
+    rel = dx / STEP
+    return round(rel) if abs(rel - round(rel)) < 0.5 * (1 if round(rel) == 0 else SIDE) * CARD_W / STEP else None
+
+
+def ease(pos, target, dt):
+    """one animation step: ease out towards target, frame-rate independent; lands exactly when close"""
+    pos += (target - pos) * (1 - math.exp(-dt * 12))
+    return target if abs(target - pos) < 0.002 else pos
 
 
 class Carousel(Gtk.Widget):
@@ -120,16 +145,11 @@ class Carousel(Gtk.Widget):
         now = clock.get_frame_time() / 1e6
         dt = 0.0 if self.last is None else min(now - self.last, 0.05)
         self.last = now
-        self.pos += (self.target - self.pos) * (1 - math.exp(-dt * 12))   # ease out, frame-rate independent
-        if abs(self.target - self.pos) < 0.002:
-            self.pos, self.tick = self.target, None
+        self.pos = ease(self.pos, self.target, dt)
+        if self.pos == self.target:
+            self.tick = None
         self.queue_draw()
         return self.tick is not None
-
-    def card_at(self, x):
-        """-1, 0 or 1 for the card under x (None between cards)"""
-        rel = (x - self.get_width() / 2) / STEP
-        return round(rel) if abs(rel - round(rel)) < 0.5 * (1 if round(rel) == 0 else SIDE) * CARD_W / STEP else None
 
     def do_snapshot(self, snap):
         cx, cy = self.get_width() / 2, CARD_H / 2 + 10
@@ -139,10 +159,9 @@ class Carousel(Gtk.Widget):
             if abs(rel) < 1.95:
                 cards.append((abs(rel), rel, t))
         for a, rel, t in sorted(cards, key=lambda c: -c[0]):      # far cards first, the middle one on top
-            scale = 1 - (1 - SIDE) * min(a, 1) - 0.15 * max(a - 1, 0)
-            alpha = (1 - 0.40 * min(a, 1)) * (1 if a <= 1 else max(0.0, 1 - (a - 1) / 0.9))
+            dx, scale, alpha, focus = card_style(rel)
             w, h = CARD_W * scale, CARD_H * scale
-            rect = Graphene.Rect().init(cx + rel * STEP - w / 2, cy - h / 2, w, h)
+            rect = Graphene.Rect().init(cx + dx - w / 2, cy - h / 2, w, h)
             rr = rounded(rect, 18 * scale)
             snap.push_opacity(alpha)
             snap.append_outset_shadow(rr, rgba("rgba(0,0,0,0.45)"), 0, 10 * scale, 0, 28 * scale)
@@ -152,8 +171,7 @@ class Carousel(Gtk.Widget):
             else:
                 snap.append_color(t["fill"], rect)
             snap.pop()
-            focus = max(0.0, 1 - a * 2)                               # white rim only on the middle card
-            if focus > 0:
+            if focus > 0:                                             # white rim only on the middle card
                 rim = rgba(f"rgba(255,255,255,{0.9 * focus})")
                 snap.append_border(rr, [3, 3, 3, 3], [rim] * 4)
             snap.pop()
@@ -274,7 +292,7 @@ class Picker(Gtk.Application):
         if not box.contains_point(Graphene.Point().init(x, y)):
             self.quit()                    # clicked outside the cards
             return
-        card = self.carousel.card_at(x - box.get_x())
+        card = card_at(x - box.get_x() - self.carousel.get_width() / 2)
         if card == 0:
             self.apply()
         elif card:

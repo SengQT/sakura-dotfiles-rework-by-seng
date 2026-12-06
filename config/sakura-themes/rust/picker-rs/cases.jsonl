@@ -1,0 +1,180 @@
+{"fn": "parse_conf", "args": ["# Ember Sunset: read by sakura-theme (sourced as shell)\nNAME=\"Ember Sunset\"\nDESC=\"burning dusk clouds, flat underlined bar\"\nWALLPAPER=\"$HOME/Pictures/wallpapers/ember-sunset.gif\"   # animated: STILL + EFFECT, made by animate.py\nSTILL=\"$HOME/Pictures/wallpapers/ember-sunset.jpg\"\nEFFECT=\"embers\"\n# STILL is downloaded from here the first time the theme is picked, if missing; personal use only\nWALLPAPER_URL=\"https://w.wallhaven.cc/full/d8/wallhaven-d83okm.jpg\"\nAWWW_ARGS=\"\"\n", "/home/sengqt"], "ok": {"NAME": "Ember Sunset", "DESC": "burning dusk clouds, flat underlined bar", "WALLPAPER": "/home/sengqt/Pictures/wallpapers/ember-sunset.gif", "STILL": "/home/sengqt/Pictures/wallpapers/ember-sunset.jpg", "EFFECT": "embers", "WALLPAPER_URL": "https://w.wallhaven.cc/full/d8/wallhaven-d83okm.jpg", "AWWW_ARGS": ""}, "post": true}
+{"fn": "parse_colors", "args": ["/* Ember Sunset palette. Names are roles, not hues:\n * mist = surfaces, slate = main text, sakura = accent, sakura-dk = accent that reads on mist.\n * Shared by waybar, the clocks, the dock, wofi and Files (gtk-4.0/gtk.css). */\n@define-color mist         #1d2233;\n@define-color cloud        #2b3047;\n@define-color haze         #474461;\n@define-color off          #787090;\n@define-color steel        #d0b1a4;\n@define-color slate        #fbebdf;\n@define-color sakura       #ff7a45;\n@define-color sakura-dk    #ff8d5c;\n@define-color accent-text  #ff8d5c;\n@define-color on-accent    #1d2233;\n@define-color branch       #f2b84b;\n@define-color bird         #58b4c9;\n@define-color sun          #ff5a4e;\n@define-color amber        #f2b84b;\n@define-color leaf         #9fcf7a;\n@define-color view         #22273a;\n@define-color sidebar      #191d2c;\n@define-color field        rgba(43, 48, 71, 0.90);\n@define-color glass        rgba(29, 34, 51, 0.50);\n@define-color glass-edge   rgba(255, 122, 69, 0.35);\n@define-color halo         rgba(0, 0, 0, 0);\n@define-color clock        #fbebdf;\n@define-color clock-dim    #ffe1cc;\n@define-color clock-shadow rgba(0, 0, 0, 0.85);\n"], "ok": {"mist": "#1d2233", "cloud": "#2b3047", "haze": "#474461", "off": "#787090", "steel": "#d0b1a4", "slate": "#fbebdf", "sakura": "#ff7a45", "sakura-dk": "#ff8d5c", "accent-text": "#ff8d5c", "on-accent": "#1d2233", "branch": "#f2b84b", "bird": "#58b4c9", "sun": "#ff5a4e", "amber": "#f2b84b", "leaf": "#9fcf7a", "view": "#22273a", "sidebar": "#191d2c", "field": "rgba(43, 48, 71, 0.90)", "glass": "rgba(29, 34, 51, 0.50)", "glass-edge": "rgba(255, 122, 69, 0.35)", "halo": "rgba(0, 0, 0, 0)", "clock": "#fbebdf", "clock-dim": "#ffe1cc", "clock-shadow": "rgba(0, 0, 0, 0.85)"}, "post": true}
+{"fn": "parse_conf", "args": ["# Frost Lake: read by sakura-theme (sourced as shell)\nNAME=\"Frost Lake\"\nDESC=\"snowy winter lake, thin square outlines\"\nWALLPAPER=\"$HOME/Pictures/wallpapers/frost-lake.gif\"   # animated: STILL + EFFECT, made by animate.py\nSTILL=\"$HOME/Pictures/wallpapers/frost-lake.jpg\"\nEFFECT=\"snow\"\n# STILL is downloaded from here the first time the theme is picked, if missing; personal use only\nWALLPAPER_URL=\"https://w.wallhaven.cc/full/j5/wallhaven-j5oj6p.jpg\"\nAWWW_ARGS=\"\"\n", "/home/sengqt"], "ok": {"NAME": "Frost Lake", "DESC": "snowy winter lake, thin square outlines", "WALLPAPER": "/home/sengqt/Pictures/wallpapers/frost-lake.gif", "STILL": "/home/sengqt/Pictures/wallpapers/frost-lake.jpg", "EFFECT": "snow", "WALLPAPER_URL": "https://w.wallhaven.cc/full/j5/wallhaven-j5oj6p.jpg", "AWWW_ARGS": ""}, "post": true}
+{"fn": "parse_colors", "args": ["/* Frost Lake palette. Names are roles, not hues:\n * mist = surfaces, slate = main text, sakura = accent, sakura-dk = accent that reads on mist.\n * Shared by waybar, the clocks, the dock, wofi and Files (gtk-4.0/gtk.css). */\n@define-color mist         #f4f7fb;\n@define-color cloud        #e2eaf3;\n@define-color haze         #c3d0de;\n@define-color off          #9aa9ba;\n@define-color steel        #647891;\n@define-color slate        #2b394d;\n@define-color sakura       #9cc3e6;\n@define-color sakura-dk    #4f86b8;\n@define-color accent-text  #3f74a5;\n@define-color on-accent    #ffffff;\n@define-color branch       #8b7fb8;\n@define-color bird         #4f9aa8;\n@define-color sun          #d97f73;\n@define-color amber        #c08f50;\n@define-color leaf         #5f957a;\n@define-color view         #fafcfe;\n@define-color sidebar      #e8eef5;\n@define-color field        rgba(255, 255, 255, 0.90);\n@define-color glass        rgba(244, 247, 251, 0.45);\n@define-color glass-edge   rgba(79, 134, 184, 0.45);\n@define-color halo         rgba(43, 57, 77, 0.85);\n@define-color clock        #2b394d;\n@define-color clock-dim    #4f6f93;\n@define-color clock-shadow rgba(255, 255, 255, 0.70);\n"], "ok": {"mist": "#f4f7fb", "cloud": "#e2eaf3", "haze": "#c3d0de", "off": "#9aa9ba", "steel": "#647891", "slate": "#2b394d", "sakura": "#9cc3e6", "sakura-dk": "#4f86b8", "accent-text": "#3f74a5", "on-accent": "#ffffff", "branch": "#8b7fb8", "bird": "#4f9aa8", "sun": "#d97f73", "amber": "#c08f50", "leaf": "#5f957a", "view": "#fafcfe", "sidebar": "#e8eef5", "field": "rgba(255, 255, 255, 0.90)", "glass": "rgba(244, 247, 251, 0.45)", "glass-edge": "rgba(79, 134, 184, 0.45)", "halo": "rgba(43, 57, 77, 0.85)", "clock": "#2b394d", "clock-dim": "#4f6f93", "clock-shadow": "rgba(255, 255, 255, 0.70)"}, "post": true}
+{"fn": "parse_conf", "args": ["# Matcha Falls: read by sakura-theme (sourced as shell)\nNAME=\"Matcha Falls\"\nDESC=\"jade waterfall, soft round bubbles\"\nWALLPAPER=\"$HOME/Pictures/wallpapers/matcha-falls.gif\"   # animated: STILL + EFFECT, made by animate.py\nSTILL=\"$HOME/Pictures/wallpapers/matcha-falls.jpg\"\nEFFECT=\"motes\"\n# STILL is downloaded from here the first time the theme is picked, if missing; personal use only\nWALLPAPER_URL=\"https://w.wallhaven.cc/full/rq/wallhaven-rq6j57.png\"\nAWWW_ARGS=\"\"\n", "/home/sengqt"], "ok": {"NAME": "Matcha Falls", "DESC": "jade waterfall, soft round bubbles", "WALLPAPER": "/home/sengqt/Pictures/wallpapers/matcha-falls.gif", "STILL": "/home/sengqt/Pictures/wallpapers/matcha-falls.jpg", "EFFECT": "motes", "WALLPAPER_URL": "https://w.wallhaven.cc/full/rq/wallhaven-rq6j57.png", "AWWW_ARGS": ""}, "post": true}
+{"fn": "parse_colors", "args": ["/* Matcha Falls palette. Names are roles, not hues:\n * mist = surfaces, slate = main text, sakura = accent, sakura-dk = accent that reads on mist.\n * Shared by waybar, the clocks, the dock, wofi and Files (gtk-4.0/gtk.css). */\n@define-color mist         #eef3ea;\n@define-color cloud        #dce8d5;\n@define-color haze         #b7cab2;\n@define-color off          #93a597;\n@define-color steel        #5b7a6b;\n@define-color slate        #2b3f37;\n@define-color sakura       #7cc4a8;\n@define-color sakura-dk    #3f8f74;\n@define-color accent-text  #2f7a61;\n@define-color on-accent    #ffffff;\n@define-color branch       #4f7a9a;\n@define-color bird         #2f8f8a;\n@define-color sun          #d2774f;\n@define-color amber        #b98a3a;\n@define-color leaf         #4f8a4a;\n@define-color view         #f6f9f3;\n@define-color sidebar      #e3ecdd;\n@define-color field        rgba(255, 255, 255, 0.85);\n@define-color glass        rgba(238, 243, 234, 0.45);\n@define-color glass-edge   rgba(255, 255, 255, 0.60);\n@define-color halo         rgba(43, 63, 55, 0.85);\n@define-color clock        #f6f9f3;\n@define-color clock-dim    #dce8d5;\n@define-color clock-shadow rgba(20, 40, 34, 0.65);\n"], "ok": {"mist": "#eef3ea", "cloud": "#dce8d5", "haze": "#b7cab2", "off": "#93a597", "steel": "#5b7a6b", "slate": "#2b3f37", "sakura": "#7cc4a8", "sakura-dk": "#3f8f74", "accent-text": "#2f7a61", "on-accent": "#ffffff", "branch": "#4f7a9a", "bird": "#2f8f8a", "sun": "#d2774f", "amber": "#b98a3a", "leaf": "#4f8a4a", "view": "#f6f9f3", "sidebar": "#e3ecdd", "field": "rgba(255, 255, 255, 0.85)", "glass": "rgba(238, 243, 234, 0.45)", "glass-edge": "rgba(255, 255, 255, 0.60)", "halo": "rgba(43, 63, 55, 0.85)", "clock": "#f6f9f3", "clock-dim": "#dce8d5", "clock-shadow": "rgba(20, 40, 34, 0.65)"}, "post": true}
+{"fn": "parse_conf", "args": ["# Neon Rain: read by sakura-theme (sourced as shell)\nNAME=\"Neon Rain\"\nDESC=\"rainy cyberpunk night, sharp glowing edges\"\nWALLPAPER=\"$HOME/Pictures/wallpapers/neon-rain.gif\"   # animated: STILL + EFFECT, made by animate.py\nSTILL=\"$HOME/Pictures/wallpapers/neon-rain.jpg\"\nEFFECT=\"rain\"\n# STILL is downloaded from here the first time the theme is picked, if missing; personal use only\nWALLPAPER_URL=\"https://w.wallhaven.cc/full/gw/wallhaven-gw5877.png\"\nAWWW_ARGS=\"\"\n", "/home/sengqt"], "ok": {"NAME": "Neon Rain", "DESC": "rainy cyberpunk night, sharp glowing edges", "WALLPAPER": "/home/sengqt/Pictures/wallpapers/neon-rain.gif", "STILL": "/home/sengqt/Pictures/wallpapers/neon-rain.jpg", "EFFECT": "rain", "WALLPAPER_URL": "https://w.wallhaven.cc/full/gw/wallhaven-gw5877.png", "AWWW_ARGS": ""}, "post": true}
+{"fn": "parse_colors", "args": ["/* Neon Rain palette. Names are roles, not hues:\n * mist = surfaces, slate = main text, sakura = accent, sakura-dk = accent that reads on mist.\n * Shared by waybar, the clocks, the dock, wofi and Files (gtk-4.0/gtk.css). */\n@define-color mist         #0e1320;\n@define-color cloud        #1b2335;\n@define-color haze         #2e3a52;\n@define-color off          #56627a;\n@define-color steel        #8fa2c2;\n@define-color slate        #e6ecf7;\n@define-color sakura       #ff4fa3;\n@define-color sakura-dk    #ff6db4;\n@define-color accent-text  #ff6db4;\n@define-color on-accent    #0e1320;\n@define-color branch       #4fd6ff;\n@define-color bird         #3de0c8;\n@define-color sun          #ff7a59;\n@define-color amber        #ffc857;\n@define-color leaf         #5df2a0;\n@define-color view         #121a2a;\n@define-color sidebar      #0b101b;\n@define-color field        rgba(27, 35, 53, 0.90);\n@define-color glass        rgba(14, 19, 32, 0.55);\n@define-color glass-edge   rgba(79, 214, 255, 0.35);\n@define-color halo         rgba(0, 0, 0, 0);\n@define-color clock        #e6ecf7;\n@define-color clock-dim    #4fd6ff;\n@define-color clock-shadow rgba(255, 79, 163, 0.55);\n"], "ok": {"mist": "#0e1320", "cloud": "#1b2335", "haze": "#2e3a52", "off": "#56627a", "steel": "#8fa2c2", "slate": "#e6ecf7", "sakura": "#ff4fa3", "sakura-dk": "#ff6db4", "accent-text": "#ff6db4", "on-accent": "#0e1320", "branch": "#4fd6ff", "bird": "#3de0c8", "sun": "#ff7a59", "amber": "#ffc857", "leaf": "#5df2a0", "view": "#121a2a", "sidebar": "#0b101b", "field": "rgba(27, 35, 53, 0.90)", "glass": "rgba(14, 19, 32, 0.55)", "glass-edge": "rgba(79, 214, 255, 0.35)", "halo": "rgba(0, 0, 0, 0)", "clock": "#e6ecf7", "clock-dim": "#4fd6ff", "clock-shadow": "rgba(255, 79, 163, 0.55)"}, "post": true}
+{"fn": "parse_conf", "args": ["# Pixel Sakura: read by sakura-theme (sourced as shell)\nNAME=\"Pixel Sakura\"\nDESC=\"misty cherry blossoms, light pills\"\nWALLPAPER=\"$HOME/Pictures/wallpapers/pixel_sakura.gif\"\nSTILL=\"$HOME/Pictures/wallpapers/pixel_sakura_static.png\"   # shown when animation is off\n# downloaded (and scaled to 1920x1080) the first time the theme is picked, if missing; personal use only\nWALLPAPER_URL=\"\"\nAWWW_ARGS=\"--filter Nearest\"\n", "/home/sengqt"], "ok": {"NAME": "Pixel Sakura", "DESC": "misty cherry blossoms, light pills", "WALLPAPER": "/home/sengqt/Pictures/wallpapers/pixel_sakura.gif", "STILL": "/home/sengqt/Pictures/wallpapers/pixel_sakura_static.png", "WALLPAPER_URL": "", "AWWW_ARGS": "--filter Nearest"}, "post": true}
+{"fn": "parse_colors", "args": ["/* Pixel Sakura palette. Names are roles, not hues:\n * mist = surfaces, slate = main text, sakura = accent, sakura-dk = accent that reads on mist.\n * Shared by waybar, the clocks, the dock, wofi and Files (gtk-4.0/gtk.css). */\n@define-color mist         #f2f2f0;\n@define-color cloud        #e3e8ee;\n@define-color haze         #c5ced8;\n@define-color off          #98a6b5;\n@define-color steel        #697f90;\n@define-color slate        #3d495b;\n@define-color sakura       #f4a7b9;\n@define-color sakura-dk    #d9758f;\n@define-color accent-text  #b85a74;\n@define-color on-accent    #ffffff;\n@define-color branch       #5c5f86;\n@define-color bird         #5f8f96;\n@define-color sun          #e8876c;\n@define-color amber        #c98a4b;\n@define-color leaf         #5f8f74;\n@define-color view         #f8f8f6;\n@define-color sidebar      #e9e4e9;\n@define-color field        rgba(255, 255, 255, 0.85);\n@define-color glass        rgba(242, 242, 240, 0.38);\n@define-color glass-edge   rgba(255, 255, 255, 0.55);\n@define-color halo         rgba(61, 73, 91, 0.85);\n@define-color clock        #3d495b;\n@define-color clock-dim    #697f90;\n@define-color clock-shadow rgba(0, 0, 0, 0);\n"], "ok": {"mist": "#f2f2f0", "cloud": "#e3e8ee", "haze": "#c5ced8", "off": "#98a6b5", "steel": "#697f90", "slate": "#3d495b", "sakura": "#f4a7b9", "sakura-dk": "#d9758f", "accent-text": "#b85a74", "on-accent": "#ffffff", "branch": "#5c5f86", "bird": "#5f8f96", "sun": "#e8876c", "amber": "#c98a4b", "leaf": "#5f8f74", "view": "#f8f8f6", "sidebar": "#e9e4e9", "field": "rgba(255, 255, 255, 0.85)", "glass": "rgba(242, 242, 240, 0.38)", "glass-edge": "rgba(255, 255, 255, 0.55)", "halo": "rgba(61, 73, 91, 0.85)", "clock": "#3d495b", "clock-dim": "#697f90", "clock-shadow": "rgba(0, 0, 0, 0)"}, "post": true}
+{"fn": "parse_conf", "args": ["# Starfall: read by sakura-theme (sourced as shell)\nNAME=\"Starfall\"\nDESC=\"meteor shower night, glassy capsules\"\nWALLPAPER=\"$HOME/Pictures/wallpapers/starfall.gif\"   # animated: STILL + EFFECT, made by animate.py\nSTILL=\"$HOME/Pictures/wallpapers/starfall.jpg\"\nEFFECT=\"stars\"\n# STILL is downloaded from here the first time the theme is picked, if missing; personal use only\nWALLPAPER_URL=\"https://w.wallhaven.cc/full/e8/wallhaven-e8vzro.png\"\nAWWW_ARGS=\"\"\n", "/home/sengqt"], "ok": {"NAME": "Starfall", "DESC": "meteor shower night, glassy capsules", "WALLPAPER": "/home/sengqt/Pictures/wallpapers/starfall.gif", "STILL": "/home/sengqt/Pictures/wallpapers/starfall.jpg", "EFFECT": "stars", "WALLPAPER_URL": "https://w.wallhaven.cc/full/e8/wallhaven-e8vzro.png", "AWWW_ARGS": ""}, "post": true}
+{"fn": "parse_colors", "args": ["/* Starfall palette. Names are roles, not hues:\n * mist = surfaces, slate = main text, sakura = accent, sakura-dk = accent that reads on mist.\n * Shared by waybar, the clocks, the dock, wofi and Files (gtk-4.0/gtk.css). */\n@define-color mist         #17152b;\n@define-color cloud        #25213f;\n@define-color haze         #3c3662;\n@define-color off          #6c6492;\n@define-color steel        #aaa3d2;\n@define-color slate        #eeeaff;\n@define-color sakura       #b79cff;\n@define-color sakura-dk    #c7b2ff;\n@define-color accent-text  #c7b2ff;\n@define-color on-accent    #17152b;\n@define-color branch       #7fa8ff;\n@define-color bird         #7fd8e0;\n@define-color sun          #ff9f8a;\n@define-color amber        #ffd27f;\n@define-color leaf         #9fe0b0;\n@define-color view         #1c1a33;\n@define-color sidebar      #131124;\n@define-color field        rgba(37, 33, 63, 0.90);\n@define-color glass        rgba(23, 21, 43, 0.40);\n@define-color glass-edge   rgba(183, 156, 255, 0.40);\n@define-color halo         rgba(0, 0, 0, 0);\n@define-color clock        #eeeaff;\n@define-color clock-dim    #b79cff;\n@define-color clock-shadow rgba(127, 168, 255, 0.45);\n"], "ok": {"mist": "#17152b", "cloud": "#25213f", "haze": "#3c3662", "off": "#6c6492", "steel": "#aaa3d2", "slate": "#eeeaff", "sakura": "#b79cff", "sakura-dk": "#c7b2ff", "accent-text": "#c7b2ff", "on-accent": "#17152b", "branch": "#7fa8ff", "bird": "#7fd8e0", "sun": "#ff9f8a", "amber": "#ffd27f", "leaf": "#9fe0b0", "view": "#1c1a33", "sidebar": "#131124", "field": "rgba(37, 33, 63, 0.90)", "glass": "rgba(23, 21, 43, 0.40)", "glass-edge": "rgba(183, 156, 255, 0.40)", "halo": "rgba(0, 0, 0, 0)", "clock": "#eeeaff", "clock-dim": "#b79cff", "clock-shadow": "rgba(127, 168, 255, 0.45)"}, "post": true}
+{"fn": "parse_conf", "args": ["NAME=\"A\"\nNAME=\"B\"\n", "/home/x"], "ok": {"NAME": "B"}, "post": true}
+{"fn": "parse_conf", "args": ["  NAME=\"indented\"\n", "/home/x"], "ok": {}, "post": true}
+{"fn": "parse_conf", "args": ["lower=\"x\"\nOK_1=\"no\"\nOK_=\"yes\" # c\n", "/home/x"], "ok": {"OK_": "yes"}, "post": true}
+{"fn": "parse_conf", "args": ["P=\"$HOME/$HOME\"\n", "/home/x"], "ok": {"P": "/home/x//home/x"}, "post": true}
+{"fn": "parse_conf", "args": ["E=\"\"\nQ=\"unterminated\n", "/home/x"], "ok": {"E": ""}, "post": true}
+{"fn": "parse_conf", "args": ["X='single'\n", "/home/x"], "ok": {}, "post": true}
+{"fn": "parse_conf", "args": ["", "/home/x"], "ok": {}, "post": true}
+{"fn": "parse_colors", "args": ["@define-color a #fff;\n@define-color a #000;"], "ok": {"a": "#000"}, "post": true}
+{"fn": "parse_colors", "args": ["@define-color  sp  rgba(1, 2, 3, 0.5) ;"], "ok": {"sp": "rgba(1, 2, 3, 0.5) "}, "post": true}
+{"fn": "parse_colors", "args": ["@define-color x;"], "ok": {}, "post": true}
+{"fn": "parse_colors", "args": ["/* @define-color c #111; */"], "ok": {"c": "#111"}, "post": true}
+{"fn": "parse_colors", "args": [""], "ok": {}, "post": true}
+{"fn": "card_style", "args": [0.0], "ok": [{"$float": "0.0"}, {"$float": "1.0"}, {"$float": "1.0"}, {"$float": "1.0"}], "post": true}
+{"fn": "card_style", "args": [0.0], "ok": [{"$float": "0.0"}, {"$float": "1.0"}, {"$float": "1.0"}, {"$float": "1.0"}], "post": true}
+{"fn": "card_style", "args": [0.001], "ok": [0.6456000000000001, 0.99966, 0.9996, 0.998], "post": true}
+{"fn": "card_style", "args": [-0.001], "ok": [-0.6456000000000001, 0.99966, 0.9996, 0.998], "post": true}
+{"fn": "card_style", "args": [0.25], "ok": [161.4, 0.915, 0.9, 0.5], "post": true}
+{"fn": "card_style", "args": [-0.25], "ok": [-161.4, 0.915, 0.9, 0.5], "post": true}
+{"fn": "card_style", "args": [0.5], "ok": [322.8, 0.8300000000000001, 0.8, {"$float": "0.0"}], "post": true}
+{"fn": "card_style", "args": [-0.5], "ok": [-322.8, 0.8300000000000001, 0.8, {"$float": "0.0"}], "post": true}
+{"fn": "card_style", "args": [0.75], "ok": [484.20000000000005, 0.745, 0.7, {"$float": "0.0"}], "post": true}
+{"fn": "card_style", "args": [-0.75], "ok": [-484.20000000000005, 0.745, 0.7, {"$float": "0.0"}], "post": true}
+{"fn": "card_style", "args": [0.999], "ok": [644.9544000000001, 0.66034, 0.6004, {"$float": "0.0"}], "post": true}
+{"fn": "card_style", "args": [-0.999], "ok": [-644.9544000000001, 0.66034, 0.6004, {"$float": "0.0"}], "post": true}
+{"fn": "card_style", "args": [1.0], "ok": [645.6, 0.66, 0.6, {"$float": "0.0"}], "post": true}
+{"fn": "card_style", "args": [-1.0], "ok": [-645.6, 0.66, 0.6, {"$float": "0.0"}], "post": true}
+{"fn": "card_style", "args": [1.001], "ok": [646.2456, 0.65985, 0.5993333333333334, {"$float": "0.0"}], "post": true}
+{"fn": "card_style", "args": [-1.001], "ok": [-646.2456, 0.65985, 0.5993333333333334, {"$float": "0.0"}], "post": true}
+{"fn": "card_style", "args": [1.3], "ok": [839.2800000000001, 0.615, 0.39999999999999997, {"$float": "0.0"}], "post": true}
+{"fn": "card_style", "args": [-1.3], "ok": [-839.2800000000001, 0.615, 0.39999999999999997, {"$float": "0.0"}], "post": true}
+{"fn": "card_style", "args": [1.5], "ok": [968.4000000000001, 0.5850000000000001, 0.26666666666666666, {"$float": "0.0"}], "post": true}
+{"fn": "card_style", "args": [-1.5], "ok": [-968.4000000000001, 0.5850000000000001, 0.26666666666666666, {"$float": "0.0"}], "post": true}
+{"fn": "card_style", "args": [1.9], "ok": [1226.6399999999999, 0.525, 6.661338147750939e-17, {"$float": "0.0"}], "post": true}
+{"fn": "card_style", "args": [-1.9], "ok": [-1226.6399999999999, 0.525, 6.661338147750939e-17, {"$float": "0.0"}], "post": true}
+{"fn": "card_style", "args": [1.95], "ok": [1258.92, 0.5175000000000001, {"$float": "0.0"}, {"$float": "0.0"}], "post": true}
+{"fn": "card_style", "args": [-1.95], "ok": [-1258.92, 0.5175000000000001, {"$float": "0.0"}, {"$float": "0.0"}], "post": true}
+{"fn": "card_style", "args": [2.0], "ok": [1291.2, 0.51, {"$float": "0.0"}, {"$float": "0.0"}], "post": true}
+{"fn": "card_style", "args": [-2.0], "ok": [-1291.2, 0.51, {"$float": "0.0"}, {"$float": "0.0"}], "post": true}
+{"fn": "card_style", "args": [2.5], "ok": [{"$float": "1614.0"}, 0.43500000000000005, {"$float": "0.0"}, {"$float": "0.0"}], "post": true}
+{"fn": "card_style", "args": [-2.5], "ok": [{"$float": "-1614.0"}, 0.43500000000000005, {"$float": "0.0"}, {"$float": "0.0"}], "post": true}
+{"fn": "card_style", "args": [3.0], "ok": [1936.8000000000002, 0.36000000000000004, {"$float": "0.0"}, {"$float": "0.0"}], "post": true}
+{"fn": "card_style", "args": [-3.0], "ok": [-1936.8000000000002, 0.36000000000000004, {"$float": "0.0"}, {"$float": "0.0"}], "post": true}
+{"fn": "card_at", "args": [-1000.0], "ok": null, "post": true}
+{"fn": "card_at", "args": [-963.0], "ok": null, "post": true}
+{"fn": "card_at", "args": [-926.0], "ok": null, "post": true}
+{"fn": "card_at", "args": [-889.0], "ok": null, "post": true}
+{"fn": "card_at", "args": [-852.0], "ok": -1, "post": true}
+{"fn": "card_at", "args": [-815.0], "ok": -1, "post": true}
+{"fn": "card_at", "args": [-778.0], "ok": -1, "post": true}
+{"fn": "card_at", "args": [-741.0], "ok": -1, "post": true}
+{"fn": "card_at", "args": [-704.0], "ok": -1, "post": true}
+{"fn": "card_at", "args": [-667.0], "ok": -1, "post": true}
+{"fn": "card_at", "args": [-630.0], "ok": -1, "post": true}
+{"fn": "card_at", "args": [-593.0], "ok": -1, "post": true}
+{"fn": "card_at", "args": [-556.0], "ok": -1, "post": true}
+{"fn": "card_at", "args": [-519.0], "ok": -1, "post": true}
+{"fn": "card_at", "args": [-482.0], "ok": -1, "post": true}
+{"fn": "card_at", "args": [-445.0], "ok": -1, "post": true}
+{"fn": "card_at", "args": [-408.0], "ok": null, "post": true}
+{"fn": "card_at", "args": [-371.0], "ok": null, "post": true}
+{"fn": "card_at", "args": [-334.0], "ok": null, "post": true}
+{"fn": "card_at", "args": [-297.0], "ok": 0, "post": true}
+{"fn": "card_at", "args": [-260.0], "ok": 0, "post": true}
+{"fn": "card_at", "args": [-223.0], "ok": 0, "post": true}
+{"fn": "card_at", "args": [-186.0], "ok": 0, "post": true}
+{"fn": "card_at", "args": [-149.0], "ok": 0, "post": true}
+{"fn": "card_at", "args": [-112.0], "ok": 0, "post": true}
+{"fn": "card_at", "args": [-75.0], "ok": 0, "post": true}
+{"fn": "card_at", "args": [-38.0], "ok": 0, "post": true}
+{"fn": "card_at", "args": [-1.0], "ok": 0, "post": true}
+{"fn": "card_at", "args": [36.0], "ok": 0, "post": true}
+{"fn": "card_at", "args": [73.0], "ok": 0, "post": true}
+{"fn": "card_at", "args": [110.0], "ok": 0, "post": true}
+{"fn": "card_at", "args": [147.0], "ok": 0, "post": true}
+{"fn": "card_at", "args": [184.0], "ok": 0, "post": true}
+{"fn": "card_at", "args": [221.0], "ok": 0, "post": true}
+{"fn": "card_at", "args": [258.0], "ok": 0, "post": true}
+{"fn": "card_at", "args": [295.0], "ok": 0, "post": true}
+{"fn": "card_at", "args": [332.0], "ok": null, "post": true}
+{"fn": "card_at", "args": [369.0], "ok": null, "post": true}
+{"fn": "card_at", "args": [406.0], "ok": null, "post": true}
+{"fn": "card_at", "args": [443.0], "ok": 1, "post": true}
+{"fn": "card_at", "args": [480.0], "ok": 1, "post": true}
+{"fn": "card_at", "args": [517.0], "ok": 1, "post": true}
+{"fn": "card_at", "args": [554.0], "ok": 1, "post": true}
+{"fn": "card_at", "args": [591.0], "ok": 1, "post": true}
+{"fn": "card_at", "args": [628.0], "ok": 1, "post": true}
+{"fn": "card_at", "args": [665.0], "ok": 1, "post": true}
+{"fn": "card_at", "args": [702.0], "ok": 1, "post": true}
+{"fn": "card_at", "args": [739.0], "ok": 1, "post": true}
+{"fn": "card_at", "args": [776.0], "ok": 1, "post": true}
+{"fn": "card_at", "args": [813.0], "ok": 1, "post": true}
+{"fn": "card_at", "args": [850.0], "ok": 1, "post": true}
+{"fn": "card_at", "args": [887.0], "ok": null, "post": true}
+{"fn": "card_at", "args": [924.0], "ok": null, "post": true}
+{"fn": "card_at", "args": [961.0], "ok": null, "post": true}
+{"fn": "card_at", "args": [998.0], "ok": null, "post": true}
+{"fn": "card_at", "args": [0.0], "ok": 0, "post": true}
+{"fn": "card_at", "args": [359.9], "ok": null, "post": true}
+{"fn": "card_at", "args": [360.1], "ok": null, "post": true}
+{"fn": "card_at", "args": [405.0], "ok": null, "post": true}
+{"fn": "card_at", "args": [645.0], "ok": 1, "post": true}
+{"fn": "card_at", "args": [-645.0], "ok": -1, "post": true}
+{"fn": "card_at", "args": [882.5], "ok": 1, "post": true}
+{"fn": "card_at", "args": [883.0], "ok": 1, "post": true}
+{"fn": "card_at", "args": [408.4], "ok": 1, "post": true}
+{"fn": "card_at", "args": [408.6], "ok": 1, "post": true}
+{"fn": "card_at", "args": [-408.5], "ok": -1, "post": true}
+{"fn": "wrap", "args": [0.0, 6.0], "ok": {"$float": "0.0"}, "post": true}
+{"fn": "wrap", "args": [1.0, 6.0], "ok": {"$float": "1.0"}, "post": true}
+{"fn": "wrap", "args": [-1.0, 6.0], "ok": {"$float": "-1.0"}, "post": true}
+{"fn": "wrap", "args": [2.5, 6.0], "ok": 2.5, "post": true}
+{"fn": "wrap", "args": [-2.5, 6.0], "ok": -2.5, "post": true}
+{"fn": "wrap", "args": [3.0, 6.0], "ok": {"$float": "-3.0"}, "post": true}
+{"fn": "wrap", "args": [-3.0, 6.0], "ok": {"$float": "-3.0"}, "post": true}
+{"fn": "wrap", "args": [5.0, 6.0], "ok": {"$float": "-1.0"}, "post": true}
+{"fn": "wrap", "args": [-5.0, 6.0], "ok": {"$float": "1.0"}, "post": true}
+{"fn": "wrap", "args": [0.4, 6.0], "ok": 0.3999999999999999, "post": true}
+{"fn": "wrap", "args": [7.25, 6.0], "ok": 1.25, "post": true}
+{"fn": "wrap", "args": [-0.0001, 6.0], "ok": -0.00010000000000021103, "post": true}
+{"fn": "wrap", "args": [0.0, 1.0], "ok": {"$float": "0.0"}, "post": true}
+{"fn": "wrap", "args": [1.0, 1.0], "ok": {"$float": "0.0"}, "post": true}
+{"fn": "wrap", "args": [-1.0, 1.0], "ok": {"$float": "0.0"}, "post": true}
+{"fn": "wrap", "args": [2.5, 1.0], "ok": -0.5, "post": true}
+{"fn": "wrap", "args": [-2.5, 1.0], "ok": -0.5, "post": true}
+{"fn": "wrap", "args": [3.0, 1.0], "ok": {"$float": "0.0"}, "post": true}
+{"fn": "wrap", "args": [-3.0, 1.0], "ok": {"$float": "0.0"}, "post": true}
+{"fn": "wrap", "args": [5.0, 1.0], "ok": {"$float": "0.0"}, "post": true}
+{"fn": "wrap", "args": [-5.0, 1.0], "ok": {"$float": "0.0"}, "post": true}
+{"fn": "wrap", "args": [0.4, 1.0], "ok": 0.4, "post": true}
+{"fn": "wrap", "args": [7.25, 1.0], "ok": 0.25, "post": true}
+{"fn": "wrap", "args": [-0.0001, 1.0], "ok": -9.999999999998899e-05, "post": true}
+{"fn": "wrap", "args": [0.0, 5.0], "ok": {"$float": "0.0"}, "post": true}
+{"fn": "wrap", "args": [1.0, 5.0], "ok": {"$float": "1.0"}, "post": true}
+{"fn": "wrap", "args": [-1.0, 5.0], "ok": {"$float": "-1.0"}, "post": true}
+{"fn": "wrap", "args": [2.5, 5.0], "ok": -2.5, "post": true}
+{"fn": "wrap", "args": [-2.5, 5.0], "ok": -2.5, "post": true}
+{"fn": "wrap", "args": [3.0, 5.0], "ok": {"$float": "-2.0"}, "post": true}
+{"fn": "wrap", "args": [-3.0, 5.0], "ok": {"$float": "2.0"}, "post": true}
+{"fn": "wrap", "args": [5.0, 5.0], "ok": {"$float": "0.0"}, "post": true}
+{"fn": "wrap", "args": [-5.0, 5.0], "ok": {"$float": "0.0"}, "post": true}
+{"fn": "wrap", "args": [0.4, 5.0], "ok": 0.3999999999999999, "post": true}
+{"fn": "wrap", "args": [7.25, 5.0], "ok": 2.25, "post": true}
+{"fn": "wrap", "args": [-0.0001, 5.0], "ok": -0.00010000000000021103, "post": true}
+{"fn": "ease", "args": [0.0, 1.0, 0.0], "ok": {"$float": "0.0"}, "post": true}
+{"fn": "ease", "args": [0.0, 1.0, 0.007], "ok": 0.08056874390487534, "post": true}
+{"fn": "ease", "args": [0.0, 1.0, 0.016], "ok": 0.17469313150831767, "post": true}
+{"fn": "ease", "args": [0.0, 1.0, 0.05], "ok": 0.4511883639059736, "post": true}
+{"fn": "ease", "args": [1.0, 0.0, 0.0], "ok": {"$float": "1.0"}, "post": true}
+{"fn": "ease", "args": [1.0, 0.0, 0.007], "ok": 0.9194312560951247, "post": true}
+{"fn": "ease", "args": [1.0, 0.0, 0.016], "ok": 0.8253068684916823, "post": true}
+{"fn": "ease", "args": [1.0, 0.0, 0.05], "ok": 0.5488116360940264, "post": true}
+{"fn": "ease", "args": [2.9, 3.0, 0.0], "ok": 2.9, "post": true}
+{"fn": "ease", "args": [2.9, 3.0, 0.007], "ok": 2.9080568743904873, "post": true}
+{"fn": "ease", "args": [2.9, 3.0, 0.016], "ok": 2.9174693131508316, "post": true}
+{"fn": "ease", "args": [2.9, 3.0, 0.05], "ok": 2.945118836390597, "post": true}
+{"fn": "ease", "args": [5.0, 5.0, 0.0], "ok": {"$float": "5.0"}, "post": true}
+{"fn": "ease", "args": [5.0, 5.0, 0.007], "ok": {"$float": "5.0"}, "post": true}
+{"fn": "ease", "args": [5.0, 5.0, 0.016], "ok": {"$float": "5.0"}, "post": true}
+{"fn": "ease", "args": [5.0, 5.0, 0.05], "ok": {"$float": "5.0"}, "post": true}
+{"fn": "ease", "args": [0.999, 1.0, 0.0], "ok": {"$float": "1.0"}, "post": true}
+{"fn": "ease", "args": [0.999, 1.0, 0.007], "ok": {"$float": "1.0"}, "post": true}
+{"fn": "ease", "args": [0.999, 1.0, 0.016], "ok": {"$float": "1.0"}, "post": true}
+{"fn": "ease", "args": [0.999, 1.0, 0.05], "ok": {"$float": "1.0"}, "post": true}
+{"fn": "ease", "args": [-1.0, 4.0, 0.0], "ok": {"$float": "-1.0"}, "post": true}
+{"fn": "ease", "args": [-1.0, 4.0, 0.007], "ok": -0.5971562804756233, "post": true}
+{"fn": "ease", "args": [-1.0, 4.0, 0.016], "ok": -0.12653434245841166, "post": true}
+{"fn": "ease", "args": [-1.0, 4.0, 0.05], "ok": 1.255941819529868, "post": true}

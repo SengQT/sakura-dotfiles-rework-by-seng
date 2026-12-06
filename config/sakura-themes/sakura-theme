@@ -62,7 +62,8 @@ case "${1:-}" in
         set_wallpaper
         notify-send -a "Theme" "Animated wallpaper $([[ -f $NOANIM ]] && echo off || echo on)" 2>/dev/null || true
         exit ;;
-    "")      exec "$DIR/picker.py" ;;   # the carousel (Super+T)
+    "")      command -v sakura-theme-picker >/dev/null && exec sakura-theme-picker   # the carousel (Super+T): Rust,
+             exec "$DIR/picker.py" ;;                                                # else Python
 esac
 
 theme=$1

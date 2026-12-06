@@ -68,14 +68,16 @@ so a dedicated graphics card is not needed.
 > - **First pick of a new theme is slow:** its wallpaper is downloaded, then the animated version
 >   is made in the background (20–40 s, needs `python-pillow` + `python-numpy`). After that,
 >   switching takes about a second.
-> - **The theme carousel** opens in ~0.2 s (GTK start-up); the dock blinks once on every theme
->   switch, because it has to restart to load new colours.
+> - **The theme carousel** opens in ~0.18 s with the Rust `sakura-theme-picker`, ~0.3 s with the
+>   Python fallback (GTK4 apps use OpenGL, as Vulkan took up to 1.7 s); the dock blinks once on
+>   every theme switch, because it has to restart to load new colours.
 > - **Login screen:** SDDM runs on Wayland (weston) so it quits after login instead of keeping
 >   Xorg in memory (~150 MB) all session. If it comes up blank, see [Troubleshooting](#troubleshooting).
 > - **Lock screen:** closing the lid locks with hyprlock right away, so it is already there when
 >   the lid opens. Without `hyprlock` installed it falls back to the slower SDDM screen (a few seconds).
 > - **Rust helpers are optional but faster:** `` Super + ` `` takes ~2 ms with `sakura-term`
->   (`install.sh term`) and ~50 ms with the Python fallback; the Wi-Fi panel and lyrics have Rust
+>   and ~50 ms with the Python fallback, `Super + T` ~0.18 s with `sakura-theme-picker` and ~0.3 s
+>   with Python (both built by `install.sh term`); the Wi-Fi panel and lyrics have Rust
 >   versions too (`install.sh wifi lyrics`). They need ~3 GB of disk to build (see below).
 > - **Boot to login screen** is about 10 s after the kernel on the test laptop; the rEFInd menu waits
 >   up to 20 s for you to choose a system.
@@ -164,7 +166,7 @@ sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/sddm-astronaut-theme
 | Action | How |
 |---|---|
 | Open apps | `Super + R`, or click ✿ in the top-left, or the grid button in the dock |
-| Switch theme | `Super + T`: a carousel of the 6 themes (Pixel Sakura, Neon Rain, Matcha Falls, Ember Sunset, Frost Lake, Starfall). Each has its own wallpaper, colours, bar shape, terminal colours and window borders. From a terminal: `~/.config/sakura-themes/sakura-theme neon-rain`. ← → slide (it loops), Enter applies, Esc closes. Animated wallpapers on/off: `A` in the carousel, or `sakura-theme --animation off` (remembered) |
+| Switch theme | `Super + T`: a carousel of the 6 themes (Pixel Sakura, Neon Rain, Matcha Falls, Ember Sunset, Frost Lake, Starfall). Each has its own wallpaper, colours, bar shape, terminal colours and window borders. From a terminal: `~/.config/sakura-themes/sakura-theme neon-rain`. ← → slide (it loops), Enter applies, Esc closes. Runs `sakura-theme-picker` (Rust) when installed (`install.sh term`), else `picker.py`. Animated wallpapers on/off: `A` in the carousel, or `sakura-theme --animation off` (remembered) |
 | Keyboard language | `Super + Space` switches English ⇄ Chinese (Pinyin), like Windows. The **EN / 中** pill on the right of the bar shows which one is on; click it to switch, right-click for input settings |
 | Terminal | `Super + Q` |
 | Terminal over everything | `` Super + ` `` pulls your terminal to this workspace, maximized; press again to put it back. Runs `sakura-term` (Rust, ~2 ms) when installed (`install.sh term`), else `term-toggle.py` |

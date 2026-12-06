@@ -81,6 +81,9 @@ end)
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
 hl.env("MOZ_ENABLE_WAYLAND", "1")
+-- GTK4 apps (theme carousel, Wi-Fi panel, notifications, Files) draw with OpenGL: the default Vulkan
+-- renderer took ~1.7 s to open the carousel after a while idle on this laptop, OpenGL ~0.3 s
+hl.env("GSK_RENDERER", "gl")
 -- Chinese input (fcitx5): GTK apps use the Wayland input method on their own
 hl.env("XMODIFIERS", "@im=fcitx")
 hl.env("QT_IM_MODULE", "fcitx")
@@ -307,7 +310,7 @@ hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd("~/.config/waybar/scripts/lang.sh
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
 hl.bind(mainMod .. " + H", hl.dsp.exec_cmd("pkill wofi || cliphist list | wofi --dmenu --prompt 'Clipboard' | cliphist decode | wl-copy"))
-hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("~/.config/sakura-themes/picker.py"))  -- theme carousel (press again to close)
+hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("command -v sakura-theme-picker >/dev/null && exec sakura-theme-picker || exec ~/.config/sakura-themes/picker.py"))  -- theme carousel (press again to close): Rust, Python fallback
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(browser))
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())
 hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exec_cmd("~/.config/sakura-music/toggle.sh"))  -- music visualizer + lyrics on/off

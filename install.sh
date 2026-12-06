@@ -140,7 +140,7 @@ step_wifi() {
 }
 
 step_term() {
-    say "Building sakura-term (the Rust Super+\` terminal toggle) with cargo"
+    say "Building the Rust Super+\` terminal toggle and Super+T theme carousel with cargo"
     if ! command -v cargo >/dev/null; then
         sudo pacman -S --needed rustup
         rustup default stable
@@ -149,6 +149,9 @@ step_term() {
     mkdir -p "$HOME/.local/bin"
     install -m 755 "$REPO/config/hypr/rust/app/target/release/sakura-term" "$HOME/.local/bin/sakura-term"
     info "installed ~/.local/bin/sakura-term (Super+\` falls back to term-toggle.py without it)"
+    cargo build --release --manifest-path "$REPO/config/sakura-themes/rust/app/Cargo.toml"
+    install -m 755 "$REPO/config/sakura-themes/rust/app/target/release/sakura-theme-picker" "$HOME/.local/bin/sakura-theme-picker"
+    info "installed ~/.local/bin/sakura-theme-picker (Super+T falls back to picker.py without it)"
 }
 
 step_refind() {
@@ -177,7 +180,7 @@ if [[ $# -eq 0 ]]; then
     ask "Set up the dock's pinned apps?"                 && steps+=(dock)
     ask "Build the Rust lyrics panel (needs Rust/cargo)?" && steps+=(lyrics)
     ask "Build the Rust Wi-Fi panel (needs Rust/cargo)?"  && steps+=(wifi)
-    ask "Build the Rust terminal toggle (needs Rust/cargo)?" && steps+=(term)
+    ask "Build the Rust terminal toggle and theme carousel (needs Rust/cargo)?" && steps+=(term)
     ask "Install the rEFInd boot menu theme? (optional)" && steps+=(refind)
 elif [[ "$1" == "--all" ]]; then
     steps=("${ALL[@]}")
