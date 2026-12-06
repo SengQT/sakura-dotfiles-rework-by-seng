@@ -66,3 +66,14 @@ hypridle
 
 # Wayland login screen compositor (SDDM, see install.sh greeter step)
 weston
+
+# used by the scripts and the Rust builds: compiler/linker, wallpaper download + resize, GIF making,
+# volume keys (wpctl), Bluetooth service, GTK4 headers
+base-devel
+curl
+imagemagick
+ffmpeg
+wireplumber
+bluez
+bluez-utils
+gtk4

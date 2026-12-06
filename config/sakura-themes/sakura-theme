@@ -5,6 +5,7 @@
 #   sakura-theme --list     list themes
 #   sakura-theme --apply    re-apply the current theme (wallpaper, on login)
 #   sakura-theme --animation [on|off]   animated wallpapers on/off (no argument: flip); also A in the carousel
+#   sakura-theme --prepare <theme>      download its wallpaper and make the animated one now (install.sh)
 # A theme is a folder next to this script; "current" is a symlink to the active one.
 # The file "no-animation" next to it means: show the still picture of every theme.
 set -euo pipefail
@@ -15,20 +16,30 @@ NOANIM="$DIR/no-animation"
 
 themes() { for d in "$DIR"/*/theme.conf; do d=${d%/theme.conf}; [[ -L $d ]] || basename "$d"; done; }
 
-set_wallpaper() {
+load() {   # read a theme's theme.conf; sets still
     STILL="" EFFECT="" WALLPAPER_URL="" AWWW_ARGS=""
     # shellcheck source=/dev/null
-    source "$DIR/current/theme.conf"
-    local still=${STILL:-$WALLPAPER}
+    source "$DIR/$1/theme.conf"
+    still=${STILL:-$WALLPAPER}
+}
+
+fetch_still() {   # download the still picture the first time
+    [[ -f $WALLPAPER || -f $still || -z $WALLPAPER_URL ]] && return 0
+    notify-send -a "Theme" "Downloading the $NAME wallpaper…" 2>/dev/null || true
+    mkdir -p "$(dirname "$still")"
+    local tmp; tmp=$(mktemp)
+    curl -fsSL "$WALLPAPER_URL" -o "$tmp" \
+        && magick "$tmp" -resize '1920x1080^' -gravity center -extent 1920x1080 -quality 90 "$still"
+    rm -f "$tmp"
+}
+
+can_animate() { [[ -n $EFFECT && -f $still ]] && python3 -c 'import PIL, numpy' 2>/dev/null; }
+
+set_wallpaper() {
+    local still
+    load current
     ln -sfn "$still" "$DIR/lock-wallpaper"   # the lock screen's background (hypr/hyprlock.conf)
-    if [[ ! -f $WALLPAPER && ! -f $still && -n $WALLPAPER_URL ]]; then
-        notify-send -a "Theme" "Downloading the $NAME wallpaper…" 2>/dev/null || true
-        mkdir -p "$(dirname "$still")"
-        local tmp; tmp=$(mktemp)
-        curl -fsSL "$WALLPAPER_URL" -o "$tmp" \
-            && magick "$tmp" -resize '1920x1080^' -gravity center -extent 1920x1080 -quality 90 "$still"
-        rm -f "$tmp"
-    fi
+    fetch_still
     if [[ -f $NOANIM && -f $still ]]; then
         show "$still"
     elif [[ -f $WALLPAPER ]]; then
@@ -37,7 +48,7 @@ set_wallpaper() {
         show "$still"
         # first pick: make the animated version in the background (~1 min), then swap to it
         # if this theme is still on; needs python-pillow + python-numpy, else stays still
-        if [[ -n $EFFECT && ! -f $NOANIM ]] && python3 -c 'import PIL, numpy' 2>/dev/null; then
+        if [[ ! -f $NOANIM ]] && can_animate; then
             local me; me=$(readlink "$DIR/current")
             ( python3 "$DIR/animate.py" "$EFFECT" "$still" "$WALLPAPER" \
                 && [[ $(readlink "$DIR/current") == "$me" ]] && show "$WALLPAPER" ) >/dev/null 2>&1 &
@@ -61,6 +72,13 @@ case "${1:-}" in
         esac
         set_wallpaper
         notify-send -a "Theme" "Animated wallpaper $([[ -f $NOANIM ]] && echo off || echo on)" 2>/dev/null || true
+        exit ;;
+    --prepare)
+        [[ -f $DIR/${2:-}/theme.conf ]] || { echo "no theme '${2:-}'" >&2; exit 1; }
+        load "$2"
+        fetch_still
+        if [[ ! -f $WALLPAPER ]] && can_animate; then python3 "$DIR/animate.py" "$EFFECT" "$still" "$WALLPAPER"; fi
+        [[ -f $WALLPAPER || ( -z $EFFECT && -f $still ) ]]   # fails: still only, or nothing downloaded
         exit ;;
     "")      command -v sakura-theme-picker >/dev/null && exec sakura-theme-picker   # the carousel (Super+T): Rust,
              exec "$DIR/picker.py" ;;                                                # else Python

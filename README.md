@@ -125,37 +125,39 @@ cd ~/sakura-dotfiles
 ./install.sh
 ```
 
-It asks before every step — press **Enter** for yes, **n** to skip:
+That's all. It asks for your password once, then installs everything below with no other
+questions (10–20 minutes, mostly the Rust builds). At the end it asks two things: whether to add the
+rEFInd boot menu too (**Enter** = no), and whether to reboot now (**Enter** = yes).
+No `pacman -Syu` or other commands needed before or after: it updates the system itself.
 
 | Step | What it does |
 |---|---|
-| **Packages** | `pacman -S` everything in `packages.txt` |
-| **Configs** | Links every file in `config/` into `~/.config/` (and the dock divider into `~/.local/share/`). Anything already there is **moved** to `~/.config-backup-<date>/` first, so nothing is lost. |
+| **Packages** | Updates the system and installs everything in `packages.txt` (`pacman -Syu`, all from the official repos, no AUR), then turns on the Bluetooth service |
+| **Configs** | Links every file in `config/` into `~/.config/` (and the dock divider into `~/.local/share/`). Anything already there is **moved** to `~/.config-backup-<date>/` first, so nothing is lost. Adds the fastfetch greeting to `~/.bashrc` |
 | **Wallpapers** | Downloads `pixel_sakura.gif` + `pixel_sakura_static.png` into `~/Pictures/wallpapers/` |
+| **Themes** | Downloads the other 5 themes' wallpapers and makes their animated versions (about a minute, all at once), so the first switch is instant |
 | **Login screen** | Installs sddm-astronaut-theme, selects the `pixel_sakura` style, and makes **SDDM** your login screen (replacing GDM / cosmic-greeter / whatever you had). Runs it on Wayland (weston) via `/etc/sddm.conf.d/10-wayland.conf`, so it uses no memory after login |
-| **Dock** | Copies the pinned-apps list to `~/.cache/nwg-dock-pinned` |
-| **Lyrics** | Builds `sakura-lyrics`, the Rust lyrics panel (a gated port of `lyrics.py`: same output, ~10× less CPU), into `~/.local/bin` |
+| **Dock** | Copies the pinned-apps list to `~/.cache/nwg-dock-pinned`, keeping only the apps you have installed |
+| **Lyrics** | Sets up Rust if needed, builds `sakura-lyrics`, the Rust lyrics panel (a gated port of `lyrics.py`: same output, ~10× less CPU), into `~/.local/bin` |
 | **Wi-Fi** | Builds `sakura-wifi`, the Rust Wi-Fi panel, into `~/.local/bin`. Without it the bar uses `wifi-menu.py` (same panel, needs Python) |
 | **Term** | Builds `sakura-term` (`` Super + ` `` terminal toggle, ~2 ms) and `sakura-theme-picker` (`Super + T` theme carousel, ~0.18 s) into `~/.local/bin`. Without them the Python versions run (`term-toggle.py`, `picker.py`) |
 | **rEFInd** *(optional)* | Installs the rEFInd boot menu with the Pixel Sakura theme (in the style of rEFInd-minimal): soft sakura gradient, flat slate logos, frosted shadowed selection card, names at the bottom centre, slate restart/shut-down buttons, exactly two entries (ARCHLINUX + WINDOWS, auto-detected even on another drive), no firmware button, 20 s timeout. Asks again before touching the boot loader. Re-run just this part any time with `refind/install-refind-theme.sh`. |
 
-Non-interactive options:
+Other ways to run it:
 
 ```bash
-./install.sh --all                     # everything except rEFInd
+./install.sh --ask                     # asks before every step (Enter = yes, n = skip)
+./install.sh --all                     # everything except rEFInd, no questions at all
 ./install.sh dotfiles dock             # only specific steps
 ./install.sh refind                    # just the boot menu
 ```
 
-Step names: `packages` `dotfiles` `wallpaper` `greeter` `dock` `lyrics` `wifi` `term` `refind`
+Step names: `packages` `dotfiles` `wallpaper` `themes` `greeter` `dock` `lyrics` `wifi` `term` `refind`.
+Running it again is safe: packages, links, wallpapers and builds already there are kept. Only the dock's pinned list is reset (the old one is saved as `~/.cache/nwg-dock-pinned.bak`).
 
 ### 4. Reboot
 
-```bash
-reboot
-```
-
-You should get: the rEFInd menu (if installed) → the sakura login screen → pick
+Say yes when the installer asks (or run `reboot`). You should get: the rEFInd menu (if installed) → the sakura login screen → pick
 **Hyprland** in the session list → the sakura desktop.
 
 ### 5. Optional: preview the login screen without rebooting
@@ -176,7 +178,7 @@ sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/sddm-astronaut-theme
 | Terminal | `Super + Q` |
 | Terminal over everything | `` Super + ` `` pulls your terminal to this workspace, maximized; press again to put it back. Runs `sakura-term` (Rust, ~2 ms) when installed (`install.sh term`), else `term-toggle.py` |
 | Files | `Super + E` |
-| Browser | `Super + B` |
+| Browser | `Super + B` (Brave if installed, else Firefox) |
 | Close window | `Super + C` |
 | Window layout | `Super + F` fullscreen · `Super + V` floating on/off · `Super + J` split side-by-side ⇄ stacked · `Super + P` pseudo-tile · `Super + ← → ↑ ↓` move focus · `Super` + left-drag moves a window, + right-drag resizes it |
 | Workspaces | `Super + 1…9`, move window: `Super + Shift + 1…9`. `Super` + mouse wheel steps through them. The bar shows only the active workspace and the ones with windows |

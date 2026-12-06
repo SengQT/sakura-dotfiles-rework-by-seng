@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # Pixel Sakura dotfiles installer (Arch Linux + Hyprland).
 #
-#   ./install.sh               interactive: asks before each step
-#   ./install.sh --all         run every step except the boot menu (rEFInd)
-#   ./install.sh packages dotfiles wallpaper greeter dock refind   pick steps
+#   ./install.sh               everything: asks for your password once, then only
+#                              "boot menu too?" and "reboot now?" at the end
+#   ./install.sh --ask         asks before each step
+#   ./install.sh --all         everything except the boot menu (rEFInd), no questions
+#   ./install.sh packages dotfiles themes ...   only these steps
 #
 # Your existing config files are moved to ~/.config-backup-<date>/ before
 # being replaced, so nothing is lost. Config files are SYMLINKED into this
@@ -21,15 +23,28 @@ pink=$'\e[38;5;218m'; dim=$'\e[2m'; bold=$'\e[1m'; reset=$'\e[0m'
 say()  { printf '%s✿%s %s\n' "$pink" "$reset" "$*"; }
 info() { printf '  %s%s%s\n' "$dim" "$*" "$reset"; }
 ask()  { local a; read -rp "$(printf '%s?%s %s [Y/n] ' "$pink" "$reset" "$1")" a; [[ -z "$a" || "$a" =~ ^[Yy] ]]; }
+ask_no() { local a; read -rp "$(printf '%s?%s %s [y/N] ' "$pink" "$reset" "$1")" a; [[ "$a" =~ ^[Yy] ]]; }
 
 [[ $EUID -eq 0 ]] && { echo "Run this as your normal user, not root (it uses sudo when needed)."; exit 1; }
 command -v pacman >/dev/null || { echo "This installer is for Arch Linux (pacman)."; exit 1; }
 
 # ---------------------------------------------------------------------------
 step_packages() {
-    say "Installing packages from packages.txt"
-    mapfile -t pkgs < <(grep -vE '^\s*(#|$)' "$REPO/packages.txt")
-    sudo pacman -S --needed "${pkgs[@]}"
+    say "Updating the system and installing packages from packages.txt"
+    local skip='^$'
+    # Arch's `rust` package already gives cargo, and conflicts with rustup
+    pacman -Q rust >/dev/null 2>&1 && skip='^rustup$'
+    mapfile -t pkgs < <(grep -vE '^\s*(#|$)' "$REPO/packages.txt" | grep -vE "$skip")
+    # -Syu: Arch only supports installing on an up-to-date system (no partial upgrades)
+    sudo pacman -Syu --needed --noconfirm "${pkgs[@]}"
+    sudo systemctl enable bluetooth.service   # Bluetooth in the bar (blueman)
+}
+
+# a Rust toolchain for the cargo steps (the rustup package has none until one is picked)
+ensure_rust() {
+    if pacman -Q rust >/dev/null 2>&1; then return 0; fi   # cargo from Arch's rust package
+    command -v rustup >/dev/null || sudo pacman -S --needed --noconfirm rustup
+    rustup toolchain list | grep -q . || rustup default stable
 }
 
 # link SRC -> DEST, backing up whatever was at DEST
@@ -59,9 +74,12 @@ step_dotfiles() {
         link "$f" "$HOME/.local/${f#"$REPO/local/"}"
     done < <(find "$REPO/local" -type f -print0)
     gtk-update-icon-cache -f -t "$HOME/.local/share/icons/hicolor" >/dev/null 2>&1 || true
+    # fastfetch greeting in new kitty windows
+    local greet='[ -f ~/.config/fastfetch/kitty-greeting.sh ] && . ~/.config/fastfetch/kitty-greeting.sh'
+    grep -qxF "$greet" "$HOME/.bashrc" 2>/dev/null || { printf '\n%s\n' "$greet" >> "$HOME/.bashrc"; info "added the fastfetch greeting to ~/.bashrc"; }
     # the bar, dock, launcher, terminal and window borders read the theme through this link
     [[ -e "$HOME/.config/sakura-themes/current" ]] || ln -sfn pixel-sakura "$HOME/.config/sakura-themes/current"
-    if (( BACKED_UP > 0 )); then say "Old files saved in $BACKUP"; else info "everything was already linked"; fi
+    if (( BACKED_UP > 0 )); then say "Old files saved in $BACKUP"; else info "nothing to back up"; fi
 }
 
 fetch_astronaut() {
@@ -81,6 +99,17 @@ step_wallpaper() {
        "$CACHE/sddm-astronaut-theme/Backgrounds/pixel_sakura_static.png" \
        "$HOME/Pictures/wallpapers/"
     info "saved to ~/Pictures/wallpapers/"
+}
+
+step_themes() {
+    say "Getting the theme wallpapers and making their animated versions (a few minutes)"
+    local t
+    for t in $("$HOME/.config/sakura-themes/sakura-theme" --list); do
+        # all at once; one that fails is made again the first time it is picked
+        { "$HOME/.config/sakura-themes/sakura-theme" --prepare "$t" >/dev/null 2>&1 && info "$t ready" \
+            || info "$t: still picture for now, made animated the first time you pick it"; } &
+    done
+    wait
 }
 
 step_greeter() {
@@ -110,17 +139,22 @@ step_dock() {
         cp "$HOME/.cache/nwg-dock-pinned" "$HOME/.cache/nwg-dock-pinned.bak"
         info "old pinned list saved as ~/.cache/nwg-dock-pinned.bak"
     fi
-    # copied (not linked): the dock rewrites this file when you pin/unpin
-    cp "$REPO/dock/pinned" "$HOME/.cache/nwg-dock-pinned"
-    info "pinned: $(paste -sd' ' "$REPO/dock/pinned")"
+    # copied (not linked): the dock rewrites this file when you pin/unpin.
+    # Only apps that are installed: the list is the author's, yours may differ
+    local app dirs=(/usr/share/applications "$HOME/.local/share/applications" /var/lib/flatpak/exports/share/applications)
+    : > "$HOME/.cache/nwg-dock-pinned"
+    while read -r app; do
+        [[ -n $app ]] || continue
+        for d in "${dirs[@]}"; do
+            [[ -f $d/$app.desktop ]] && { echo "$app" >> "$HOME/.cache/nwg-dock-pinned"; break; }
+        done
+    done < "$REPO/dock/pinned"
+    info "pinned: $(paste -sd' ' "$HOME/.cache/nwg-dock-pinned")"
 }
 
 step_lyrics() {
     say "Building sakura-lyrics (the Rust lyrics panel) with cargo"
-    if ! command -v cargo >/dev/null; then
-        sudo pacman -S --needed rustup
-        rustup default stable
-    fi
+    ensure_rust
     cargo build --release --manifest-path "$REPO/config/sakura-music/rust/app/Cargo.toml"
     mkdir -p "$HOME/.local/bin"
     install -m 755 "$REPO/config/sakura-music/rust/app/target/release/sakura-lyrics" "$HOME/.local/bin/sakura-lyrics"
@@ -129,10 +163,7 @@ step_lyrics() {
 
 step_wifi() {
     say "Building sakura-wifi (the Rust Wi-Fi panel) with cargo"
-    if ! command -v cargo >/dev/null; then
-        sudo pacman -S --needed rustup
-        rustup default stable
-    fi
+    ensure_rust
     cargo build --release --manifest-path "$REPO/config/waybar/rust/app/Cargo.toml"
     mkdir -p "$HOME/.local/bin"
     install -m 755 "$REPO/config/waybar/rust/app/target/release/sakura-wifi" "$HOME/.local/bin/sakura-wifi"
@@ -141,10 +172,7 @@ step_wifi() {
 
 step_term() {
     say "Building the Rust Super+\` terminal toggle and Super+T theme carousel with cargo"
-    if ! command -v cargo >/dev/null; then
-        sudo pacman -S --needed rustup
-        rustup default stable
-    fi
+    ensure_rust
     cargo build --release --manifest-path "$REPO/config/hypr/rust/app/Cargo.toml"
     mkdir -p "$HOME/.local/bin"
     install -m 755 "$REPO/config/hypr/rust/app/target/release/sakura-term" "$HOME/.local/bin/sakura-term"
@@ -158,8 +186,8 @@ step_refind() {
     say "Boot menu: rEFInd with the Pixel Sakura theme (Arch + Windows only)"
     echo "  This changes your boot loader. It is optional and safe to skip."
     echo "  It runs refind-install, which puts rEFInd first in the UEFI boot order."
-    ask "Continue with rEFInd?" || { info "skipped"; return 0; }
-    sudo pacman -S --needed refind
+    [[ ${REFIND_OK:-} ]] || ask "Continue with rEFInd?" || { info "skipped"; return 0; }
+    sudo pacman -S --needed --noconfirm refind
     local roots=() d
     for d in /boot /efi /boot/efi; do [[ -d "$d" ]] && roots+=("$d"); done
     if ! { sudo find "${roots[@]}" -maxdepth 4 -path '*refind/refind.conf' 2>/dev/null || true; } | grep -q .; then
@@ -169,19 +197,28 @@ step_refind() {
 }
 
 # ---------------------------------------------------------------------------
-ALL=(packages dotfiles wallpaper greeter dock lyrics wifi term)
+ALL=(packages dotfiles wallpaper themes greeter dock lyrics wifi term)
 steps=()
+mode=steps
 if [[ $# -eq 0 ]]; then
+    mode=full
     printf '\n%s%s  Pixel Sakura dotfiles%s\n\n' "$bold" "$pink" "$reset"
-    ask "Install packages (pacman)?"                     && steps+=(packages)
+    info "Installs everything: packages, configs, wallpapers, login screen, dock, Rust apps."
+    info "Takes 10-20 minutes. Your old configs are moved to ~/.config-backup-<date>/."
+    echo
+    steps=("${ALL[@]}")
+elif [[ "$1" == "--ask" ]]; then
+    printf '\n%s%s  Pixel Sakura dotfiles%s\n\n' "$bold" "$pink" "$reset"
+    ask "Update the system and install packages (pacman)?" && steps+=(packages)
     ask "Link configs (Hyprland, Waybar, dock, ...)?"    && steps+=(dotfiles)
     ask "Download the sakura wallpapers?"                && steps+=(wallpaper)
+    ask "Download the other themes' wallpapers and animate them (a few minutes)?" && steps+=(themes)
     ask "Install the sakura login screen (SDDM)?"        && steps+=(greeter)
     ask "Set up the dock's pinned apps?"                 && steps+=(dock)
     ask "Build the Rust lyrics panel (needs Rust/cargo)?" && steps+=(lyrics)
     ask "Build the Rust Wi-Fi panel (needs Rust/cargo)?"  && steps+=(wifi)
     ask "Build the Rust terminal toggle and theme carousel (needs Rust/cargo)?" && steps+=(term)
-    ask "Install the rEFInd boot menu theme? (optional)" && steps+=(refind)
+    ask_no "Install the rEFInd boot menu theme? (optional, changes your boot loader)" && { steps+=(refind); REFIND_OK=1; }
 elif [[ "$1" == "--all" ]]; then
     steps=("${ALL[@]}")
 else
@@ -190,8 +227,26 @@ fi
 
 for s in "${steps[@]}"; do
     declare -F "step_$s" >/dev/null || { echo "Unknown step: $s"; exit 1; }
+done
+
+# ask for the password once and keep sudo alive while cargo builds (they take minutes)
+sudo -v
+while sudo -n true 2>/dev/null; do sleep 50; done &
+SUDO_KEEPALIVE=$!
+trap 'kill "$SUDO_KEEPALIVE" 2>/dev/null' EXIT
+
+for s in "${steps[@]}"; do
     "step_$s"
 done
 
 echo
-say "Done! Reboot (or log out and back in) to see everything."
+say "Done!"
+if [[ $mode == full ]]; then
+    echo
+    echo "  Optional: the rEFInd boot menu with the Pixel Sakura theme. It replaces your boot"
+    echo "  loader's menu (Arch + Windows entries). Safe to skip; add it later with ./install.sh refind"
+    if ask_no "Install the rEFInd boot menu too?"; then REFIND_OK=1 step_refind; fi
+    echo
+    if ask "Reboot now to start using it?"; then systemctl reboot; fi
+fi
+say "Reboot (or log out and back in) to see everything."
