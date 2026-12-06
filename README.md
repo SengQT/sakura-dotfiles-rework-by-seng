@@ -61,6 +61,10 @@ so a dedicated graphics card is not needed.
 >   restarting it (`pkill swaync; swaync &`) gets it back.
 > - **Your apps cost far more than the rice.** On the test laptop Telegram used ~485 MB, Firefox
 >   ~650 MB and each kitty window ~150 MB; the desktop is about 10 % of the total.
+> - **Tray applets you may not need:** on the test laptop the printer applet (~44 MB, no printers)
+>   and the Bluetooth applet (~57 MB; Bluetooth still works, clicking its bar icon opens the
+>   manager) were turned off by copying their file from `/etc/xdg/autostart/` to
+>   `~/.config/autostart/` with a `Hidden=true` line. Not done by the installer.
 > - **Chinese input** (fcitx5 + Pinyin) is about 61 MB. Don't need it? Remove the `fcitx5` line
 >   from `hyprland.lua` and the `custom/lang` pill from the bar.
 > - **Animated wallpapers** cost a little CPU (1–12 % of one core) and battery. Turn them off with
@@ -128,10 +132,11 @@ It asks before every step — press **Enter** for yes, **n** to skip:
 | **Packages** | `pacman -S` everything in `packages.txt` |
 | **Configs** | Links every file in `config/` into `~/.config/` (and the dock divider into `~/.local/share/`). Anything already there is **moved** to `~/.config-backup-<date>/` first, so nothing is lost. |
 | **Wallpapers** | Downloads `pixel_sakura.gif` + `pixel_sakura_static.png` into `~/Pictures/wallpapers/` |
-| **Login screen** | Installs sddm-astronaut-theme, selects the `pixel_sakura` style, and makes **SDDM** your login screen (replacing GDM / cosmic-greeter / whatever you had) |
+| **Login screen** | Installs sddm-astronaut-theme, selects the `pixel_sakura` style, and makes **SDDM** your login screen (replacing GDM / cosmic-greeter / whatever you had). Runs it on Wayland (weston) via `/etc/sddm.conf.d/10-wayland.conf`, so it uses no memory after login |
 | **Dock** | Copies the pinned-apps list to `~/.cache/nwg-dock-pinned` |
 | **Lyrics** | Builds `sakura-lyrics`, the Rust lyrics panel (a gated port of `lyrics.py`: same output, ~10× less CPU), into `~/.local/bin` |
 | **Wi-Fi** | Builds `sakura-wifi`, the Rust Wi-Fi panel, into `~/.local/bin`. Without it the bar uses `wifi-menu.py` (same panel, needs Python) |
+| **Term** | Builds `sakura-term` (`` Super + ` `` terminal toggle, ~2 ms) and `sakura-theme-picker` (`Super + T` theme carousel, ~0.18 s) into `~/.local/bin`. Without them the Python versions run (`term-toggle.py`, `picker.py`) |
 | **rEFInd** *(optional)* | Installs the rEFInd boot menu with the Pixel Sakura theme (in the style of rEFInd-minimal): soft sakura gradient, flat slate logos, frosted shadowed selection card, names at the bottom centre, slate restart/shut-down buttons, exactly two entries (ARCHLINUX + WINDOWS, auto-detected even on another drive), no firmware button, 20 s timeout. Asks again before touching the boot loader. Re-run just this part any time with `refind/install-refind-theme.sh`. |
 
 Non-interactive options:
@@ -142,7 +147,7 @@ Non-interactive options:
 ./install.sh refind                    # just the boot menu
 ```
 
-Step names: `packages` `dotfiles` `wallpaper` `greeter` `dock` `lyrics` `wifi` `refind`
+Step names: `packages` `dotfiles` `wallpaper` `greeter` `dock` `lyrics` `wifi` `term` `refind`
 
 ### 4. Reboot
 
@@ -173,7 +178,9 @@ sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/sddm-astronaut-theme
 | Files | `Super + E` |
 | Browser | `Super + B` |
 | Close window | `Super + C` |
-| Workspaces | `Super + 1…9`, move window: `Super + Shift + 1…9`. The bar shows only the active workspace and the ones with windows |
+| Window layout | `Super + F` fullscreen · `Super + V` floating on/off · `Super + J` split side-by-side ⇄ stacked · `Super + P` pseudo-tile · `Super + ← → ↑ ↓` move focus · `Super` + left-drag moves a window, + right-drag resizes it |
+| Workspaces | `Super + 1…9`, move window: `Super + Shift + 1…9`. `Super` + mouse wheel steps through them. The bar shows only the active workspace and the ones with windows |
+| Scratchpad | `Super + S` shows / hides a hidden workspace on top of everything; `Super + Alt + S` sends the current window there |
 | Lock | Close the lid: the lock screen (hyprlock: your theme's wallpaper, blurred, with the time) is already up when you open it; type your password and press Enter. It also locks before any sleep (hypridle). Without hyprlock installed, the lid falls back to the sakura login screen |
 | Window switcher | `Super + Tab` / `Alt + Tab` |
 | Clipboard history | `Super + H` |
@@ -181,7 +188,7 @@ sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/sddm-astronaut-theme
 | Emoji / calculator | `Super + .` / `Super + =` |
 | Notifications | Click the bell in the middle of the bar. Right-click it (or `Super + Shift + N`) for **Do Not Disturb** |
 | Wi-Fi | Click the Wi-Fi icon for the network panel (click a network to connect); right-click opens `iwctl` |
-| Volume / mic / brightness | Hover the icon in the bar for a slider · click mutes · scroll adjusts |
+| Volume / mic / brightness | Hover the icon in the bar for a slider · click mutes · scroll adjusts. The laptop's volume, mute, mic, brightness and play/pause/next/previous keys work too, also on the lock screen |
 | Terminal transparency | In kitty: `Ctrl + Shift + A`, then `M` more see-through · `L` less · `1` solid |
 | Power menu | Click ⏻ in the top-right. Shortcuts: `Super + Shift + R` restart, `Super + Shift + X` shut down; both ask first (Enter to confirm, Esc to cancel) |
 | Music visualizer + lyrics on/off | `Super + Shift + M` both · `Super + Shift + P` visualizer · `Super + Shift + L` lyrics (they only show while music is playing; remembered) |
@@ -210,14 +217,18 @@ git add -A && git commit -m "tweak bar" && git push
 | Corner clock size / position | `config/waybar/corner-clock.jsonc` → `"height"` (the dock's height, 57) and `"margin-bottom"` (minus the dock's height, -57); change both if you resize the dock |
 | Terminal transparency | `config/kitty/kitty.conf` → `background_opacity` (1.0 = solid) |
 | Blur strength (lower = lighter on the GPU) | `config/hypr/hyprland.lua` → `blur` → `size` and `passes` |
-| Change bar colours | `config/waybar/style.css` → the `@define-color` lines at the top |
+| Change bar colours | the theme's `colors.css`, e.g. `config/sakura-themes/neon-rain/colors.css` (see [Themes](#themes)); the bar's layout is in `config/waybar/base.css` |
 | Change dock size / position | `config/hypr/hyprland.lua` → the `nwg-dock-hyprland` line (`-i 44` = icon size, `-mb 10` = gap from the bottom, add `-d` for auto-hide) |
-| Change dock look | `config/nwg-dock-hyprland/style.css` |
+| Change dock look | `config/nwg-dock-hyprland/style.css` (colours come from the theme; restart the dock or switch theme to see changes) |
 | Default pinned apps | `dock/pinned` (one `.desktop` name per line; keep `dock-separator` last — it draws the divider) |
-| Use the still wallpaper (lighter on battery) | `hyprland.lua` → change `pixel_sakura.gif` to `pixel_sakura_static.png` |
+| Use the still wallpaper (lighter on battery) | `A` in the theme carousel, or `~/.config/sakura-themes/sakura-theme --animation off` (every theme, remembered) |
+| Lock screen look | `config/hypr/hyprlock.conf` (background is the current theme's still wallpaper, blurred). Lock after being idle: add a `listener` block with a `timeout` to `config/hypr/hypridle.conf` (none by default; it only locks on lid close and before sleep) |
+| Chinese input / other languages | `fcitx5-configtool` (right-click the EN/中 pill), or `config/fcitx5/profile`. Don't need it? Remove the `fcitx5` line from `hyprland.lua` and `custom/lang` from `config/waybar/config.jsonc` |
 | Other login-screen style | `sudo sed -i 's\|^ConfigFile=.*\|ConfigFile=Themes/cyberpunk.conf\|' /usr/share/sddm/themes/sddm-astronaut-theme/metadata.desktop` (styles: `astronaut`, `black_hole`, `cyberpunk`, `hyprland_kath`, `jake_the_dog`, `japanese_aesthetic`, `pixel_sakura`, `pixel_sakura_static`, `post-apocalyptic_hacker`, `purple_leaves`) |
 | Terminal greeting (fastfetch) | Add `[ -f ~/.config/fastfetch/kitty-greeting.sh ] && . ~/.config/fastfetch/kitty-greeting.sh` to `~/.bashrc`; put pictures in `~/Pictures/fastfetch/` for a random one beside the info (none = text only). Info lines: `config/fastfetch/config.jsonc` |
 | Boot menu look | colours in `refind/tools/make-theme.py` → run `python3 -I refind/tools/make-theme.py`, then re-run `refind/install-refind-theme.sh` |
+
+How the Rust helpers were checked against the Python versions: `config/*/rust/DECISIONS.md`.
 
 After editing: Hyprland reloads `hyprland.lua` by itself on save. For the bar run
 `pkill -SIGUSR2 waybar` (style reload) or `pkill waybar; waybar &` (full restart).
@@ -247,7 +258,9 @@ sakura-dotfiles/
 ├── install.sh                  installer (see above)
 ├── packages.txt                pacman packages
 ├── config/                     → linked into ~/.config/
-│   ├── hypr/                   hyprland.lua (autostart, colours, blur, keybinds) + scripts
+│   ├── hypr/                   hyprland.lua (autostart, colours, blur, keybinds), hyprlock/hypridle (lock), scripts (rust/ = sakura-term)
+│   ├── sakura-themes/          the 6 themes, sakura-theme switcher, picker.py carousel (rust/ = sakura-theme-picker), animate.py
+│   ├── fcitx5/                 Chinese (Pinyin) input: English ⇄ 中 with Super + Space
 │   ├── waybar/                 top bar, desktop + corner clocks, Wi-Fi panel (rust/ = sakura-wifi), helper scripts
 │   ├── nwg-dock-hyprland/      dock style
 │   ├── swaync/                 notification settings
@@ -281,6 +294,11 @@ to go back to the Xorg login screen.
 **Login screen broken / want the old one back**
 `Ctrl + Alt + F3`, log in, then e.g.
 `sudo systemctl disable sddm && sudo systemctl enable gdm` (or `cosmic-greeter`, `lightdm`, …).
+
+**Can't type Chinese in Brave, VS Code or Discord**
+These Chromium/Electron apps only take input-method text on Wayland when started with
+`--enable-wayland-ime` (add it to their `.desktop` file or `~/.config/<app>-flags.conf`). GTK and Qt apps,
+kitty and Firefox work as they are. Chinese also only switches on while a text box is focused.
 
 **Brightness doesn't show in the bar**
 Waybar picks the first backlight device automatically. If you have several, add
@@ -319,6 +337,8 @@ cp -r ~/.config-backup-<date>/.config/* ~/.config/
 ## Credits
 
 - Wallpaper & login theme: [Keyitdev/sddm-astronaut-theme](https://github.com/Keyitdev/sddm-astronaut-theme) (GPL-3.0)
+- Theme wallpapers (Neon Rain, Matcha Falls, Ember Sunset, Frost Lake, Starfall): from
+  [wallhaven.cc](https://wallhaven.cc), downloaded on first use, not included (links in each `theme.conf`)
 - Boot menu style and Arch icon: [evanpurkhiser/rEFInd-minimal](https://github.com/evanpurkhiser/rEFInd-minimal) (MIT)
 - Boot menu tool icons: recoloured from [catppuccin/refind](https://github.com/catppuccin/refind) (MIT)
 - [Hyprland](https://hypr.land), [Waybar](https://github.com/Alexays/Waybar),
