@@ -198,15 +198,19 @@ fn num_text(v: &Value) -> String {
 /// Port of `rgb` (`lyrics.py:22`).
 pub fn rgb(h: Value) -> Result<Value, String> {
     let h = h.as_str().ok_or_else(|| type_err("'rgb' needs a str"))?;
-    let parts = [1, 3, 5].map(|i| py_slice(h, i, i + 2));
-    let mut out = Vec::new();
-    for p in parts {
+    Ok(tup(rgb_of(h)?.iter().map(|&v| json!(v)).collect()))
+}
+
+/// `rgb` on a `#rrggbb` string, as Python's `int(h[i:i + 2], 16)` reads each pair.
+pub(crate) fn rgb_of(h: &str) -> Result<Rgb, String> {
+    let mut out = [0; 3];
+    for (o, i) in out.iter_mut().zip([1, 3, 5]) {
+        let p = py_slice(h, i, i + 2);
         let lit = ascii_digits(py_strip(&p)).replace('_', "");
-        let v = i64::from_str_radix(&lit, 16)
+        *o = i64::from_str_radix(&lit, 16)
             .map_err(|_| format!("ValueError: invalid literal for int() with base 16: '{p}'"))?;
-        out.push(json!(v));
     }
-    Ok(tup(out))
+    Ok(out)
 }
 
 /// Port of `fg` (`lyrics.py:28`).

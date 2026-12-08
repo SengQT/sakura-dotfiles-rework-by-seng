@@ -39,7 +39,16 @@ fetch_still() {   # download the still picture the first time
 
 color() {   # color <role>: #rrggbb from current/colors.css; "gradient": the border colours in hypr.lua
     if [[ $1 == gradient ]]; then
-        grep -m1 active_border "$DIR/current/hypr.lua" | grep -o 'rgba\?([0-9a-fA-F]\{6\}' | sed 's/.*(/#/' | xargs
+        # read by Lua itself (Hyprland's own dependency): active_border is a colour or {colors = {...}}
+        lua - "$DIR/current/hypr.lua" <<'LUA'
+local b = dofile(arg[1]).active_border
+local out = {}
+for _, c in ipairs(type(b) == "table" and b.colors or { b }) do
+    local hex = tostring(c):match("%((%x%x%x%x%x%x)")
+    if hex then out[#out + 1] = "#" .. hex end
+end
+print(table.concat(out, " "))
+LUA
     else
         sed -n "s/^@define-color $1 \+\(#[0-9a-fA-F]\{6\}\);.*/\1/p" "$DIR/current/colors.css"
     fi

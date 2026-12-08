@@ -14,11 +14,7 @@ use serde_json::Value;
 static TITLE: std::sync::LazyLock<Rgb> = std::sync::LazyLock::new(|| {
     std::env::var("SAKURA_ACCENT")
         .ok()
-        .and_then(|h| {
-            let h = h.strip_prefix('#')?;
-            let c = |i: usize| i64::from_str_radix(h.get(i..i + 2)?, 16).ok();
-            Some([c(0)?, c(2)?, c(4)?])
-        })
+        .and_then(|h| port::rgb_of(&h).ok())
         .unwrap_or(C_TITLE)
 });
 
