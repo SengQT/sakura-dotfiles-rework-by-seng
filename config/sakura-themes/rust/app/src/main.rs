@@ -1,14 +1,12 @@
 //! sakura-theme-picker — Super+T : theme carousel. Rust port of `../../picker.py`
 //! (see ../DECISIONS.md): same window, keys and layout; the layout maths is
-//! `../picker-rs/src/port.rs`, checked against the Python with rust-anything.
+//! `port.rs`, checked against the Python with rust-anything.
 //!   ← / →, scroll, or click a side card   slide to the previous / next theme
 //!   Enter or click the middle card         apply it (runs sakura-theme <theme>)
 //!   A                                      wallpaper animation on/off
 //!   Esc, Super+T again, click outside      close
 
-#[path = "../../picker-rs/src/port.rs"]
 mod port;
-#[path = "../../picker-rs/src/pynum.rs"]
 mod pynum; // port.rs does its maths with Python's number type
 
 use gtk::prelude::*;
@@ -474,4 +472,48 @@ fn main() -> glib::ExitCode {
     );
     app.connect_activate(activate);
     app.run_with_args::<&str>(&[])
+}
+
+/// The cases rust-anything recorded from the Python original, replayed against `port.rs`
+/// (port-report/REPORT.md has the result of the port).
+#[cfg(test)]
+#[path = "../../../../../rust/port_cases.rs"]
+mod port_cases;
+#[cfg(test)]
+mod recorded {
+    use super::port;
+    use super::port_cases::*;
+    use serde_json::{Value, json};
+
+    use super::pynum::Num;
+
+    fn num(v: &Value) -> Option<Num> {
+        match v.as_i64() {
+            Some(i) if !v.is_boolean() => Some(Num::Int(i)),
+            _ => f64_arg(v).map(Num::Float),
+        }
+    }
+    fn val(n: Num) -> Value {
+        match n {
+            Num::Int(i) => json!(i),
+            Num::Float(f) => float_val(f),
+        }
+    }
+
+    #[test]
+    fn match_the_python() {
+        replay(include_str!("../port-cases.jsonl"), |f, a| {
+            let arg = |i: usize| a.get(i);
+            Some(match f {
+                "parse_conf" => port::parse_conf(str_arg(arg(0)?)?, arg(1)?.clone()),
+                "parse_colors" => port::parse_colors(str_arg(arg(0)?)?),
+                "wrap" => port::wrap(num(arg(0)?)?, num(arg(1)?)?).map(val),
+                "card_style" => port::card_style(num(arg(0)?)?)
+                    .map(|v| Value::from(v.into_iter().map(val).collect::<Vec<_>>())),
+                "card_at" => port::card_at(num(arg(0)?)?),
+                "ease" => port::ease(num(arg(0)?)?, num(arg(1)?)?, num(arg(2)?)?).map(val),
+                _ => return None,
+            })
+        });
+    }
 }

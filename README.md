@@ -29,6 +29,19 @@ a big desktop clock and a macOS-style dock.
 
 ---
 
+## What's new
+
+- **Themes recolour everything:** the Wi-Fi panel, the lock screen's password ring, the music
+  visualizer's bars and the lyrics title now follow the theme too (before, they stayed Pixel Sakura).
+- **One command per part:** `sakura-music run | toggle | nudge | recolor` replaces `music.sh`,
+  `toggle.sh` and `lyrics-sync.sh`; `config/hypr/scripts/dock.sh` is the dock's one launch command.
+- **`sakura-run`** (`~/.local/bin`) starts each helper: its Rust version when built, else the Python
+  one. `SAKURA_PYTHON="lyrics wifi"` (or `all`) forces Python.
+- **The Python lyrics** can now nudge the timing too (`Super + Shift + ] [ \`), like the Rust version.
+- **Rust ports finished:** the temporary Python bindings used to prove each port (rust-anything
+  scaffolds, ~9,500 lines) are gone. Each app keeps its port (`rust/app/src/port.rs`), the cases
+  recorded from the Python (`port-cases.jsonl`, run by `cargo test`) and its report (`port-report/`).
+
 ## Requirements
 
 - **Arch Linux** (or an Arch-based distro using `pacman`)
@@ -83,6 +96,7 @@ so a dedicated graphics card is not needed.
 >   and ~50 ms with the Python fallback, `Super + T` ~0.18 s with `sakura-theme-picker` and ~0.3 s
 >   with Python (both built by `install.sh term`); the Wi-Fi panel and lyrics have Rust
 >   versions too (`install.sh wifi lyrics`). They need ~3 GB of disk to build (see below).
+>   `sakura-run` picks Rust or Python for each; `SAKURA_PYTHON="lyrics wifi"` (or `all`) forces Python.
 > - **Boot to login screen** is about 10 s after the kernel on the test laptop; the rEFInd menu waits
 >   up to 20 s for you to choose a system.
 
@@ -212,7 +226,7 @@ git add -A && git commit -m "tweak bar" && git push
 
 | I want to… | Edit |
 |---|---|
-| Lyrics animation frame rate | `config/sakura-music/music.sh` → `LYRICS_FPS=auto` (your monitor's refresh rate) or a number 1–240; lower uses less CPU |
+| Lyrics animation frame rate | `config/sakura-music/sakura-music` → `LYRICS_FPS=auto` (your monitor's refresh rate) or a number 1–240; lower uses less CPU |
 | Move the desktop clock up/down | `config/waybar/desktop-clock.jsonc` → `"margin-top"` (smaller = higher) |
 | Change clock size/colours | `config/waybar/desktop-clock.css` → `font-size`, `color` |
 | 24-hour clock | `desktop-clock.jsonc` → `"format": "{:%H:%M}"` (drops the AM/PM) (corner clock: `%I:%M %p` → `%H:%M` in `config/waybar/scripts/corner-clock.sh`) |
@@ -220,7 +234,7 @@ git add -A && git commit -m "tweak bar" && git push
 | Terminal transparency | `config/kitty/kitty.conf` → `background_opacity` (1.0 = solid) |
 | Blur strength (lower = lighter on the GPU) | `config/hypr/hyprland.lua` → `blur` → `size` and `passes` |
 | Change bar colours | the theme's `colors.css`, e.g. `config/sakura-themes/neon-rain/colors.css` (see [Themes](#themes)); the bar's layout is in `config/waybar/base.css` |
-| Change dock size / position | `config/hypr/hyprland.lua` → the `nwg-dock-hyprland` line (`-i 44` = icon size, `-mb 10` = gap from the bottom, add `-d` for auto-hide) |
+| Change dock size / position | `config/hypr/scripts/dock.sh` → the `nwg-dock-hyprland` line (`-i 44` = icon size, `-mb 10` = gap from the bottom, add `-d` for auto-hide) |
 | Change dock look | `config/nwg-dock-hyprland/style.css` (colours come from the theme; restart the dock or switch theme to see changes) |
 | Default pinned apps | `dock/pinned` (one `.desktop` name per line; keep `dock-separator` last — it draws the divider) |
 | Use the still wallpaper (lighter on battery) | `A` in the theme carousel, or `~/.config/sakura-themes/sakura-theme --animation off` (every theme, remembered) |
@@ -230,7 +244,7 @@ git add -A && git commit -m "tweak bar" && git push
 | Terminal greeting (fastfetch) | Add `[ -f ~/.config/fastfetch/kitty-greeting.sh ] && . ~/.config/fastfetch/kitty-greeting.sh` to `~/.bashrc`; put pictures in `~/Pictures/fastfetch/` for a random one beside the info (none = text only). Info lines: `config/fastfetch/config.jsonc` |
 | Boot menu look | colours in `refind/tools/make-theme.py` → run `python3 -I refind/tools/make-theme.py`, then re-run `refind/install-refind-theme.sh` |
 
-How the Rust helpers were checked against the Python versions: `config/*/rust/DECISIONS.md`.
+How the Rust helpers were checked against the Python versions: `config/*/rust/DECISIONS.md` and each `rust/app/port-report/REPORT.md`; `cargo test` in a `rust/app` replays the cases recorded from the Python.
 
 After editing: Hyprland reloads `hyprland.lua` by itself on save. For the bar run
 `pkill -SIGUSR2 waybar` (style reload) or `pkill waybar; waybar &` (full restart).
@@ -243,15 +257,15 @@ Each theme is a folder in `config/sakura-themes/`:
 
 | File | What it sets |
 |---|---|
-| `colors.css` | the palette (`@define-color`), used by the bar, both clocks, the dock, wofi and Files |
+| `colors.css` | the palette (`@define-color`), used by the bar, both clocks, the dock, wofi, Files and the Wi-Fi panel; the lock screen and the lyrics title take colours from it through `sakura-theme --color <name>` |
 | `design.css` | the bar's shape: radius, borders, shadows (loaded after `waybar/base.css`) |
 | `kitty.conf` | terminal colours |
-| `hypr.lua` | window border colours, border size, rounding, gaps |
+| `hypr.lua` | window border colours (also the music visualizer's gradient), border size, rounding, gaps |
 | `theme.conf` | name, description and wallpaper. The 5 new themes have animated wallpapers: a still picture (`STILL`, downloaded from `WALLPAPER_URL` the first time you pick the theme; personal use only, not in this repo) plus an `EFFECT` (rain, snow, motes, embers, stars) that `animate.py` turns into a looping GIF in the background. Delete the `.gif` in ~/Pictures/wallpapers to make it again |
 
 To make your own, copy a folder, edit it, and pick it with `Super + T`.
-`~/.config/sakura-themes/current` is a link to the active theme.
-The Wi-Fi panel, login screen and music panels keep the Pixel Sakura colours.
+`~/.config/sakura-themes/current` is a link to the active theme (`sakura-theme` keeps it there, Pixel Sakura
+if none was picked). A switch reloads every surface; only the login screen (SDDM) keeps the Pixel Sakura look.
 
 ## Repo layout
 
@@ -260,8 +274,9 @@ sakura-dotfiles/
 ├── install.sh                  installer (see above)
 ├── packages.txt                pacman packages
 ├── config/                     → linked into ~/.config/
-│   ├── hypr/                   hyprland.lua (autostart, colours, blur, keybinds), hyprlock/hypridle (lock), scripts (rust/ = sakura-term)
+│   ├── hypr/                   hyprland.lua (autostart, colours, blur, keybinds), hyprlock/hypridle (lock), scripts incl. dock.sh (rust/ = sakura-term)
 │   ├── sakura-themes/          the 6 themes, sakura-theme switcher, picker.py carousel (rust/ = sakura-theme-picker), animate.py
+│   ├── sakura-music/           music visualizer + lyrics: sakura-music command, cava.conf, lyrics.py (rust/ = sakura-lyrics)
 │   ├── fcitx5/                 Chinese (Pinyin) input: English ⇄ 中 with Super + Space
 │   ├── waybar/                 top bar, desktop + corner clocks, Wi-Fi panel (rust/ = sakura-wifi), helper scripts
 │   ├── nwg-dock-hyprland/      dock style
@@ -270,7 +285,8 @@ sakura-dotfiles/
 │   ├── kitty/                  terminal + colour scheme
 │   └── fastfetch/              terminal greeting (config + kitty-greeting.sh)
 ├── dock/pinned                 default pinned apps (copied, the dock edits it)
-├── local/share/                → linked into ~/.local/share/ (dock divider icon)
+├── local/                      → linked into ~/.local/ (bin/sakura-run, the dock divider icon)
+├── rust/port_cases.rs          replays the recorded Python cases in the Rust apps' tests
 ├── refind/                     sakura boot-menu theme + install-refind-theme.sh
 └── screenshots/
 ```

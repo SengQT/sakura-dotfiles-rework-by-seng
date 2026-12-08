@@ -5,10 +5,12 @@
 //! Shows the connected network and everything in range; click a network to connect
 //! (asks for the password inline when needed). Toggle Wi-Fi power and rescan in the header.
 
-#[path = "../../scripts-rs/src/port.rs"]
-#[expect(
-    dead_code,
-    reason = "`strength` is the bridge's JSON wrapper; the app calls `signal`"
+#[cfg_attr(
+    not(test),
+    expect(
+        dead_code,
+        reason = "`strength` is the JSON form the recorded cases check; the app calls `signal`"
+    )
 )]
 mod port;
 
@@ -37,45 +39,54 @@ const AGENT_PATH: &str = "/wifimenu/agent";
 const LOCK: &str = "󰌾";
 const RESCAN: &str = "󰑐";
 
+/// Uses the theme's colour names (@mist, @slate, @sakura, ...): `palette()` is loaded first.
 const CSS: &str = r#"
 * { font-family: "Adwaita Sans", "JetBrainsMono Nerd Font Propo", sans-serif;
-    font-size: 13px; color: #3d495b; }
+    font-size: 13px; color: @slate; }
 window { background: transparent; }
-#panel { background: rgba(242, 242, 240, 0.80); border: 1px solid rgba(61, 73, 91, 0.18);
+#panel { background: alpha(@mist, 0.80); border: 1px solid alpha(@slate, 0.18);
          border-radius: 16px; padding: 14px;
          backdrop-filter: blur(12px); }
 #title { font-size: 15px; font-weight: 700; }
-#section { font-size: 11px; font-weight: 700; color: #697f90; margin: 12px 4px 4px 4px; }
-#status { font-size: 11px; color: #697f90; margin-top: 8px; }
-#status.error { color: #e8876c; }
-.icon { font-family: "JetBrainsMono Nerd Font Propo"; font-size: 18px; color: #5f8f96; }
-.lock { font-family: "JetBrainsMono Nerd Font Propo"; font-size: 12px; color: #697f90; }
-.sub  { font-size: 11px; color: #697f90; font-weight: 400; }
+#section { font-size: 11px; font-weight: 700; color: @steel; margin: 12px 4px 4px 4px; }
+#status { font-size: 11px; color: @steel; margin-top: 8px; }
+#status.error { color: @sun; }
+.icon { font-family: "JetBrainsMono Nerd Font Propo"; font-size: 18px; color: @bird; }
+.lock { font-family: "JetBrainsMono Nerd Font Propo"; font-size: 12px; color: @steel; }
+.sub  { font-size: 11px; color: @steel; font-weight: 400; }
 .name { font-weight: 600; }
 list, list > row { background: transparent; }
 list > row { border-radius: 10px; padding: 0; }
-list > row:hover { background: rgba(244, 167, 185, 0.20); }
-list > row:selected { background: rgba(244, 167, 185, 0.28); }
-#current { background: rgba(95, 143, 150, 0.14); border-radius: 10px; }
+list > row:hover { background: alpha(@sakura, 0.20); }
+list > row:selected { background: alpha(@sakura, 0.28); }
+#current { background: alpha(@bird, 0.14); border-radius: 10px; }
 .netrow { padding: 8px 10px; }
-button { background: rgba(227, 232, 238, 0.9); border: 1px solid rgba(61, 73, 91, 0.15);
+button { background: alpha(@cloud, 0.9); border: 1px solid alpha(@slate, 0.15);
          border-radius: 8px; padding: 4px 12px; box-shadow: none; }
-button:hover { background: rgba(244, 167, 185, 0.35); }
-button.primary { background: #d9758f; border-color: #d9758f; }
-button.primary label { color: #ffffff; }
-button.primary:hover { background: #e0849c; }
+button:hover { background: alpha(@sakura, 0.35); }
+button.primary { background: @sakura-dk; border-color: @sakura-dk; }
+button.primary label { color: @on-accent; }
+button.primary:hover { background: shade(@sakura-dk, 1.08); }
 button.flat { background: transparent; border-color: transparent; padding: 4px 8px; }
-button.flat:hover { background: rgba(244, 167, 185, 0.25); }
-entry { background: rgba(255, 255, 255, 0.85); border: 1px solid rgba(61, 73, 91, 0.2);
+button.flat:hover { background: alpha(@sakura, 0.25); }
+entry { background: @field; border: 1px solid alpha(@slate, 0.2);
         border-radius: 8px; padding: 4px 8px; box-shadow: none; outline: none; }
-entry:focus-within { border-color: #d9758f; }
-switch { border-radius: 12px; background: #c5ced8; border: none; }
-switch:checked { background: #d9758f; }
+entry:focus-within { border-color: @sakura-dk; }
+switch { border-radius: 12px; background: @haze; border: none; }
+switch:checked { background: @sakura-dk; }
 switch > slider { border-radius: 12px; background: #ffffff; border: none; box-shadow: none; }
 switch > image { opacity: 0; }
 scrollbar { background: transparent; }
-scrollbar slider { background: rgba(61, 73, 91, 0.25); min-width: 4px; border-radius: 4px; }
+scrollbar slider { background: alpha(@slate, 0.25); min-width: 4px; border-radius: 4px; }
 "#;
+
+/// The current theme's colours: sakura-themes/current/colors.css (none if no theme is installed:
+/// GTK's own colours, the panel still opens).
+fn palette() -> String {
+    let home = std::env::var("HOME").unwrap_or_default();
+    std::fs::read_to_string(format!("{home}/.config/sakura-themes/current/colors.css"))
+        .unwrap_or_default()
+}
 
 type Props = HashMap<String, OwnedValue>;
 type Objects = HashMap<String, HashMap<String, Props>>;
@@ -786,7 +797,7 @@ fn run() -> glib::ExitCode {
         return glib::ExitCode::FAILURE;
     };
     let css = gtk::CssProvider::new();
-    css.load_from_string(CSS);
+    css.load_from_string(&(palette() + CSS));
     gtk::style_context_add_provider_for_display(&display, &css, gtk::STYLE_PROVIDER_PRIORITY_USER);
 
     let main_loop = glib::MainLoop::new(None, false);
@@ -823,4 +834,23 @@ fn run() -> glib::ExitCode {
     window.present();
     main_loop.run();
     glib::ExitCode::SUCCESS
+}
+
+/// The cases rust-anything recorded from the Python original, replayed against `port.rs`
+/// (port-report/REPORT.md has the result of the port).
+#[cfg(test)]
+#[path = "../../../../../rust/port_cases.rs"]
+mod port_cases;
+#[cfg(test)]
+mod recorded {
+    use super::port;
+    use super::port_cases::*;
+
+    #[test]
+    fn match_the_python() {
+        replay(include_str!("../port-cases.jsonl"), |f, a| match f {
+            "strength" => Some(port::strength(f64_arg(a.first()?)?)),
+            _ => None,
+        });
+    }
 }

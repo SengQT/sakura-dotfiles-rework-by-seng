@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Run a sakura helper: its Rust binary when installed (install.sh lyrics/wifi/term), else the
+# Python original it was ported from.
+#   sakura-run term|wifi|theme-picker|lyrics [args...]
+# Kill switch: SAKURA_PYTHON="lyrics wifi" forces the Python version of those helpers, "all" of every one.
+declare -A rust=([term]=sakura-term [wifi]=sakura-wifi [theme-picker]=sakura-theme-picker [lyrics]=sakura-lyrics)
+declare -A py=([term]=hypr/scripts/term-toggle.py [wifi]=waybar/scripts/wifi-menu.py
+               [theme-picker]=sakura-themes/picker.py [lyrics]=sakura-music/lyrics.py)
+name=${1:-}
+[[ -n ${py[$name]:-} ]] || { echo "usage: sakura-run ${!py[*]} [args...]" >&2; exit 2; }
+shift
+force=" ${SAKURA_PYTHON:-} "
+if [[ $force != *" $name "* && $force != *" all "* ]] && command -v "${rust[$name]}" >/dev/null; then
+    exec "${rust[$name]}" "$@"
+fi
+exec python3 -u "$HOME/.config/${py[$name]}" "$@"

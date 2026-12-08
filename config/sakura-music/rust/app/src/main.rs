@@ -1,13 +1,15 @@
 //! `sakura-lyrics`: the Rust replacement for lyrics.py (see ../DECISIONS.md).
 //!
-//! The drawing and parsing are the gated port in `../lyrics-rs/src/port.rs` (487/487 recorded
+//! The drawing and parsing are the gated port in `port.rs` (487/487 recorded
 //! cases match the Python). This file is the I/O shell: the player over D-Bus (MPRIS), lyrics
 //! from lrclib.net with the same cache files, and the terminal loop.
 
-#[path = "../../lyrics-rs/src/port.rs"]
-#[expect(
-    dead_code,
-    reason = "the port also exports helpers only the recorded bindings use"
+#[cfg_attr(
+    not(test),
+    expect(
+        dead_code,
+        reason = "some port functions are only called by the recorded-case tests"
+    )
 )]
 mod port;
 mod view;
@@ -20,7 +22,7 @@ use std::time::{Duration, Instant};
 use zbus::zvariant::OwnedValue;
 
 const UA: &str = "sakura-lyrics/1.0";
-/// Frame rate: $SAKURA_LYRICS_FPS (music.sh sets the monitor refresh rate), 60 if unset, max 240.
+/// Frame rate: $SAKURA_LYRICS_FPS (sakura-music sets the monitor refresh rate), 60 if unset, max 240.
 fn fps() -> u64 {
     std::env::var("SAKURA_LYRICS_FPS")
         .ok()
@@ -48,7 +50,7 @@ struct State {
     key: Option<(String, String)>,
     lines: Option<Arc<Vec<Value>>>, // None = not loaded yet
     loading: bool,
-    /// Per-track manual sync (ms, + = lyrics sooner), from lyrics-sync.sh; saved next to the cache.
+    /// Per-track manual sync (ms, + = lyrics sooner), from `sakura-music nudge`; saved next to the cache.
     offset_ms: i64,
     offset_path: Option<std::path::PathBuf>,
     note: Option<(String, Instant)>,
@@ -125,7 +127,8 @@ fn fetch_lyrics(artist: &str, title: &str, length_s: i64) -> Option<Vec<Value>> 
     // "Artist - Song" as a track name matches fan uploads synced to some other video (seconds off).
     let mut pairs = pairs;
     let na = norm(artist);
-    let split_off = |(a, t): &(String, String)| norm(a) == na && !na.is_empty() && !t.contains(" - ");
+    let split_off =
+        |(a, t): &(String, String)| norm(a) == na && !na.is_empty() && !t.contains(" - ");
     pairs.sort_by_key(|p| !split_off(p));
     let song = pairs
         .first()
@@ -293,7 +296,7 @@ fn playing_track(conn: &zbus::blocking::Connection) -> Option<Track> {
     None
 }
 
-/// lyrics-sync.sh appends "+500", "-500" or "0" (reset) lines to this file.
+/// `sakura-music nudge` appends "+500", "-500" or "0" (reset) lines to this file.
 fn nudge_path() -> std::path::PathBuf {
     std::env::var_os("XDG_RUNTIME_DIR")
         .map_or_else(cache_dir, std::path::PathBuf::from)
@@ -419,7 +422,7 @@ fn term_size() -> (i64, i64) {
 }
 
 // ------------------------------------------------------------------ panel width
-/// Panel geometry from music.sh: base width (px), screen width (px), kitty padding (px).
+/// Panel geometry from sakura-music: base width (px), screen width (px), kitty padding (px).
 struct Panel {
     base: i64,
     screen: i64,
@@ -427,7 +430,13 @@ struct Panel {
 }
 impl Panel {
     fn from_env() -> Option<Self> {
-        let get = |k: &str| std::env::var(k).ok()?.parse::<i64>().ok().filter(|v| *v > 0);
+        let get = |k: &str| {
+            std::env::var(k)
+                .ok()?
+                .parse::<i64>()
+                .ok()
+                .filter(|v| *v > 0)
+        };
         Some(Self {
             base: get("SAKURA_LYR_W")?,
             screen: get("SAKURA_SCREEN_W")?,
@@ -470,7 +479,11 @@ impl Panel {
 
 /// Index of the line being sung at `pos` ms (-1 before the first line), like `port::current_index`.
 fn current_index(lines: &[Value], pos: i64) -> i64 {
-    let ms = |l: &Value| l.get("$tuple").and_then(|t| t.get(0)).and_then(Value::as_i64);
+    let ms = |l: &Value| {
+        l.get("$tuple")
+            .and_then(|t| t.get(0))
+            .and_then(Value::as_i64)
+    };
     lines
         .iter()
         .take_while(|l| ms(l).is_some_and(|m| m <= pos + LEAD_MS))
@@ -589,5 +602,63 @@ fn main() {
             last_frame = frame;
         }
         std::thread::sleep(frame_time.saturating_sub(last_tick.elapsed()));
+    }
+}
+
+/// The cases rust-anything recorded from the Python original, replayed against `port.rs`
+/// (port-report/REPORT.md has the result of the port).
+#[cfg(test)]
+#[path = "../../../../../rust/port_cases.rs"]
+mod port_cases;
+#[cfg(test)]
+mod recorded {
+    use super::port;
+    use super::port_cases::*;
+    use serde_json::Value;
+
+    #[test]
+    fn match_the_python() {
+        replay(include_str!("../port-cases.jsonl"), |f, a| {
+            let arg = |i: usize| a.get(i);
+            let s = |i: usize| str_arg(arg(i)?);
+            let n = |i: usize| i64_arg(arg(i)?);
+            let x = |i: usize| f64_arg(arg(i)?);
+            let l = |i: usize| vec_arg(arg(i)?);
+            Some(match f {
+                "rgb" => port::rgb(arg(0)?.clone()),
+                "fg" => port::fg(arg(0)?.clone()),
+                "mix" => port::mix(arg(0)?.clone(), arg(1)?.clone(), arg(2)?.clone()),
+                "centre" => port::centre(s(0)?, n(1)?).map(Value::from),
+                "marquee" => port::marquee(s(0)?, n(1)?, x(2)?).map(Value::from),
+                "parse_lrc" => port::parse_lrc(s(0)?).map(Value::from),
+                "clean_title" => port::clean_title(s(0)?).map(Value::from),
+                "candidates" => port::candidates(s(0)?, s(1)?),
+                "blocks_for" => port::blocks_for(l(0)?, n(1)?).map(Value::from),
+                "current_index" => port::current_index(l(0)?, n(1)?).map(Value::from),
+                "scroll_target" => port::scroll_target(l(0)?, n(1)?, n(2)?, n(3)?).map(Value::from),
+                "ease" => port::ease(x(0)?, n(1)?),
+                "render" => {
+                    let lines = match arg(4)? {
+                        Value::Null => None,
+                        v => Some(vec_arg(v)?),
+                    };
+                    port::render(
+                        n(0)?,
+                        n(1)?,
+                        s(2)?,
+                        s(3)?,
+                        lines,
+                        bool_arg(arg(5)?)?,
+                        n(6)?,
+                        n(7)?,
+                        x(8)?,
+                        x(9)?,
+                        x(10)?,
+                    )
+                    .map(Value::from)
+                }
+                _ => return None,
+            })
+        });
     }
 }

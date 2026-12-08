@@ -19,3 +19,8 @@
    wallpaper textures); both exit when closed.
 6. **Fallback.** Super+T and `sakura-theme` with no argument run the binary when it is on PATH,
    else `picker.py`, which stays the reference.
+7. **Cut-over.** The PyO3 scaffold crate was deleted, as its end state said. Before that it was
+   its recording was still current (180 cases) and `diff` matched
+   exactly; the result is in `app/port-report/REPORT.md`. `port.rs` now lives in `app/src/`, and the
+   recording in `app/port-cases.jsonl` is replayed by `cargo test` (rust/port_cases.rs at the repo root).
+   To compare with the Python again: `rust-anything bridge` the unit anew and copy `app/src/port.rs` in.

@@ -1,0 +1,146 @@
+#!/usr/bin/env bash
+# The music panels: the big cava visualizer + the lyrics panel, shown only while music plays.
+#   sakura-music run                     watch the players, show/hide the panels (hyprland.lua, at login)
+#   sakura-music toggle [cava|lyrics]    switch a panel off/on, remembered across reboots
+#                                        (Super+Shift+P visualizer, Super+Shift+L lyrics, Super+Shift+M both)
+#   sakura-music nudge sooner|later|reset   lyrics 0.5 s earlier/later for this song (Super+Shift+] [ \)
+#   sakura-music recolor                 take the current theme's colours (sakura-theme, after a switch)
+DIR="$HOME/.config/sakura-music"
+STATE="${XDG_STATE_HOME:-$HOME/.local/state}"
+CAVA_OFF="$STATE/sakura-cava.off"
+LYRICS_OFF="$STATE/sakura-lyrics.off"
+RUNTIME="${XDG_RUNTIME_DIR:-$HOME/.cache/sakura-lyrics}"
+CAVA_CONF="$RUNTIME/sakura-cava.conf"          # cava.conf + the theme's gradient (recolor)
+NUDGE="$RUNTIME/sakura-lyrics.nudge"           # sakura-lyrics / lyrics.py read and empty it
+THEME="$HOME/.config/sakura-themes/sakura-theme"
+
+# Layout (pixels). Visualizer: wide band across the middle of the screen.
+CAVA_TOP=330; CAVA_BOTTOM=110; CAVA_SIDES=60
+# Lyrics: glass panel centred horizontally, just under the desktop clock.
+LYR_TOP=330; LYR_W=620; LYR_H=400
+# Lyrics frame rate: "auto" = the monitor's refresh rate (more can't be shown),
+# or any number 1-240 (lower = less CPU). Capped at 240.
+LYRICS_FPS=auto
+
+note() { notify-send -a "Music" -i audio-x-generic "$1" "$2"; }
+
+# cava.conf with its [color] section swapped for the theme's accent gradient (its window borders)
+write_cava_conf() {
+    mkdir -p "$RUNTIME"
+    local -a g; read -ra g <<<"$("$THEME" --color gradient 2>/dev/null)"
+    if (( ${#g[@]} < 2 )); then cp "$DIR/cava.conf" "$CAVA_CONF"; return; fi
+    {
+        sed '/^\[color\]/,/^\[/{/^\[color\]/d;/^\[/!d}' "$DIR/cava.conf"
+        printf '\n[color]\ngradient = 1\ngradient_count = %d\n' "${#g[@]}"
+        local i; for i in "${!g[@]}"; do printf "gradient_color_%d = '%s'\n" $((i + 1)) "${g[i]}"; done
+    } >"$CAVA_CONF"
+}
+
+cava_running()   { pgrep -f 'app-id=[s]akura-cava' >/dev/null; }
+lyrics_running() { pgrep -f 'app-id=[s]akura-lyrics' >/dev/null; }
+stop_cava()      { pkill -f 'app-id=[s]akura-cava'; }
+stop_lyrics()    { pkill -f 'app-id=[s]akura-lyrics'; }
+
+start_cava() {
+    write_cava_conf
+    kitten panel --edge=center --layer=bottom \
+        --app-id=sakura-cava --focus-policy=not-allowed \
+        --margin-top=$CAVA_TOP --margin-bottom=$CAVA_BOTTOM \
+        --margin-left=$CAVA_SIDES --margin-right=$CAVA_SIDES \
+        -o background_opacity=0 -o font_size=8 -o window_padding_width=0 \
+        -o cursor_shape=beam -o cursor_beam_thickness=0 \
+        cava -p "$CAVA_CONF" >/dev/null 2>&1 &
+    sleep 0.15   # let it map before the lyrics panel, so the lyrics stack on top of the bars
+}
+start_lyrics() {
+    # the song title takes the theme's accent; read at each start, so recolor = restart
+    SAKURA_ACCENT=$("$THEME" --color sakura 2>/dev/null) \
+    kitten panel --edge=none --layer=bottom \
+        --app-id=sakura-lyrics --focus-policy=not-allowed \
+        --margin-left=$LYR_LEFT --margin-top=$LYR_TOP \
+        --columns=${LYR_W}px --lines=${LYR_H}px \
+        -o background=#2e3644 -o background_opacity=0.55 \
+        -o font_size=15 -o window_padding_width=22 \
+        -o cursor_shape=beam -o cursor_beam_thickness=0 \
+        -o allow_remote_control=yes \
+        "$HOME/.local/bin/sakura-run" lyrics >/dev/null 2>&1 &
+}
+
+run() {
+    if [[ "$LYRICS_FPS" == auto ]]; then
+        LYRICS_FPS=$(hyprctl monitors | awk '/^\t[0-9]+x[0-9]+@/{split($1,r,"@"); f=r[2]+0; if(f>m)m=f} END{if(!m)m=60; printf "%d", m+0.5}')
+    fi
+    export SAKURA_LYRICS_FPS=$(( LYRICS_FPS > 240 ? 240 : (LYRICS_FPS < 1 ? 1 : LYRICS_FPS) ))
+    # screen width in logical pixels (resolution / scale) -> centre the panel
+    local screen_w; screen_w=$(hyprctl monitors | awk '/^\t[0-9]+x[0-9]+@/{split($1,r,/[x@]/); w=r[1]} /^\tscale:/{s=$2} END{if(!s)s=1; printf "%d", w/s}')
+    LYR_LEFT=$(( (${screen_w:-1920} - LYR_W - 60) / 2 ))   # 60 = panel padding
+    # sakura-lyrics widens the panel (kitty remote control, this panel only) to fit long titles
+    export SAKURA_LYR_W=$LYR_W SAKURA_SCREEN_W=${screen_w:-1920} SAKURA_LYR_PAD=60
+
+    trap 'stop_cava; stop_lyrics; exit 0' INT TERM
+    # The panels' own processes are the state, so recolor can restart one and this loop brings it back.
+    while true; do
+        local playing=0 want_cava=0 want_lyrics=0
+        playerctl -a status 2>/dev/null | grep -qx Playing && playing=1
+        [[ $playing == 1 && ! -e "$CAVA_OFF" ]] && want_cava=1
+        [[ $playing == 1 && ! -e "$LYRICS_OFF" ]] && want_lyrics=1
+        if [[ $want_cava == 1 ]] && ! cava_running; then
+            # the bars must sit under the lyrics: bring the lyrics back on top after them
+            lyrics_running && stop_lyrics
+            start_cava
+        elif [[ $want_cava == 0 ]] && cava_running; then
+            stop_cava
+        fi
+        if [[ $want_lyrics == 1 ]] && ! lyrics_running; then
+            start_lyrics
+        elif [[ $want_lyrics == 0 ]] && lyrics_running; then
+            stop_lyrics
+        fi
+        sleep 0.5
+    done
+}
+
+flip() {   # flip <flag> <name> <key>
+    if [[ -e "$1" ]]; then rm -f "$1"; note "$2 on" "Shows while music is playing."
+    else touch "$1"; note "$2 off" "Press $3 to bring it back."; fi
+}
+toggle() {
+    mkdir -p "$STATE"
+    # the old single switch (before cava and lyrics were separate) means both off
+    [[ -e "$STATE/sakura-music.off" ]] && { touch "$CAVA_OFF" "$LYRICS_OFF"; rm -f "$STATE/sakura-music.off"; }
+    case "${1:-both}" in
+        cava)   flip "$CAVA_OFF" "Visualizer" "Super+Shift+P" ;;
+        lyrics) flip "$LYRICS_OFF" "Lyrics" "Super+Shift+L" ;;
+        both)
+            if [[ -e "$CAVA_OFF" && -e "$LYRICS_OFF" ]]; then
+                rm -f "$CAVA_OFF" "$LYRICS_OFF"; note "Visualizer & lyrics on" "They'll appear while music is playing."
+            else
+                touch "$CAVA_OFF" "$LYRICS_OFF"; note "Visualizer & lyrics off" "Press Super+Shift+M to bring them back."
+            fi ;;
+        *) echo "usage: sakura-music toggle [cava|lyrics|both]" >&2; exit 1 ;;
+    esac
+}
+
+nudge() {   # the lyrics app reads these lines: +500 / -500 / 0 (reset)
+    mkdir -p "$RUNTIME"
+    case "${1:-}" in
+        sooner) echo "+500" >>"$NUDGE" ;;
+        later)  echo "-500" >>"$NUDGE" ;;
+        reset)  echo "0"    >>"$NUDGE" ;;
+        *) echo "usage: sakura-music nudge sooner|later|reset" >&2; exit 1 ;;
+    esac
+}
+
+recolor() {
+    write_cava_conf
+    pkill -USR1 -x cava || true   # cava re-reads its config (the gradient) on SIGUSR1
+    stop_lyrics || true           # `run` starts it again within 0.5 s, with the new accent
+}
+
+case "${1:-}" in
+    run)     run ;;
+    toggle)  toggle "${2:-both}" ;;
+    nudge)   nudge "${2:-}" ;;
+    recolor) recolor ;;
+    *) echo "usage: sakura-music run | toggle [cava|lyrics] | nudge sooner|later|reset | recolor" >&2; exit 2 ;;
+esac

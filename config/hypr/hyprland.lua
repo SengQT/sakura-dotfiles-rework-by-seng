@@ -60,8 +60,8 @@ hl.on("hyprland.start", function ()
     hl.exec_cmd("waybar -c ~/.config/waybar/desktop-clock.jsonc -s ~/.config/waybar/desktop-clock.css")
     hl.exec_cmd("waybar -c ~/.config/waybar/corner-clock.jsonc -s ~/.config/waybar/corner-clock.css")   -- date + time when windows cover the desktop clock
     hl.exec_cmd("awww-daemon & sleep 1 && ~/.config/sakura-themes/sakura-theme --apply")   -- wallpaper of the current theme
-    hl.exec_cmd("~/.config/sakura-music/music.sh")   -- visualizer + lyrics while music plays
-    hl.exec_cmd("nwg-dock-hyprland -p bottom -i 44 -mb 10 -x -lp start -c 'wofi --show drun'")
+    hl.exec_cmd("~/.config/sakura-music/sakura-music run")   -- visualizer + lyrics while music plays
+    hl.exec_cmd("~/.config/hypr/scripts/dock.sh")   -- the dock (its flags live there)
     hl.exec_cmd("/usr/lib/polkit-kde-authentication-agent-1")
     hl.exec_cmd("xhost +si:localuser:root")
     hl.exec_cmd("wl-paste --type text --watch cliphist store")
@@ -114,22 +114,22 @@ hl.env("GLFW_IM_MODULE", "ibus")   -- kitty talks to fcitx5 through its ibus fro
 ---- LOOK AND FEEL ----
 -----------------------
 
--- Borders, rounding and gaps come from the current theme (sakura-themes/current/hypr.lua);
--- the values after "or" are used if no theme is set. Switch themes with Super+Shift+T.
+-- Borders, rounding and gaps come from the current theme (sakura-themes/current/hypr.lua; install.sh
+-- and sakura-theme keep that link). Without one, Hyprland's defaults. Switch themes with Super+Shift+T.
 local okTheme, theme = pcall(dofile, os.getenv("HOME") .. "/.config/sakura-themes/current/hypr.lua")
 if not okTheme or type(theme) ~= "table" then theme = {} end
 
 -- Refer to https://wiki.hypr.land/Configuring/Basics/Variables/
 hl.config({
     general = {
-        gaps_in  = theme.gaps_in  or 5,
-        gaps_out = theme.gaps_out or 20,
+        gaps_in  = theme.gaps_in,
+        gaps_out = theme.gaps_out,
 
-        border_size = theme.border_size or 2,
+        border_size = theme.border_size,
 
         col = {
-            active_border   = theme.active_border   or { colors = {"rgba(f4a7b9ee)", "rgba(9d8cc8ee)"}, angle = 45 }, -- sakura -> branch purple
-            inactive_border = theme.inactive_border or "rgba(697f90aa)",                                          -- steel blue
+            active_border   = theme.active_border,
+            inactive_border = theme.inactive_border,
         },
 
         -- Set to true to enable resizing windows by clicking and dragging on borders and gaps
@@ -142,7 +142,7 @@ hl.config({
     },
 
     decoration = {
-        rounding       = theme.rounding or 10,
+        rounding       = theme.rounding,
         rounding_power = 2,
 
         -- Change transparency of focused and unfocused windows
@@ -310,19 +310,19 @@ hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd("~/.config/waybar/scripts/lang.sh
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
 hl.bind(mainMod .. " + H", hl.dsp.exec_cmd("pkill wofi || cliphist list | wofi --dmenu --prompt 'Clipboard' | cliphist decode | wl-copy"))
-hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("command -v sakura-theme-picker >/dev/null && exec sakura-theme-picker || exec ~/.config/sakura-themes/picker.py"))  -- theme carousel (press again to close): Rust, Python fallback
+hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("~/.config/sakura-themes/sakura-theme"))  -- theme carousel (press again to close); sakura-theme picks Rust or Python
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(browser))
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())
-hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exec_cmd("~/.config/sakura-music/toggle.sh"))  -- music visualizer + lyrics on/off
-hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd("~/.config/sakura-music/toggle.sh cava"))    -- music visualizer only
-hl.bind(mainMod .. " + SHIFT + L", hl.dsp.exec_cmd("~/.config/sakura-music/toggle.sh lyrics"))  -- lyrics only
+hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exec_cmd("~/.config/sakura-music/sakura-music toggle"))  -- music visualizer + lyrics on/off
+hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd("~/.config/sakura-music/sakura-music toggle cava"))    -- music visualizer only
+hl.bind(mainMod .. " + SHIFT + L", hl.dsp.exec_cmd("~/.config/sakura-music/sakura-music toggle lyrics"))  -- lyrics only
 -- lyrics out of sync with this song? nudge them 0.5 s (remembered per song)
-hl.bind(mainMod .. " + SHIFT + bracketright", hl.dsp.exec_cmd("~/.config/sakura-music/lyrics-sync.sh sooner"), { repeating = true })
-hl.bind(mainMod .. " + SHIFT + bracketleft",  hl.dsp.exec_cmd("~/.config/sakura-music/lyrics-sync.sh later"),  { repeating = true })
-hl.bind(mainMod .. " + SHIFT + backslash",    hl.dsp.exec_cmd("~/.config/sakura-music/lyrics-sync.sh reset"))
+hl.bind(mainMod .. " + SHIFT + bracketright", hl.dsp.exec_cmd("~/.config/sakura-music/sakura-music nudge sooner"), { repeating = true })
+hl.bind(mainMod .. " + SHIFT + bracketleft",  hl.dsp.exec_cmd("~/.config/sakura-music/sakura-music nudge later"),  { repeating = true })
+hl.bind(mainMod .. " + SHIFT + backslash",    hl.dsp.exec_cmd("~/.config/sakura-music/sakura-music nudge reset"))
 
 -- Super+` : pull your terminal over everything (maximized); press again to put it back
-hl.bind(mainMod .. " + grave", hl.dsp.exec_cmd("command -v sakura-term >/dev/null && exec sakura-term || exec ~/.config/hypr/scripts/term-toggle.py"))  -- Rust (2 ms), Python fallback
+hl.bind(mainMod .. " + grave", hl.dsp.exec_cmd("~/.local/bin/sakura-run term"))  -- Rust (2 ms), Python fallback
 hl.bind(mainMod .. " + period", hl.dsp.exec_cmd("~/.config/hypr/scripts/emoji.py"))   -- emoji picker
 hl.bind(mainMod .. " + equal",  hl.dsp.exec_cmd("~/.config/hypr/scripts/calc.py"))    -- calculator
 hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("swaync-client -d -sw"))          -- Do Not Disturb on/off

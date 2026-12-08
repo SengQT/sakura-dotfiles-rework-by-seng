@@ -25,18 +25,16 @@ PIDFILE = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "wifi-menu.pid
 BARS = ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"]
 LOCK = "󰌾"
 
-CSS = b"""
-@define-color mist   #f2f2f0;
-@define-color cloud  #e3e8ee;
-@define-color haze   #c5ced8;
-@define-color off    #98a6b5;
-@define-color steel  #697f90;
-@define-color slate  #3d495b;
-@define-color sakura #f4a7b9;
-@define-color sakdk  #d9758f;
-@define-color bird   #5f8f96;
-@define-color sun    #e8876c;
+def palette():
+    """The current theme's colours (@mist, @slate, @sakura, ...): sakura-themes/current/colors.css."""
+    try:
+        with open(os.path.expanduser("~/.config/sakura-themes/current/colors.css"), "rb") as f:
+            return f.read()
+    except OSError:   # no theme installed: GTK's own colours, the panel still opens
+        return b""
 
+
+CSS = b"""
 * { font-family: "Adwaita Sans", "JetBrainsMono Nerd Font Propo", sans-serif;
     font-size: 13px; color: @slate; }
 window { background: transparent; }
@@ -59,16 +57,16 @@ list row:selected { background: alpha(@sakura, 0.28); }
 button { background: alpha(@cloud, 0.9); border: 1px solid alpha(@slate, 0.15);
          border-radius: 8px; padding: 4px 12px; box-shadow: none; }
 button:hover { background: alpha(@sakura, 0.35); }
-button.primary { background: @sakdk; border-color: @sakdk; }
-button.primary label { color: #ffffff; }
-button.primary:hover { background: shade(@sakdk, 1.08); }
+button.primary { background: @sakura-dk; border-color: @sakura-dk; }
+button.primary label { color: @on-accent; }
+button.primary:hover { background: shade(@sakura-dk, 1.08); }
 button.flat { background: transparent; border-color: transparent; padding: 4px 8px; }
 button.flat:hover { background: alpha(@sakura, 0.25); }
-entry { background: alpha(#ffffff, 0.85); border: 1px solid alpha(@slate, 0.2);
+entry { background: @field; border: 1px solid alpha(@slate, 0.2);
         border-radius: 8px; padding: 4px 8px; box-shadow: none; }
-entry:focus { border-color: @sakdk; }
+entry:focus { border-color: @sakura-dk; }
 switch { border-radius: 12px; background: @haze; border: none; }
-switch:checked { background: @sakdk; }
+switch:checked { background: @sakura-dk; }
 switch slider { border-radius: 12px; background: #ffffff; border: none; }
 switch image { opacity: 0; }
 scrollbar { background: transparent; }
@@ -148,7 +146,7 @@ class WifiMenu(Gtk.Window):
             self.set_visual(visual)
         self.set_app_paintable(True)
         prov = Gtk.CssProvider()
-        prov.load_from_data(CSS)
+        prov.load_from_data(palette() + CSS)
         Gtk.StyleContext.add_provider_for_screen(screen, prov, Gtk.STYLE_PROVIDER_PRIORITY_USER)
 
         self.connect("key-press-event", lambda w, e: e.keyval == Gdk.KEY_Escape and Gtk.main_quit())

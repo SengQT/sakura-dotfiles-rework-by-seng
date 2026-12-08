@@ -6,13 +6,17 @@
 #   sakura-theme --apply    re-apply the current theme (wallpaper, on login)
 #   sakura-theme --animation [on|off]   animated wallpapers on/off (no argument: flip); also A in the carousel
 #   sakura-theme --prepare <theme>      download its wallpaper and make the animated one now (install.sh)
-# A theme is a folder next to this script; "current" is a symlink to the active one.
+#   sakura-theme --color <name>...      the current theme's colours as #rrggbb, by colors.css role
+#                                       (sakura, mist, ...); "gradient" = its window-border colours
+# A theme is a folder next to this script; "current" is a symlink to the active one (always there).
 # The file "no-animation" next to it means: show the still picture of every theme.
 set -euo pipefail
 DIR="$HOME/.config/sakura-themes"
-DOCK_ARGS="-p bottom -i 44 -mb 10 -x -lp start -c 'wofi --show drun'"   # keep in step with hypr/hyprland.lua
 
 NOANIM="$DIR/no-animation"
+# Every surface reads current/ without a fallback of its own: this script (on every login, --apply)
+# and install.sh keep it pointing at a theme, Pixel Sakura if none was picked.
+[[ -e $DIR/current ]] || ln -sfn pixel-sakura "$DIR/current"
 
 themes() { for d in "$DIR"/*/theme.conf; do d=${d%/theme.conf}; [[ -L $d ]] || basename "$d"; done; }
 
@@ -33,12 +37,27 @@ fetch_still() {   # download the still picture the first time
     rm -f "$tmp"
 }
 
+color() {   # color <role>: #rrggbb from current/colors.css; "gradient": the border colours in hypr.lua
+    if [[ $1 == gradient ]]; then
+        grep -m1 active_border "$DIR/current/hypr.lua" | grep -o 'rgba\?([0-9a-fA-F]\{6\}' | sed 's/.*(/#/' | xargs
+    else
+        sed -n "s/^@define-color $1 \+\(#[0-9a-fA-F]\{6\}\);.*/\1/p" "$DIR/current/colors.css"
+    fi
+}
+
+# the lock screen's colours (hypr/hyprlock.conf sources this file; hyprlock reads it at each lock)
+write_lock_colors() {
+    printf '# written by sakura-theme for the current theme\n$accent = rgb(%s)\n$fail = rgb(%s)\n' \
+        "$(color sakura | tr -d '#')" "$(color sun | tr -d '#')" >"$DIR/lock-colors.conf"
+}
+
 can_animate() { [[ -n $EFFECT && -f $still ]] && python3 -c 'import PIL, numpy' 2>/dev/null; }
 
 set_wallpaper() {
     local still
     load current
     ln -sfn "$still" "$DIR/lock-wallpaper"   # the lock screen's background (hypr/hyprlock.conf)
+    write_lock_colors
     fetch_still
     if [[ -f $NOANIM && -f $still ]]; then
         show "$still"
@@ -63,6 +82,7 @@ show() {
 
 case "${1:-}" in
     --list)  themes; exit ;;
+    --color) shift; for c in "$@"; do color "$c"; done; exit ;;
     --apply) set_wallpaper; exit ;;
     --animation)
         case "${2:-}" in
@@ -80,8 +100,7 @@ case "${1:-}" in
         if [[ ! -f $WALLPAPER ]] && can_animate; then python3 "$DIR/animate.py" "$EFFECT" "$still" "$WALLPAPER"; fi
         [[ -f $WALLPAPER || ( -z $EFFECT && -f $still ) ]]   # fails: still only, or nothing downloaded
         exit ;;
-    "")      command -v sakura-theme-picker >/dev/null && exec sakura-theme-picker   # the carousel (Super+T): Rust,
-             exec "$DIR/picker.py" ;;                                                # else Python
+    "")      exec "$HOME/.local/bin/sakura-run" theme-picker ;;   # the carousel (Super+T)
 esac
 
 theme=$1
@@ -92,10 +111,6 @@ set_wallpaper
 pkill -USR2 -x waybar || true                 # reload bar + both clocks (styles import current/)
 pkill -USR1 -x kitty || true                  # reload kitty colours (kitty.conf includes current/kitty.conf)
 hyprctl reload >/dev/null                     # borders, rounding, gaps (hyprland.lua reads current/hypr.lua)
-if pkill -f '^nwg-dock-hyprland'; then          # the dock only reads its CSS at start
-    # wait for it to exit: a new dock started while the old one holds its lock just exits again
-    for _ in {1..40}; do pgrep -f '^nwg-dock-hyprland' >/dev/null || break; sleep 0.05; done
-    # start it through Hyprland, so it gets the session's environment, not this script's caller's
-    hyprctl dispatch "hl.dsp.exec_cmd(\"nwg-dock-hyprland $DOCK_ARGS\")" >/dev/null
-fi
+"$HOME/.config/hypr/scripts/dock.sh" restart   # the dock only reads its CSS at start
+"$HOME/.config/sakura-music/sakura-music" recolor  # visualizer gradient + lyrics title
 notify-send -a "Theme" "$NAME" "$DESC" 2>/dev/null || true

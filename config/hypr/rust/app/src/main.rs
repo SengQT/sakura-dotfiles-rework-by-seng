@@ -8,7 +8,6 @@
 //! * Second press: the terminal goes back where it came from, and the window you were
 //!   using before gets focus again.
 
-#[path = "../../term-toggle-rs/src/port.rs"]
 mod port;
 
 use serde_json::{Map, Value, json};
@@ -143,33 +142,34 @@ fn main() {
         .filter(|v| v.as_object().is_some_and(|m| !m.is_empty()));
 
     if let Some(st) = &state
-        && let Some(term) = st["addr"].as_str().and_then(|a| clients.get(a)) {
-            if term["workspace"]["name"] != here["name"] {
-                summon(term, &here); // you moved on: bring it here again
-                return;
-            }
-            // put it back
-            set_fullscreen(&term["address"], &st["fs"], &st["fsc"]);
-            if st["ws"] != ws_of(term) {
-                dispatch(&format!(
-                    "hl.dsp.window.move({{ workspace = {}, follow = false, {} }})",
-                    lua_ws(&st["ws"]),
-                    win(&term["address"])
-                ));
-            }
-            let prev = st
-                .get("prev")
-                .and_then(Value::as_str)
-                .and_then(|a| clients.get(a));
-            if let Some(prev) = prev.filter(|p| p["address"] != term["address"]) {
-                dispatch(&format!("hl.dsp.focus({{ {} }})", win(&prev["address"])));
-                if prev["fullscreen"] != st["prev_fs"] {
-                    set_fullscreen(&prev["address"], &st["prev_fs"], &st["prev_fsc"]);
-                }
-            }
-            let _ = fs::remove_file(&path);
+        && let Some(term) = st["addr"].as_str().and_then(|a| clients.get(a))
+    {
+        if term["workspace"]["name"] != here["name"] {
+            summon(term, &here); // you moved on: bring it here again
             return;
         }
+        // put it back
+        set_fullscreen(&term["address"], &st["fs"], &st["fsc"]);
+        if st["ws"] != ws_of(term) {
+            dispatch(&format!(
+                "hl.dsp.window.move({{ workspace = {}, follow = false, {} }})",
+                lua_ws(&st["ws"]),
+                win(&term["address"])
+            ));
+        }
+        let prev = st
+            .get("prev")
+            .and_then(Value::as_str)
+            .and_then(|a| clients.get(a));
+        if let Some(prev) = prev.filter(|p| p["address"] != term["address"]) {
+            dispatch(&format!("hl.dsp.focus({{ {} }})", win(&prev["address"])));
+            if prev["fullscreen"] != st["prev_fs"] {
+                set_fullscreen(&prev["address"], &st["prev_fs"], &st["prev_fsc"]);
+            }
+        }
+        let _ = fs::remove_file(&path);
+        return;
+    }
 
     // pick a terminal: most recently used kitty that isn't running Claude Code
     let mut terms: Vec<&Value> = clients
@@ -216,4 +216,28 @@ fn main() {
     st["prev_fsc"] = prev.map_or(json!(0), |p| p["fullscreenClient"].clone());
     summon(&term, &here);
     let _ = fs::write(&path, st.to_string());
+}
+
+/// The cases rust-anything recorded from the Python original, replayed against `port.rs`
+/// (port-report/REPORT.md has the result of the port).
+#[cfg(test)]
+#[path = "../../../../../rust/port_cases.rs"]
+mod port_cases;
+#[cfg(test)]
+mod recorded {
+    use super::port;
+    use super::port_cases::*;
+
+    #[test]
+    fn match_the_python() {
+        replay(include_str!("../port-cases.jsonl"), |f, a| {
+            let v = a.first()?.clone();
+            Some(match f {
+                "win" => port::win(v),
+                "lua_ws" => port::lua_ws(v),
+                "ws_of" => port::ws_of(v),
+                _ => return None,
+            })
+        });
+    }
 }

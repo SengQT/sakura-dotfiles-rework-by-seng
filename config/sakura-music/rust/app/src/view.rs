@@ -10,6 +10,18 @@
 use crate::port::{self, C_ARTIST, C_CUR, C_GLASS, C_NEXT, C_PAST, C_TITLE, EDGE_ROWS, Rgb};
 use serde_json::Value;
 
+/// Song title colour: $SAKURA_ACCENT (#rrggbb, the theme's accent, set by sakura-music), else sakura pink.
+static TITLE: std::sync::LazyLock<Rgb> = std::sync::LazyLock::new(|| {
+    std::env::var("SAKURA_ACCENT")
+        .ok()
+        .and_then(|h| {
+            let h = h.strip_prefix('#')?;
+            let c = |i: usize| i64::from_str_radix(h.get(i..i + 2)?, 16).ok();
+            Some([c(0)?, c(2)?, c(4)?])
+        })
+        .unwrap_or(C_TITLE)
+});
+
 /// Terminal cells a character takes: 2 for East Asian wide/fullwidth and emoji, 0 for
 /// combining marks and zero-width characters, else 1.
 fn char_width(c: char) -> i64 {
@@ -145,7 +157,7 @@ pub fn render(
     let mut screen = vec![String::new(); rows as usize];
     screen[0] = format!(
         "{}\x1b[1m{}\x1b[22m",
-        port::fg_rgb(C_TITLE),
+        port::fg_rgb(*TITLE),
         centre(&fit(&format!("♪ {title}"), cols), cols)
     );
     if !artist.is_empty() {

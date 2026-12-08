@@ -9,9 +9,8 @@ Goal: standalone `sakura-lyrics` binary replacing lyrics.py (see DECISIONS.md AD
 
 Measured (20 s, same song): Python 9.6% CPU incl. playerctl, 22.4 MB peak; Rust 0.9% CPU, 8.1 MB peak.
 ADR-006: the app now draws with `view.rs` (smooth glide + looping marquee, 60 fps), so its frames differ from Python on purpose; the port itself still matches.
-Cutover: music.sh runs `sakura-lyrics` when installed; `SAKURA_LYRICS=python` falls back to lyrics.py (kept as reference, ADR-005).
+Cutover: `sakura-music` starts the lyrics through `sakura-run lyrics`: `sakura-lyrics` when installed, else lyrics.py; `SAKURA_PYTHON=lyrics` forces Python (kept as reference, ADR-005).
 
-Not done (optional): `rust-anything app lift` — the bindings in lyrics-rs (PyO3) still exist only for record/diff.
-Note: `lyrics-rs/src/pyconv.rs` is generated; it was hand-fixed for a Rust 1.100 clippy lint (`as_chunks`) and would need the same fix after `refresh`.
+Cut over 2026-12-08: the lyrics-rs bindings (PyO3) were deleted; `port.rs` and the 487 recorded cases now live in `app/` and run under `cargo test` (see DECISIONS.md).
 
-Out of scope: music.sh (bash watcher), cava.
+Out of scope: sakura-music (bash watcher), cava.

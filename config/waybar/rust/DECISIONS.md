@@ -28,3 +28,17 @@ Status: recorded (2026-12-03)
 Context: Unlike the lyrics panel, this runs only while the flyout is open.
 Measured: time to map ~225 ms for both; private memory 27.5 MB (Rust) vs 27.6 MB (Python). Startup is dominated by GTK, D-Bus and the compositor.
 Consequences: The gain is no Python runtime and a maintained toolkit, not speed or memory.
+
+## ADR-006: Colours from the current theme
+Status: accepted (2026-12-08), supersedes the "literal colours" part of ADR-002
+Context: Themes arrived after ADR-002; with literals the flyout stayed Pixel Sakura in every theme.
+Decision: The CSS uses the theme's colour names (@mist, @slate, @sakura, ...) and `palette()` loads `sakura-themes/current/colors.css` in front of it, as wifi-menu.py does. GTK 4 still parses `@define-color` (checked against all six themes, no parsing errors).
+Consequences: If a later GTK drops `@define-color`, every GTK surface of the rice (bar, clocks, dock, Files, this flyout) needs the same change at once.
+
+## ADR-007: Cut-over, scaffold deleted
+Status: done (2026-12-08)
+The PyO3 scaffold crate was deleted, as its end state said. Before that it was
+re-recorded from the current Python (41 cases, identical to the first recording) and `diff` matched
+exactly; the result is in `app/port-report/REPORT.md`. `port.rs` now lives in `app/src/`, and the
+recording in `app/port-cases.jsonl` is replayed by `cargo test` (rust/port_cases.rs at the repo root).
+To compare with the Python again: `rust-anything bridge` the unit anew and copy `app/src/port.rs` in.

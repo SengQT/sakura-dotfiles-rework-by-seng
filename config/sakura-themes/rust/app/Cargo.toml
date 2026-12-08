@@ -8,7 +8,7 @@ description = "Super+T theme carousel: Rust port of picker.py (see ../DECISIONS.
 [dependencies]
 gtk = { version = "0.11", package = "gtk4", features = ["v4_12"] }
 gtk4-layer-shell = "0.9"
-serde_json = { version = "1", features = ["preserve_order"] }
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 
 [profile.release]
 lto = true

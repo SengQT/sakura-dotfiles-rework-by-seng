@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Spotify-style synced lyrics, drawn inside a glass kitty panel (see music.sh).
+"""Spotify-style synced lyrics, drawn inside a glass kitty panel (see sakura-music).
 
 * All text centred. Current line: bright and bold, about a third of the way down.
 * Fades: lines get fainter with distance from the current one, melt away at the
@@ -21,7 +21,7 @@ FPS = 30
 
 def rgb(h): return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
 C_CUR, C_PAST, C_NEXT = rgb('#ffffff'), rgb('#7d8ea1'), rgb('#b7c2cf')
-C_TITLE, C_ARTIST = rgb('#f4a7b9'), rgb('#9aa7b6')
+C_TITLE, C_ARTIST = rgb(os.environ.get('SAKURA_ACCENT') or '#f4a7b9'), rgb('#9aa7b6')   # title: the theme's accent
 C_GLASS = rgb('#7b8391')          # what text fades into (the panel's glass tint)
 EDGE_ROWS = 3                     # rows over which lines fade out at the top/bottom
 
@@ -86,7 +86,7 @@ def candidates(artist: str, title: str) -> tuple:
 def fetch_lyrics(artist, title, length_s):
     """Returns list of (ms, text); [] = no synced lyrics; None = network error."""
     os.makedirs(CACHE, exist_ok=True)
-    path = os.path.join(CACHE, hashlib.sha1(f'{artist}\n{title}\n{length_s}'.encode()).hexdigest() + '.lrc')
+    path = os.path.join(CACHE, cache_key(artist, title, length_s) + '.lrc')
     if os.path.exists(path):
         return parse_lrc(open(path, encoding='utf-8').read())
     lrc, net_ok = '', False
@@ -124,7 +124,39 @@ def fetch_lyrics(artist, title, length_s):
 # ------------------------------------------------------------------ state
 lock = threading.Lock()
 S = {'artist': '', 'title': '', 'pos_ms': 0, 'pos_at': time.monotonic(), 'playing': False,
-     'key': None, 'lines': None, 'loading': False}
+     'key': None, 'lines': None, 'loading': False, 'offset': 0, 'offset_path': None, 'note': None}
+NUDGE = os.path.join(os.environ.get('XDG_RUNTIME_DIR') or CACHE, 'sakura-lyrics.nudge')
+NOTE_SECS = 2.5          # how long a sync message replaces the artist line
+
+def cache_key(artist, title, length_s):
+    return hashlib.sha1(f'{artist}\n{title}\n{length_s}'.encode()).hexdigest()
+
+def read_offset(path):
+    try: return int(open(path).read().strip())
+    except (OSError, ValueError): return 0
+
+def apply_nudges(offset, text):
+    """`sakura-music nudge` lines: +500 / -500 add (lyrics sooner/later), 0 resets. Kept within ±60 s."""
+    for l in text.split():
+        try: d = int(l)
+        except ValueError: continue
+        offset = 0 if d == 0 else max(-60_000, min(60_000, offset + d))
+    return offset
+
+def take_nudges():
+    """Apply pending nudges to the current song and save its offset (same file as sakura-lyrics)."""
+    taken = NUDGE + '.taken'
+    try: os.rename(NUDGE, taken)
+    except OSError: return
+    text = open(taken).read(); os.remove(taken)
+    with lock:
+        if S['key'] is None: return
+        S['offset'] = off = apply_nudges(S['offset'], text)
+        if S['offset_path']:
+            if off: open(S['offset_path'], 'w').write(str(off))
+            elif os.path.exists(S['offset_path']): os.remove(S['offset_path'])
+        how = 'reset' if off == 0 else f"{abs(off) / 1000:.1f}s {'sooner' if off > 0 else 'later'}"
+        S['note'] = (f'lyrics sync: {how}', time.monotonic())
 FMT = '{{status}}\t{{artist}}\t{{title}}\t{{mpris:length}}\t{{position}}'
 
 def load(key, artist, title, length_s):
@@ -148,8 +180,10 @@ def poll():
                 _, artist, title, length, pos = row
                 key = (artist, title)
                 if key != S['key']:
-                    S.update(key=key, artist=artist, title=title, lines=None, loading=True)
                     length_s = int(length) // 1_000_000 if length.isdigit() else 0
+                    offset_path = os.path.join(CACHE, cache_key(artist, title, length_s) + '.offset')
+                    S.update(key=key, artist=artist, title=title, lines=None, loading=True,
+                             offset=read_offset(offset_path), offset_path=offset_path)
                     threading.Thread(target=load, args=(key, artist, title, length_s), daemon=True).start()
                 S['pos_ms'] = int(pos) // 1000 if pos.isdigit() else 0
                 S['pos_at'] = time.monotonic()
@@ -239,9 +273,11 @@ def main():
     last_frame = None
     while True:
         cols, rows = shutil.get_terminal_size((60, 16))
+        take_nudges()
         with lock:
             title, artist, lines, loading = S['title'], S['artist'], S['lines'], S['loading']
-            pos = S['pos_ms'] + (int((time.monotonic() - S['pos_at']) * 1000) if S['playing'] else 0)
+            pos = S['pos_ms'] + (int((time.monotonic() - S['pos_at']) * 1000) if S['playing'] else 0) + S['offset']
+            note = S['note'] and time.monotonic() - S['note'][1] < NOTE_SECS and S['note'][0]
         if (title, artist) != track_shown:
             track_shown, track_since = (title, artist), time.monotonic()
         if lines:
@@ -250,7 +286,7 @@ def main():
                 prev_idx, cur_idx, changed_at = cur_idx, idx, time.monotonic()
             disp = ease(disp, scroll_target(lines, idx, cols, rows))
         now = time.monotonic()
-        frame = render(cols, rows, title, artist, lines, loading,
+        frame = render(cols, rows, title, note or artist, lines, loading,
                        cur_idx, prev_idx, disp, now - changed_at, now - track_since)
         if frame != last_frame:
             sys.stdout.write(frame); sys.stdout.flush(); last_frame = frame

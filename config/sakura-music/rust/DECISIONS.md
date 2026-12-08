@@ -35,3 +35,11 @@ Status: accepted (2026-12-02)
 Context: Lyrics were sometimes seconds out of sync: for YouTube titles like "Artist - Song (Lyric Video)" the first lrclib lookup used "Artist - Song" as the track name and matched fan uploads timed to other videos; ties on duration were broken arbitrarily; and the clock was reset to every (often stale) MPRIS Position sample. The user also asked for long titles to fit, centred, without scrolling.
 Decision (Rust app only): try (Artist, Song) first and prefer lrclib entries named like the song on duration ties; keep a local clock that only moves forward to newer samples or back on a >500 ms jump, scaled by MPRIS Rate, with a 500 ms D-Bus call timeout; per-song manual offset via lyrics-sync.sh (Super+Shift+] / [ / \), saved as <cache key>.offset. Text is measured in cells (CJK = 2) for centring and wrapping; the marquee is gone — the panel resizes itself through kitty remote control (allow_remote_control on that panel only) to fit the title, and cuts with "…" only past the screen width.
 Consequences: Frames only change when the lyrics move (~0.8% CPU, ~9 MB RSS measured). lyrics.py (fallback) keeps the old behaviour.
+
+## ADR-008: Cut-over, scaffold deleted
+Status: done (2026-12-08)
+The PyO3 scaffold crate was deleted, as its end state said. Before that it was
+re-recorded from the current Python (487 cases, identical to the first recording) and `diff` matched
+exactly; the result is in `app/port-report/REPORT.md`. `port.rs` now lives in `app/src/`, and the
+recording in `app/port-cases.jsonl` is replayed by `cargo test` (rust/port_cases.rs at the repo root).
+To compare with the Python again: `rust-anything bridge` the unit anew and copy `app/src/port.rs` in.

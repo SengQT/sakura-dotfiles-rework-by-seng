@@ -222,7 +222,7 @@
         "tooltip-format-wifi": "Wi-Fi: {essid} ({signalStrength}%)\nClick: networks",
         "tooltip-format-ethernet": "Wired: {ipaddr}",
         "tooltip-format-disconnected": "Not connected\nClick: networks",
-        "on-click": "command -v sakura-wifi >/dev/null && exec sakura-wifi || exec ~/.config/waybar/scripts/wifi-menu.py",
+        "on-click": "~/.local/bin/sakura-run wifi",
         "on-click-right": "kitty --title wifi -e iwctl"
     },
 

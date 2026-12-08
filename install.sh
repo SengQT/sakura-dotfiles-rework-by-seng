@@ -152,34 +152,31 @@ step_dock() {
     info "pinned: $(paste -sd' ' "$HOME/.cache/nwg-dock-pinned")"
 }
 
+# build_rust <Cargo.toml dir under config/> <binary> <what falls back without it>
+build_rust() {
+    cargo build --release --manifest-path "$REPO/config/$1/Cargo.toml"
+    mkdir -p "$HOME/.local/bin"
+    install -m 755 "$REPO/config/$1/target/release/$2" "$HOME/.local/bin/$2"
+    info "installed ~/.local/bin/$2 ($3)"
+}
+
 step_lyrics() {
     say "Building sakura-lyrics (the Rust lyrics panel) with cargo"
     ensure_rust
-    cargo build --release --manifest-path "$REPO/config/sakura-music/rust/app/Cargo.toml"
-    mkdir -p "$HOME/.local/bin"
-    install -m 755 "$REPO/config/sakura-music/rust/app/target/release/sakura-lyrics" "$HOME/.local/bin/sakura-lyrics"
-    info "installed ~/.local/bin/sakura-lyrics (music.sh falls back to lyrics.py without it)"
+    build_rust sakura-music/rust/app sakura-lyrics "sakura-run falls back to lyrics.py without it"
 }
 
 step_wifi() {
     say "Building sakura-wifi (the Rust Wi-Fi panel) with cargo"
     ensure_rust
-    cargo build --release --manifest-path "$REPO/config/waybar/rust/app/Cargo.toml"
-    mkdir -p "$HOME/.local/bin"
-    install -m 755 "$REPO/config/waybar/rust/app/target/release/sakura-wifi" "$HOME/.local/bin/sakura-wifi"
-    info "installed ~/.local/bin/sakura-wifi (the bar falls back to wifi-menu.py without it)"
+    build_rust waybar/rust/app sakura-wifi "the bar falls back to wifi-menu.py without it"
 }
 
 step_term() {
     say "Building the Rust Super+\` terminal toggle and Super+T theme carousel with cargo"
     ensure_rust
-    cargo build --release --manifest-path "$REPO/config/hypr/rust/app/Cargo.toml"
-    mkdir -p "$HOME/.local/bin"
-    install -m 755 "$REPO/config/hypr/rust/app/target/release/sakura-term" "$HOME/.local/bin/sakura-term"
-    info "installed ~/.local/bin/sakura-term (Super+\` falls back to term-toggle.py without it)"
-    cargo build --release --manifest-path "$REPO/config/sakura-themes/rust/app/Cargo.toml"
-    install -m 755 "$REPO/config/sakura-themes/rust/app/target/release/sakura-theme-picker" "$HOME/.local/bin/sakura-theme-picker"
-    info "installed ~/.local/bin/sakura-theme-picker (Super+T falls back to picker.py without it)"
+    build_rust hypr/rust/app sakura-term "Super+\` falls back to term-toggle.py without it"
+    build_rust sakura-themes/rust/app sakura-theme-picker "Super+T falls back to picker.py without it"
 }
 
 step_refind() {
