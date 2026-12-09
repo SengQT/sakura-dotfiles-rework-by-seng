@@ -1,10 +1,29 @@
-# ✿ Pixel Sakura — Hyprland dotfiles
+<div align="center">
 
-A soft, misty cherry-blossom desktop for **Arch Linux + Hyprland**, built around the
-*pixel_sakura* scene: animated wallpaper, a matching login screen, a frosted top bar,
-a big desktop clock and a macOS-style dock.
+# ✿ Pixel Sakura
 
-![desktop](screenshots/desktop.png)
+**A soft, misty cherry-blossom desktop for Arch Linux + Hyprland.**<br>
+Animated wallpaper, matching login and lock screens, a frosted bar, a big desktop clock,
+a macOS-style dock and 6 switchable themes. One script installs it all.
+
+[![Arch Linux](https://img.shields.io/badge/Arch_Linux-3d495b?style=flat-square&logo=archlinux&logoColor=f2f2f0)](https://archlinux.org)
+[![Hyprland 0.57+](https://img.shields.io/badge/Hyprland-0.57%2B-697f90?style=flat-square&logo=hyprland&logoColor=f2f2f0)](https://hypr.land)
+[![Rust helpers](https://img.shields.io/badge/helpers-Rust-5c5f86?style=flat-square&logo=rust&logoColor=f2f2f0)](#repo-layout)
+[![No AUR](https://img.shields.io/badge/AUR-not_needed-f4a7b9?style=flat-square)](packages.txt)
+[![Idle RAM](https://img.shields.io/badge/idle_RAM-~425_MB-f4a08a?style=flat-square)](#hardware)
+
+[Install](#install-on-a-new-pc--step-by-step) · [Keybinds](#using-it) · [Themes](#themes) · [Customising](#customising) · [Troubleshooting](#troubleshooting)
+
+<img src="screenshots/desktop.png" alt="Pixel Sakura desktop: pixel-art city with cherry blossoms, big clock, frosted top bar and dock" width="100%">
+
+</div>
+
+```bash
+git clone https://github.com/SengQT/sakura-dotfiles-rework-by-seng.git ~/sakura-dotfiles
+cd ~/sakura-dotfiles && ./install.sh     # ~10–20 min, backs up your old configs first
+```
+
+## What you get
 
 | Part | What it is | Tool |
 |---|---|---|
@@ -67,38 +86,41 @@ so a dedicated graphics card is not needed.
 | CPU | about **5 % of one core** with a 10 fps theme wallpaper (Hyprland 4 %, wallpaper 1 %); about **12 %** with Pixel Sakura, whose GIF redraws more often. Animation off: close to 0 % |
 | GPU | blur (3 passes) behind the terminal, bar, dock and panels; the animated wallpaper |
 
-> **Heads-up before you install — idle RAM, speed and loading**
->
-> - **Idle RAM grows over a session.** The ~425 MB above is right after login. The notification
->   daemon (swaync) grows as notifications pile up (17 MB fresh, ~120 MB after a long day);
->   restarting it (`pkill swaync; swaync &`) gets it back.
-> - **Your apps cost far more than the rice.** On the test laptop Telegram used ~485 MB, Firefox
->   ~650 MB and each kitty window ~150 MB; the desktop is about 10 % of the total.
-> - **Tray applets you may not need:** on the test laptop the printer applet (~44 MB, no printers)
->   and the Bluetooth applet (~57 MB; Bluetooth still works, clicking its bar icon opens the
->   manager) were turned off by copying their file from `/etc/xdg/autostart/` to
->   `~/.config/autostart/` with a `Hidden=true` line. Not done by the installer.
-> - **Chinese input** (fcitx5 + Pinyin) is about 61 MB. Don't need it? Remove the `fcitx5` line
->   from `hyprland.lua` and the `custom/lang` pill from the bar.
-> - **Animated wallpapers** cost a little CPU (1–12 % of one core) and battery. Turn them off with
->   `A` in the theme carousel (`Super + T`).
-> - **First pick of a new theme is slow:** its wallpaper is downloaded, then the animated version
->   is made in the background (20–40 s, needs `python-pillow` + `python-numpy`). After that,
->   switching takes about a second.
-> - **The theme carousel** opens in ~0.18 s with the Rust `sakura-theme-picker`, ~0.3 s with the
->   Python fallback (GTK4 apps use OpenGL, as Vulkan took up to 1.7 s); the dock blinks once on
->   every theme switch, because it has to restart to load new colours.
-> - **Login screen:** SDDM runs on Wayland (weston) so it quits after login instead of keeping
->   Xorg in memory (~150 MB) all session. If it comes up blank, see [Troubleshooting](#troubleshooting).
-> - **Lock screen:** closing the lid locks with hyprlock right away, so it is already there when
->   the lid opens. Without `hyprlock` installed it falls back to the slower SDDM screen (a few seconds).
-> - **Rust helpers are optional but faster:** `` Super + ` `` takes ~2 ms with `sakura-term`
->   and ~50 ms with the Python fallback, `Super + T` ~0.18 s with `sakura-theme-picker` and ~0.3 s
->   with Python (both built by `install.sh term`); the Wi-Fi panel and lyrics have Rust
->   versions too (`install.sh wifi lyrics`). They need ~3 GB of disk to build (see below).
->   `sakura-run` picks Rust or Python for each; `SAKURA_PYTHON="lyrics wifi"` (or `all`) forces Python.
-> - **Boot to login screen** is about 10 s after the kernel on the test laptop; the rEFInd menu waits
->   up to 20 s for you to choose a system.
+<details>
+<summary><b>Heads-up before you install: idle RAM, speed and loading</b></summary>
+
+- **Idle RAM grows over a session.** The ~425 MB above is right after login. The notification
+  daemon (swaync) grows as notifications pile up (17 MB fresh, ~120 MB after a long day);
+  restarting it (`pkill swaync; swaync &`) gets it back.
+- **Your apps cost far more than the rice.** On the test laptop Telegram used ~485 MB, Firefox
+  ~650 MB and each kitty window ~150 MB; the desktop is about 10 % of the total.
+- **Tray applets you may not need:** on the test laptop the printer applet (~44 MB, no printers)
+  and the Bluetooth applet (~57 MB; Bluetooth still works, clicking its bar icon opens the
+  manager) were turned off by copying their file from `/etc/xdg/autostart/` to
+  `~/.config/autostart/` with a `Hidden=true` line. Not done by the installer.
+- **Chinese input** (fcitx5 + Pinyin) is about 61 MB. Don't need it? Remove the `fcitx5` line
+  from `hyprland.lua` and the `custom/lang` pill from the bar.
+- **Animated wallpapers** cost a little CPU (1–12 % of one core) and battery. Turn them off with
+  `A` in the theme carousel (`Super + T`).
+- **First pick of a new theme is slow:** its wallpaper is downloaded, then the animated version
+  is made in the background (20–40 s, needs `python-pillow` + `python-numpy`). After that,
+  switching takes about a second.
+- **The theme carousel** opens in ~0.18 s with the Rust `sakura-theme-picker`, ~0.3 s with the
+  Python fallback (GTK4 apps use OpenGL, as Vulkan took up to 1.7 s); the dock blinks once on
+  every theme switch, because it has to restart to load new colours.
+- **Login screen:** SDDM runs on Wayland (weston) so it quits after login instead of keeping
+  Xorg in memory (~150 MB) all session. If it comes up blank, see [Troubleshooting](#troubleshooting).
+- **Lock screen:** closing the lid locks with hyprlock right away, so it is already there when
+  the lid opens. Without `hyprlock` installed it falls back to the slower SDDM screen (a few seconds).
+- **Rust helpers are optional but faster:** `` Super + ` `` takes ~2 ms with `sakura-term`
+  and ~50 ms with the Python fallback, `Super + T` ~0.18 s with `sakura-theme-picker` and ~0.3 s
+  with Python (both built by `install.sh term`); the Wi-Fi panel and lyrics have Rust
+  versions too (`install.sh wifi lyrics`). They need ~3 GB of disk to build (see below).
+  `sakura-run` picks Rust or Python for each; `SAKURA_PYTHON="lyrics wifi"` (or `all`) forces Python.
+- **Boot to login screen** is about 10 s after the kernel on the test laptop; the rEFInd menu waits
+  up to 20 s for you to choose a system.
+
+</details>
 
 **Should run on** (estimates, not tested):
 
@@ -144,6 +166,9 @@ questions (10–20 minutes, mostly the Rust builds). At the end it asks two thin
 rEFInd boot menu too (**Enter** = no), and whether to reboot now (**Enter** = yes).
 No `pacman -Syu` or other commands needed before or after: it updates the system itself.
 
+<details>
+<summary><b>What each install step does</b></summary>
+
 | Step | What it does |
 |---|---|
 | **Packages** | Updates the system and installs everything in `packages.txt` (`pacman -Syu`, all from the official repos, no AUR), then turns on the Bluetooth service |
@@ -156,6 +181,8 @@ No `pacman -Syu` or other commands needed before or after: it updates the system
 | **Wi-Fi** | Builds `sakura-wifi`, the Rust Wi-Fi panel, into `~/.local/bin`. Without it the bar uses `wifi-menu.py` (same panel, needs Python) |
 | **Term** | Builds `sakura-term` (`` Super + ` `` terminal toggle, ~2 ms) and `sakura-theme-picker` (`Super + T` theme carousel, ~0.18 s) into `~/.local/bin`. Without them the Python versions run (`term-toggle.py`, `picker.py`) |
 | **rEFInd** *(optional)* | Installs the rEFInd boot menu with the Pixel Sakura theme (in the style of rEFInd-minimal): soft sakura gradient, flat slate logos, frosted shadowed selection card, names at the bottom centre, slate restart/shut-down buttons, exactly two entries (ARCHLINUX + WINDOWS, auto-detected even on another drive), no firmware button, 20 s timeout. Asks again before touching the boot loader. Re-run just this part any time with `refind/install-refind-theme.sh`. |
+
+</details>
 
 Other ways to run it:
 
@@ -183,6 +210,9 @@ sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/sddm-astronaut-theme
 ---
 
 ## Using it
+
+<details open>
+<summary><b>Keybinds and controls</b></summary>
 
 | Action | How |
 |---|---|
@@ -212,6 +242,8 @@ sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/sddm-astronaut-theme
 | Now playing | Bar, middle: click play/pause · right-click next · middle-click previous · scroll volume |
 | Pin / unpin an app in the dock | Right-click its icon in the dock |
 
+</details>
+
 ---
 
 ## Customising
@@ -223,6 +255,9 @@ All config files are **symlinks into this repo**, so edit them normally
 cd ~/sakura-dotfiles
 git add -A && git commit -m "tweak bar" && git push
 ```
+
+<details>
+<summary><b>Where to change what</b></summary>
 
 | I want to… | Edit |
 |---|---|
@@ -243,6 +278,8 @@ git add -A && git commit -m "tweak bar" && git push
 | Other login-screen style | `sudo sed -i 's\|^ConfigFile=.*\|ConfigFile=Themes/cyberpunk.conf\|' /usr/share/sddm/themes/sddm-astronaut-theme/metadata.desktop` (styles: `astronaut`, `black_hole`, `cyberpunk`, `hyprland_kath`, `jake_the_dog`, `japanese_aesthetic`, `pixel_sakura`, `pixel_sakura_static`, `post-apocalyptic_hacker`, `purple_leaves`) |
 | Terminal greeting (fastfetch) | Add `[ -f ~/.config/fastfetch/kitty-greeting.sh ] && . ~/.config/fastfetch/kitty-greeting.sh` to `~/.bashrc`; put pictures in `~/Pictures/fastfetch/` for a random one beside the info (none = text only). Info lines: `config/fastfetch/config.jsonc` |
 | Boot menu look | colours in `refind/tools/make-theme.py` → run `python3 -I refind/tools/make-theme.py`, then re-run `refind/install-refind-theme.sh` |
+
+</details>
 
 How the Rust helpers were checked against the Python versions: `config/*/rust/DECISIONS.md` and each `rust/app/port-report/REPORT.md`; `cargo test` in a `rust/app` replays the cases recorded from the Python.
 
