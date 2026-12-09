@@ -37,7 +37,7 @@ hl.monitor({
 -- Set programs that you use
 local terminal    = "kitty"
 local fileManager = "nautilus --new-window"  -- GNOME Files (sandboxed thumbnails, Space = quick look)
-local menu        = "pkill wofi || wofi --show drun"
+local menu        = "pkill wofi || wofi --show drun -D single_click=true"
 local browser     = "command -v brave >/dev/null && exec brave || exec firefox"   -- Brave if installed, else Firefox
 
 
