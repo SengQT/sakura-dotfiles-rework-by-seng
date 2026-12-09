@@ -37,7 +37,7 @@ hl.monitor({
 -- Set programs that you use
 local terminal    = "kitty"
 local fileManager = "nautilus --new-window"  -- GNOME Files (sandboxed thumbnails, Space = quick look)
-local menu        = "pkill wofi || wofi --show drun -D single_click=true"
+local menu        = "pkill wofi || ~/.config/wofi/drun.sh"
 local browser     = "command -v brave >/dev/null && exec brave || exec firefox"   -- Brave if installed, else Firefox
 
 
@@ -309,7 +309,7 @@ hl.bind(mainMod .. " + R",     hl.dsp.exec_cmd(menu))  -- app launcher
 hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd("~/.config/waybar/scripts/lang.sh toggle"))  -- keyboard language English <-> 中文, like Windows
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
-hl.bind(mainMod .. " + H", hl.dsp.exec_cmd("pkill wofi || cliphist list | wofi --dmenu --prompt 'Clipboard' | cliphist decode | wl-copy"))
+hl.bind(mainMod .. " + H", hl.dsp.exec_cmd("pkill wofi || (cd ~/.config/wofi && cliphist list | wofi --dmenu --prompt 'Clipboard' | cliphist decode | wl-copy)"))
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("~/.config/sakura-themes/sakura-theme"))  -- theme carousel (press again to close); sakura-theme picks Rust or Python
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(browser))
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())

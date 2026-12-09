@@ -2,6 +2,7 @@
 # Simple power menu using wofi.
 # power-menu.sh restart|shutdown: only asks to confirm that one action (Super+Shift+R / X).
 pkill -x wofi && exit 0
+cd "$HOME/.config/wofi" || exit 1  # wofi resolves CSS @import from its cwd
 
 # One line, no search bar: Enter confirms, Esc cancels (explained in the README).
 confirm() {

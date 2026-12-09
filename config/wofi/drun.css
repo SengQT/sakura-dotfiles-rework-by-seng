@@ -1,0 +1,7 @@
+/* App launcher only (wofi --show drun): shared look, more solid background.
+   Power / clipboard menus keep style.css as is. */
+@import "style.css";
+
+window {
+    background-color: alpha(@mist, 0.96);
+}

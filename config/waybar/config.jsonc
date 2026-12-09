@@ -44,7 +44,7 @@
     "custom/launcher": {
         "format": "✿",
         "tooltip-format": "Open apps (Super+R)",
-        "on-click": "pkill wofi || wofi --show drun -D single_click=true"
+        "on-click": "pkill wofi || ~/.config/wofi/drun.sh"
     },
 
     "group/workspaces": {

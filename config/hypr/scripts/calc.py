@@ -10,6 +10,7 @@ import ast
 import re
 import math
 import operator
+import os
 import subprocess
 
 NAMES = {
@@ -65,6 +66,7 @@ def wofi(lines, prompt):
     return subprocess.run(
         ["wofi", "--dmenu", "--prompt", prompt, "--cache-file", "/dev/null", "--lines", str(max(len(lines), 1) + 1)],
         input="\n".join(lines), capture_output=True, text=True,
+        cwd=os.path.expanduser("~/.config/wofi"),  # wofi resolves CSS @import from its cwd
     ).stdout.strip()
 
 

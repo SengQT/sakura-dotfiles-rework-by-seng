@@ -34,6 +34,7 @@ def main():
     pick = subprocess.run(
         ["wofi", "--dmenu", "-i", "--prompt", "Emoji", "--cache-file", "/dev/null"],
         input="\n".join(entries()), capture_output=True, text=True,
+        cwd=os.path.expanduser("~/.config/wofi"),  # wofi resolves CSS @import from its cwd
     ).stdout.strip()
     if not pick:
         return
