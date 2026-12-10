@@ -10,7 +10,9 @@ Item {
     property real spacing: 6
     property string tip: ""
     property bool hoverable: true
-    property bool plain: false          // no background at all (e.g. an empty window title)
+    property bool plain: false          // background only while hovered, no border or shadow (icons inside a pill)
+    property color fill: Qt.alpha(Theme.mist, Theme.bgAlpha)
+    readonly property bool lit: hoverable && hovering
     readonly property bool hovering: hh.hovered
     signal clicked(int button)
     signal wheel(int dir)               // +1 up, -1 down
@@ -19,26 +21,24 @@ Item {
     implicitWidth: row.implicitWidth + hpad * 2
 
     Rectangle {
-        id: bg
         anchors.fill: parent
-        visible: !root.plain
-        radius: Theme.radius
-        color: root.hoverable && root.hovering ? Qt.alpha(Theme.sakura, 0.25) : Qt.alpha(Theme.mist, Theme.bgAlpha)
-        border.width: Theme.borderRole !== "" ? Theme.borderWidth : 0
-        border.color: Theme.borderRole !== "" ? Qt.alpha(Theme[Theme.borderRole], Theme.borderAlpha) : "transparent"
+        radius: root.plain ? Math.min(10, Theme.radius) : Theme.radius
+        color: root.lit ? Qt.alpha(Theme.sakura, 0.25) : root.plain ? "transparent" : root.fill
+        border.width: !root.plain && Theme.borderRole !== "" ? Theme.borderWidth : 0
+        border.color: Qt.alpha(Theme.c(Theme.borderRole), Theme.borderAlpha)
         layer.enabled: !root.plain && (Theme.glowAlpha > 0 || Theme.shadowAlpha > 0)
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowBlur: 0.6
-            shadowColor: Theme.glowAlpha > 0 ? Qt.alpha(Theme[Theme.glowRole], Theme.glowAlpha) : Qt.alpha(Theme.slate, Theme.shadowAlpha)
+            shadowColor: Theme.glowAlpha > 0 ? Qt.alpha(Theme.c(Theme.glowRole), Theme.glowAlpha) : Qt.alpha(Theme.slate, Theme.shadowAlpha)
             shadowVerticalOffset: Theme.glowAlpha > 0 ? 0 : 2
         }
         Rectangle {
-            visible: Theme.underlineRole !== ""
+            visible: !root.plain && Theme.underlineRole !== ""
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
             height: 3
             radius: 1
-            color: Theme.underlineRole !== "" ? Theme[Theme.underlineRole] : "transparent"
+            color: Theme.c(Theme.underlineRole)
         }
     }
 

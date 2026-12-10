@@ -7,7 +7,8 @@ PopupWindow {
     id: root
     required property Item target
     default property alias content: col.data
-    property bool want: target.hovering || ph.hovered
+    property bool enabled: true
+    property bool want: enabled && (target.hovering || ph.hovered)
 
     anchor.item: target
     anchor.edges: Edges.Bottom
@@ -19,8 +20,18 @@ PopupWindow {
     implicitWidth: 250
     implicitHeight: col.implicitHeight + 28
 
-    onWantChanged: { if (want) { closeDelay.stop(); visible = true } else closeDelay.restart() }
-    Timer { id: closeDelay; interval: 250; onTriggered: root.visible = root.want }
+    onWantChanged: {
+        if (want) { PanelState.active = root; closeDelay.stop(); visible = true }
+        else closeDelay.restart()
+    }
+    // moving to another icon: this panel goes at once instead of lingering for the close delay
+    Connections {
+        target: PanelState
+        function onActiveChanged() {
+            if (PanelState.active !== root && !root.want) { closeDelay.stop(); root.visible = false }
+        }
+    }
+    Timer { id: closeDelay; interval: 200; onTriggered: root.visible = root.want }
 
     HoverHandler { id: ph }
     Rectangle {

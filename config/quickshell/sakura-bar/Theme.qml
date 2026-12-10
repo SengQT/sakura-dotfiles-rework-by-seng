@@ -41,6 +41,10 @@ Singleton {
     readonly property var roles: ["mist", "cloud", "haze", "off", "steel", "slate", "sakura", "sakuraDk",
                                   "branch", "bird", "sun", "amber", "leaf"]
 
+    function c(role) { return role ? root[role] : "transparent" }     // colour by role name (bar.json)
+    function glyph(cp) { return String.fromCodePoint(cp) }
+    function pick(list, pct) { return list[Math.min(list.length - 1, Math.floor(pct * list.length / 101))] }
+
     function parseColors(text) {
         const re = /@define-color\s+([\w-]+)\s+([^;]+);/g
         let m

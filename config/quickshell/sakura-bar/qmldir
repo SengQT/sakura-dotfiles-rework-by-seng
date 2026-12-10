@@ -1,9 +1,14 @@
 singleton Theme 1.0 Theme.qml
 singleton Sys 1.0 Sys.qml
+singleton PanelState 1.0 PanelState.qml
+Bar 1.0 Bar.qml
 Pill 1.0 Pill.qml
-IconItem 1.0 IconItem.qml
+Control 1.0 Control.qml
 Tip 1.0 Tip.qml
 HoverPanel 1.0 HoverPanel.qml
 Slider 1.0 Slider.qml
 SliderRow 1.0 SliderRow.qml
-Bar 1.0 Bar.qml
+Poll 1.0 Poll.qml
+Workspaces 1.0 Workspaces.qml
+Tray 1.0 Tray.qml
+Battery 1.0 Battery.qml
