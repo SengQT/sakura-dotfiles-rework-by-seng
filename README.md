@@ -367,7 +367,7 @@ in `Sys.qml` (`brightnessctl -d <name>`; names: `ls /sys/class/backlight`).
 Click opens a Wi-Fi panel that talks to iwd: the Rust `sakura-wifi` when installed
 (`./install.sh wifi`), otherwise `config/waybar/scripts/wifi-menu.py`; right-click opens
 `iwctl` in kitty. If you use NetworkManager only, change the click action of the Wi-Fi
-`IconItem` in `config/quickshell/sakura-bar/Bar.qml` (and `scripts/net.sh`, which asks iwd) to `nm-connection-editor`.
+`Control` in `config/quickshell/sakura-bar/Bar.qml` (and `scripts/net.sh`, which asks iwd) to `nm-connection-editor`.
 
 **A tray icon is invisible**
 Some apps ship white tray icons; the bar adds a slate outline, but app settings like
