@@ -29,7 +29,7 @@ cd ~/sakura-dotfiles && ./install.sh     # ~10–20 min, backs up your old confi
 |---|---|---|
 | Wallpaper | Animated pixel sakura (GIF) | [awww](https://archlinux.org/packages/extra/x86_64/awww/) |
 | Login screen | `pixel_sakura` style of sddm-astronaut-theme | [SDDM](https://github.com/sddm/sddm) + [sddm-astronaut-theme](https://github.com/Keyitdev/sddm-astronaut-theme) |
-| Top bar | Frosted mist pills, sakura accents, notification bell in the middle; hover volume / mic / brightness for a slider | [Waybar](https://github.com/Alexays/Waybar) |
+| Top bar | Frosted mist pills, sakura accents, notification bell in the middle; hover volume / mic / brightness and a slider panel drops below the icon | [Quickshell](https://quickshell.org) (the desktop and corner clocks stay on [Waybar](https://github.com/Alexays/Waybar)) |
 | Wi-Fi panel | Click the Wi-Fi icon: connected network + networks in range, password inline, on/off, rescan, forget | GTK4 + iwd (Rust `sakura-wifi`, Python fallback) |
 | Desktop clock | Big time with the date + year underneath, sits on the wallpaper | Waybar (2nd instance) |
 | Corner clock | Date + time beside the dock, only while windows cover the desktop clock | Waybar (3rd instance) |
@@ -234,7 +234,7 @@ sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/sddm-astronaut-theme
 | Emoji / calculator | `Super + .` / `Super + =` |
 | Notifications | Click the bell in the middle of the bar. Right-click it (or `Super + Shift + N`) for **Do Not Disturb** |
 | Wi-Fi | Click the Wi-Fi icon for the network panel (click a network to connect); right-click opens `iwctl` |
-| Volume / mic / brightness | Hover the icon in the bar for a slider · scroll adjusts. Volume: click opens the mixer (`pavucontrol`), right-click mutes. Mic: click mutes. The laptop's volume, mute, mic, brightness and play/pause/next/previous keys work too, also on the lock screen |
+| Volume / mic / brightness | Hover the icon and a slider panel drops below it (drag it, or scroll; the speaker panel has a Mixer button). Volume: click opens the mixer (`pavucontrol`), right-click mutes. Mic: click mutes. Scroll on an icon adjusts it. The laptop's volume, mute, mic, brightness and play/pause/next/previous keys work too, also on the lock screen |
 | Terminal transparency | In kitty: `Ctrl + Shift + A`, then `M` more see-through · `L` less · `1` solid |
 | Power menu | Click ⏻ in the top-right. Shortcuts: `Super + Shift + R` restart, `Super + Shift + X` shut down; both ask first (Enter to confirm, Esc to cancel) |
 | Music visualizer + lyrics on/off | `Super + Shift + M` both · `Super + Shift + P` visualizer · `Super + Shift + L` lyrics (they only show while music is playing; remembered) |
@@ -268,13 +268,13 @@ git add -A && git commit -m "tweak bar" && git push
 | Corner clock size / position | `config/waybar/corner-clock.jsonc` → `"height"` (the dock's height, 57) and `"margin-bottom"` (minus the dock's height, -57); change both if you resize the dock |
 | Terminal transparency | `config/kitty/kitty.conf` → `background_opacity` (1.0 = solid) |
 | Blur strength (lower = lighter on the GPU) | `config/hypr/hyprland.lua` → `blur` → `size` and `passes` |
-| Change bar colours | the theme's `colors.css`, e.g. `config/sakura-themes/neon-rain/colors.css` (see [Themes](#themes)); the bar's layout is in `config/waybar/base.css` |
+| Change bar colours | the theme's `colors.css`, e.g. `config/sakura-themes/neon-rain/colors.css` (see [Themes](#themes)); the bar's layout is in `config/quickshell/sakura-bar/Bar.qml` (the bar's shape per theme: `bar.json`) |
 | Change dock size / position | `config/hypr/scripts/dock.sh` → the `nwg-dock-hyprland` line (`-i 44` = icon size, `-mb 10` = gap from the bottom, add `-d` for auto-hide) |
 | Change dock look | `config/nwg-dock-hyprland/style.css` (colours come from the theme; restart the dock or switch theme to see changes) |
 | Default pinned apps | `dock/pinned` (one `.desktop` name per line; keep `dock-separator` last — it draws the divider) |
 | Use the still wallpaper (lighter on battery) | `A` in the theme carousel, or `~/.config/sakura-themes/sakura-theme --animation off` (every theme, remembered) |
 | Lock screen look | `config/hypr/hyprlock.conf` (background is the current theme's still wallpaper, blurred). Lock after being idle: add a `listener` block with a `timeout` to `config/hypr/hypridle.conf` (none by default; it only locks on lid close and before sleep) |
-| Chinese input / other languages | `fcitx5-configtool` (right-click the EN/中 pill), or `config/fcitx5/profile`. Don't need it? Remove the `fcitx5` line from `hyprland.lua` and `custom/lang` from `config/waybar/config.jsonc` |
+| Chinese input / other languages | `fcitx5-configtool` (right-click the EN/中 pill), or `config/fcitx5/profile`. Don't need it? Remove the `fcitx5` line from `hyprland.lua` and the EN/中 `Pill` from `config/quickshell/sakura-bar/Bar.qml` |
 | Other login-screen style | `sudo sed -i 's\|^ConfigFile=.*\|ConfigFile=Themes/cyberpunk.conf\|' /usr/share/sddm/themes/sddm-astronaut-theme/metadata.desktop` (styles: `astronaut`, `black_hole`, `cyberpunk`, `hyprland_kath`, `jake_the_dog`, `japanese_aesthetic`, `pixel_sakura`, `pixel_sakura_static`, `post-apocalyptic_hacker`, `purple_leaves`) |
 | Terminal greeting (fastfetch) | Add `[ -f ~/.config/fastfetch/kitty-greeting.sh ] && . ~/.config/fastfetch/kitty-greeting.sh` to `~/.bashrc`; put pictures in `~/Pictures/fastfetch/` for a random one beside the info (none = text only). Info lines: `config/fastfetch/config.jsonc` |
 | Boot menu look | colours in `refind/tools/make-theme.py` → run `python3 -I refind/tools/make-theme.py`, then re-run `refind/install-refind-theme.sh` |
@@ -283,8 +283,10 @@ git add -A && git commit -m "tweak bar" && git push
 
 How the Rust helpers were checked against the Python versions: `config/*/rust/DECISIONS.md` and each `rust/app/port-report/REPORT.md`; `cargo test` in a `rust/app` replays the cases recorded from the Python.
 
-After editing: Hyprland reloads `hyprland.lua` by itself on save. For the bar run
-`pkill -SIGUSR2 waybar` (style reload) or `pkill waybar; waybar &` (full restart).
+After editing: Hyprland reloads `hyprland.lua` by itself on save. For the bar (Quickshell) it reloads itself when you save a file in
+`~/.config/quickshell/sakura-bar`; to restart it: `pkill -x qs; env QS_ICON_THEME=Adwaita qs -c sakura-bar &`.
+The clocks are Waybar: `pkill -SIGUSR2 waybar` reloads their style.
+The old Waybar top bar is still in `config/waybar/config.jsonc`: to go back, start `waybar` instead of `qs -c sakura-bar` in `hyprland.lua`.
 
 ---
 
@@ -295,7 +297,8 @@ Each theme is a folder in `config/sakura-themes/`:
 | File | What it sets |
 |---|---|
 | `colors.css` | the palette (`@define-color`), used by the bar, both clocks, the dock, wofi, Files and the Wi-Fi panel; the lock screen and the lyrics title take colours from it through `sakura-theme --color <name>` |
-| `design.css` | the bar's shape: radius, borders, shadows (loaded after `waybar/base.css`) |
+| `design.css` | the clocks' shape: radius, borders, shadows (loaded after `waybar/base.css`) |
+| `bar.json` | the top bar's shape: radius, opacity, border, underline, glow, padding (read by `quickshell/sakura-bar/Theme.qml`) |
 | `kitty.conf` | terminal colours |
 | `hypr.lua` | window border colours (also the music visualizer's gradient), border size, rounding, gaps |
 | `theme.conf` | name, description and wallpaper. The 5 new themes have animated wallpapers: a still picture (`STILL`, downloaded from `WALLPAPER_URL` the first time you pick the theme; personal use only, not in this repo) plus an `EFFECT` (rain, snow, motes, embers, stars) that `animate.py` turns into a looping GIF in the background. Delete the `.gif` in ~/Pictures/wallpapers to make it again |
@@ -315,7 +318,8 @@ sakura-dotfiles/
 │   ├── sakura-themes/          the 6 themes, sakura-theme switcher, picker.py carousel (rust/ = sakura-theme-picker), animate.py
 │   ├── sakura-music/           music visualizer + lyrics: sakura-music command, cava.conf, lyrics.py (rust/ = sakura-lyrics)
 │   ├── fcitx5/                 Chinese (Pinyin) input: English ⇄ 中 with Super + Space
-│   ├── waybar/                 top bar, desktop + corner clocks, Wi-Fi panel (rust/ = sakura-wifi), helper scripts
+│   ├── quickshell/sakura-bar/  top bar (Quickshell/QML): Bar.qml, hover panels, theme loader
+│   ├── waybar/                 desktop + corner clocks, Wi-Fi panel (rust/ = sakura-wifi), helper scripts, old Waybar top bar
 │   ├── nwg-dock-hyprland/      dock style
 │   ├── swaync/                 notification settings
 │   ├── wofi/                   app launcher
@@ -356,15 +360,14 @@ These Chromium/Electron apps only take input-method text on Wayland when started
 kitty and Firefox work as they are. Chinese also only switches on while a text box is focused.
 
 **Brightness doesn't show in the bar**
-Waybar picks the first backlight device automatically. If you have several, add
-`"device": "<name>"` to the `backlight` block in `config/waybar/config.jsonc`
-(names: `ls /sys/class/backlight`).
+The bar uses `brightnessctl`, which picks the first backlight device. If you have several, set the device
+in `Sys.qml` (`brightnessctl -d <name>`; names: `ls /sys/class/backlight`).
 
 **Wi-Fi click does nothing**
 Click opens a Wi-Fi panel that talks to iwd: the Rust `sakura-wifi` when installed
 (`./install.sh wifi`), otherwise `config/waybar/scripts/wifi-menu.py`; right-click opens
-`iwctl` in kitty. If you use NetworkManager only, change `on-click` in
-the `network` block to `nm-connection-editor`.
+`iwctl` in kitty. If you use NetworkManager only, change the click action of the Wi-Fi
+`IconItem` in `config/quickshell/sakura-bar/Bar.qml` (and `scripts/net.sh`, which asks iwd) to `nm-connection-editor`.
 
 **A tray icon is invisible**
 Some apps ship white tray icons; the bar adds a slate outline, but app settings like

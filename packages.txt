@@ -2,6 +2,7 @@
 # Desktop
 hyprland
 waybar
+quickshell
 wofi
 kitty
 nwg-dock-hyprland

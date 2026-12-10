@@ -56,7 +56,7 @@ hl.on("hyprland.start", function ()
     hl.exec_cmd("fcitx5 -d --replace")   -- keyboard languages: English / Chinese (pinyin)
     hl.exec_cmd("hypridle")   -- locks before sleep (hypr/hypridle.conf -> hyprlock)
     hl.exec_cmd("swaync")   -- notifications (top middle) + notification panel
-    hl.exec_cmd("waybar")
+    hl.exec_cmd("env QS_ICON_THEME=Adwaita qs -c sakura-bar")   -- top bar (Quickshell: config/quickshell/sakura-bar). Fallback: hl.exec_cmd("waybar")
     hl.exec_cmd("waybar -c ~/.config/waybar/desktop-clock.jsonc -s ~/.config/waybar/desktop-clock.css")
     hl.exec_cmd("waybar -c ~/.config/waybar/corner-clock.jsonc -s ~/.config/waybar/corner-clock.css")   -- date + time when windows cover the desktop clock
     hl.exec_cmd("awww-daemon & sleep 1 && ~/.config/sakura-themes/sakura-theme --apply")   -- wallpaper of the current theme
@@ -444,10 +444,10 @@ hl.window_rule({
     float = true,
 })
 
--- Frosted-glass blur behind the top bar (waybar is translucent)
+-- Frosted-glass blur behind the top bar (translucent; Quickshell sakura-bar, or waybar as fallback)
 hl.layer_rule({
     name  = "blur-waybar",
-    match = { namespace = "^waybar$" },
+    match = { namespace = "^(waybar|sakura-bar)$" },
     blur         = true,
     ignore_alpha = 0.1,
 })

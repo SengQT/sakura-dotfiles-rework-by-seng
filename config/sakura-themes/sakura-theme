@@ -117,7 +117,8 @@ theme=$1
 
 ln -sfn "$theme" "$DIR/current"
 set_wallpaper
-pkill -USR2 -x waybar || true                 # reload bar + both clocks (styles import current/)
+pkill -USR2 -x waybar || true                 # reload both clocks (styles import current/)
+qs -c sakura-bar ipc call theme reload >/dev/null 2>&1 || true   # the top bar (Quickshell)
 pkill -USR1 -x kitty || true                  # reload kitty colours (kitty.conf includes current/kitty.conf)
 hyprctl reload >/dev/null                     # borders, rounding, gaps (hyprland.lua reads current/hypr.lua)
 "$HOME/.config/hypr/scripts/dock.sh" restart   # the dock only reads its CSS at start
