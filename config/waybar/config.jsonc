@@ -189,8 +189,9 @@
         "format": "<span font_size='15pt' rise='-1pt'>{icon}</span>  <span font_size='10pt'>{volume}%</span>",
         "format-muted": "<span font_size='15pt' rise='-1pt'>\udb83\ude08</span>",
         "format-icons": { "headphone": "󰋋", "headset": "󰋎", "default": ["󰕿", "󰖀", "󰕾"] },
-        "tooltip-format": "Volume {volume}% — {desc}\nClick: mute · Scroll: adjust",
-        "on-click": "swayosd-client --output-volume mute-toggle",
+        "tooltip-format": "Volume {volume}% — {desc}\nClick: mixer · Right-click: mute · Scroll: adjust",
+        "on-click": "pavucontrol",
+        "on-click-right": "swayosd-client --output-volume mute-toggle",
         "on-scroll-up": "swayosd-client --output-volume raise",
         "on-scroll-down": "swayosd-client --output-volume lower"
     },

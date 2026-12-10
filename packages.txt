@@ -8,6 +8,7 @@ nwg-dock-hyprland
 awww
 swaync
 swayosd
+pavucontrol
 cava
 # Login screen (SDDM + sddm-astronaut-theme dependencies)
 sddm

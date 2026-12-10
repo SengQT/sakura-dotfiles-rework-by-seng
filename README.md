@@ -234,7 +234,7 @@ sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/sddm-astronaut-theme
 | Emoji / calculator | `Super + .` / `Super + =` |
 | Notifications | Click the bell in the middle of the bar. Right-click it (or `Super + Shift + N`) for **Do Not Disturb** |
 | Wi-Fi | Click the Wi-Fi icon for the network panel (click a network to connect); right-click opens `iwctl` |
-| Volume / mic / brightness | Hover the icon in the bar for a slider · click mutes · scroll adjusts. The laptop's volume, mute, mic, brightness and play/pause/next/previous keys work too, also on the lock screen |
+| Volume / mic / brightness | Hover the icon in the bar for a slider · scroll adjusts. Volume: click opens the mixer (`pavucontrol`), right-click mutes. Mic: click mutes. The laptop's volume, mute, mic, brightness and play/pause/next/previous keys work too, also on the lock screen |
 | Terminal transparency | In kitty: `Ctrl + Shift + A`, then `M` more see-through · `L` less · `1` solid |
 | Power menu | Click ⏻ in the top-right. Shortcuts: `Super + Shift + R` restart, `Super + Shift + X` shut down; both ask first (Enter to confirm, Esc to cancel) |
 | Music visualizer + lyrics on/off | `Super + Shift + M` both · `Super + Shift + P` visualizer · `Super + Shift + L` lyrics (they only show while music is playing; remembered) |
