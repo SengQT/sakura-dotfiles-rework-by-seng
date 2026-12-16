@@ -67,7 +67,6 @@ hl.on("hyprland.start", function ()
     hl.exec_cmd("wl-paste --type text --watch cliphist store")
     hl.exec_cmd("wl-paste --type image --watch cliphist store")
     hl.exec_cmd("swayosd-server")
-    hl.exec_cmd("firefox", { workspace = "2 silent" })
     hl.exec_cmd("Telegram", { workspace = "3 silent" })
 end)
 
@@ -312,6 +311,7 @@ hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
 hl.bind(mainMod .. " + H", hl.dsp.exec_cmd("pkill wofi || (cd ~/.config/wofi && cliphist list | wofi --dmenu --prompt 'Clipboard' | cliphist decode | wl-copy)"))
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("~/.config/sakura-themes/sakura-theme"))  -- theme carousel (press again to close); sakura-theme picks Rust or Python
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(browser))
+hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd("Telegram"))  -- launch Telegram
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())
 hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exec_cmd("~/.config/sakura-music/sakura-music toggle"))  -- music visualizer + lyrics on/off
 hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd("~/.config/sakura-music/sakura-music toggle cava"))    -- music visualizer only
