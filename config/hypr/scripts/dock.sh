@@ -9,5 +9,5 @@ if [[ ${1:-} == restart ]]; then
     # start it through Hyprland, so it gets the session's environment, not this script's caller's
     exec hyprctl dispatch "hl.dsp.exec_cmd(\"$0\")" >/dev/null
 fi
-# ~/.local/bin holds a patched build with drag-to-reorder pinned apps; delete it to get the stock dock back
+# ~/.local/bin holds a patched build with Move left/right in the pinned-app menu; delete it to get the stock dock back
 PATH=$HOME/.local/bin:$PATH exec nwg-dock-hyprland -p bottom -i 44 -mb 10 -x -lp start -c "$HOME/.config/wofi/drun.sh"

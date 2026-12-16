@@ -1,0 +1,53 @@
+diff --git a/tools.go b/tools.go
+index a75a268..4b66498 100644
+--- a/tools.go
++++ b/tools.go
+@@ -103,6 +103,7 @@ func pinnedMenuContext(taskID string) gtk.Menu {
+ 		unpinTask(taskID)
+ 	})
+ 	menu.Append(menuItem)
++	addMoveItems(menu, taskID)
+ 
+ 	menu.ShowAll()
+ 	return *menu
+@@ -421,6 +422,7 @@ func clientMenuContext(class string, instances []client) gtk.Menu {
+ 	}
+ 	menu.Append(pinItem)
+ 
++	addMoveItems(menu, class)
+ 	menu.ShowAll()
+ 	return *menu
+ }
+@@ -984,3 +986,32 @@ func md5Hash(text string) string {
+ 	hash := md5.Sum([]byte(text))
+ 	return hex.EncodeToString(hash[:])
+ }
++
++// addMoveItems adds "Move left/right" to a pinned app's right-click menu (the dock has no drag-and-drop).
++func addMoveItems(menu *gtk.Menu, ID string) {
++	idx := -1
++	for i, p := range pinned {
++		if strings.EqualFold(strings.TrimSpace(p), strings.TrimSpace(ID)) {
++			idx = i
++		}
++	}
++	if idx < 0 {
++		return
++	}
++	for _, m := range []struct {
++		label string
++		to    int
++	}{{"Move left", idx - 1}, {"Move right", idx + 1}} {
++		to := m.to
++		if to < 0 || to >= len(pinned) {
++			continue
++		}
++		item := gtk.NewMenuItemWithLabel(m.label)
++		item.Connect("activate", func() {
++			pinned[idx], pinned[to] = pinned[to], pinned[idx]
++			savePinned()
++			buildMainBox()
++		})
++		menu.Append(item)
++	}
++}
