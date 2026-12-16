@@ -1,0 +1,65 @@
+diff --git a/tools.go b/tools.go
+index a75a268..23fb9bd 100644
+--- a/tools.go
++++ b/tools.go
+@@ -93,6 +93,7 @@ func pinnedButton(ID string, position *string) *gtk.Box {
+ 		}
+ 	}
+ 
++	makeReorderable(button, ID)
+ 	return box
+ }
+ 
+@@ -293,6 +294,12 @@ func taskButton(t client, instances []client, position *string) *gtk.Box {
+ 		})
+ 	}
+ 
++	for _, pin := range pinned {
++		if strings.EqualFold(strings.TrimSpace(pin), strings.TrimSpace(t.Class)) {
++			makeReorderable(button, pin)
++			break
++		}
++	}
+ 	return box
+ }
+ 
+@@ -984,3 +991,39 @@ func md5Hash(text string) string {
+ 	hash := md5.Sum([]byte(text))
+ 	return hex.EncodeToString(hash[:])
+ }
++
++// makeReorderable lets a pinned button be dragged onto another one to take its place.
++func makeReorderable(button *gtk.Button, ID string) {
++	target := gtk.NewTargetEntry("text/x-dock-pin", uint(gtk.TargetSameApp), 0)
++	button.DragSourceSet(gdk.Button1Mask, []gtk.TargetEntry{*target}, gdk.ActionMove)
++	button.DragDestSet(gtk.DestDefaultAll, []gtk.TargetEntry{*target}, gdk.ActionMove)
++	button.ConnectDragDataGet(func(_ *gdk.DragContext, data *gtk.SelectionData, _, _ uint) {
++		data.SetText(ID)
++	})
++	button.ConnectDragDataReceived(func(_ *gdk.DragContext, _, _ int, data *gtk.SelectionData, _, _ uint) {
++		src := data.Text()
++		if src == "" || src == ID {
++			return
++		}
++		// rebuild after the drop finishes: destroying the widgets inside their own signal crashes
++		glib.IdleAdd(func() {
++			movePinned(src, ID)
++		})
++	})
++}
++
++func movePinned(src, dst string) {
++	to := -1
++	for i, p := range pinned {
++		if p == dst {
++			to = i
++		}
++	}
++	if to < 0 || !isIn(pinned, src) {
++		return
++	}
++	pinned = remove(pinned, src)
++	pinned = append(pinned[:to], append([]string{src}, pinned[to:]...)...)
++	savePinned()
++	buildMainBox()
++}
