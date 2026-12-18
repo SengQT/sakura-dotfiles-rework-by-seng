@@ -9,8 +9,8 @@ Pill {
     hpad: 4
     spacing: 0
 
-    function focus(arg) { Quickshell.execDetached(["hyprctl", "dispatch", "hl.dsp.focus({ workspace = " + arg + " })"]) }
-    onWheel: d => focus('"e' + (d > 0 ? "-1" : "+1") + '"')
+    function goTo(arg) { Quickshell.execDetached(["hyprctl", "dispatch", "hl.dsp.focus({ workspace = " + arg + " })"]) }
+    onWheel: d => goTo('"e' + (d > 0 ? "-1" : "+1") + '"')
 
     Repeater {
         model: 9
@@ -42,7 +42,7 @@ Pill {
                 font.weight: Font.DemiBold
             }
             HoverHandler { id: hover }
-            MouseArea { anchors.fill: parent; onClicked: root.focus(ws.n) }
+            MouseArea { anchors.fill: parent; onClicked: root.goTo(ws.n) }
         }
     }
 }
