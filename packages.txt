@@ -29,7 +29,6 @@ satty
 wtype
 playerctl
 brightnessctl
-network-manager-applet
 polkit-kde-agent
 blueman
 iwd

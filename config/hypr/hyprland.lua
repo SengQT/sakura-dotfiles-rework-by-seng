@@ -51,7 +51,6 @@ local browser     = "command -v brave >/dev/null && exec brave || exec firefox" 
 -- Or execute your favorite apps at launch like this:
 --
 hl.on("hyprland.start", function ()
-    hl.exec_cmd("nm-applet")
     -- Pixel Sakura desktop (matches the SDDM greeter)
     hl.exec_cmd("fcitx5 -d --replace")   -- keyboard languages: English / Chinese (pinyin)
     hl.exec_cmd("hypridle")   -- locks before sleep (hypr/hypridle.conf -> hyprlock)
