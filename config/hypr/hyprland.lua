@@ -67,6 +67,7 @@ hl.on("hyprland.start", function ()
     hl.exec_cmd("wl-paste --type text --watch cliphist store")
     hl.exec_cmd("wl-paste --type image --watch cliphist store")
     hl.exec_cmd("swayosd-server")
+    hl.exec_cmd("~/.config/hypr/scripts/update-check.sh watch")   -- update reminder with download speed + time, on every network connect/switch
     hl.exec_cmd("Telegram", { workspace = "3 silent" })
 end)
 
@@ -312,6 +313,7 @@ hl.bind(mainMod .. " + H", hl.dsp.exec_cmd("pkill wofi || (cd ~/.config/wofi && 
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("~/.config/sakura-themes/sakura-theme"))  -- theme carousel (press again to close); sakura-theme picks Rust or Python
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(browser))
 hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd("Telegram"))  -- launch Telegram
+hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd("missioncenter"))  -- task manager, like Windows
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())
 hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exec_cmd("~/.config/sakura-music/sakura-music toggle"))  -- music visualizer + lyrics on/off
 hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd("~/.config/sakura-music/sakura-music toggle cava"))    -- music visualizer only

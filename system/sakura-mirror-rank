@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Re-rank /etc/pacman.d/mirrorlist by real download speed from the network you're on now.
+# Runs as root: install to /usr/local/bin (root-owned); a sudoers rule lets your user run it without
+# a password. update-check.sh calls it on login / connect / switch / wake.
+# Prints "<bytes per second> <server line>" for the new fastest mirror.
+set -u
+cand=/etc/pacman.d/mirror-candidates     # root-owned: the mirrors to choose from (Server = ... lines)
+out=/etc/pacman.d/mirrorlist
+results=$(mktemp); trap 'rm -f "$results" "$out.new"' EXIT
+
+while read -r m; do
+    base=${m%/\$repo/os/\$arch}
+    url=${m//\$repo/extra}; url=${url//\$arch/x86_64}
+    ts=$(curl -sf --max-time 4 "$base/lastupdate" | tr -dc 0-9)         # when the mirror last synced
+    # 3 MB of the extra database, max 5 s; failed or wrong answer counts as speed 0
+    r=$(curl -s -o /dev/null -r 0-2999999 --max-time 5 -w '%{http_code} %{speed_download}' "$url/extra.db")
+    bps=${r#* }; bps=${bps%.*}
+    [[ ${r%% *} == 20[06] ]] || bps=0
+    echo "${ts:-0} ${bps:-0} $m" >> "$results"
+done < <(sed -n 's/^Server *= *//p' "$cand")
+
+newest=$(sort -n "$results" | tail -1 | cut -d' ' -f1)
+# fastest first among mirrors synced within a day of the newest; out-of-date or broken ones go last
+ranked=$(awk -v n="$newest" '{ ok = ($1 >= n - 86400 && $2 > 0); print ok, $2, $3 }' "$results" | sort -k1,1nr -k2,2nr)
+
+read -r ok bps top <<<"$ranked"
+(( ok )) || { echo "no working up-to-date mirror (offline?), mirrorlist left as is" >&2; exit 1; }
+
+{
+    echo "# Written by sakura-mirror-rank $(date '+%F %R'): fastest up-to-date mirror first."
+    echo "# Mirrors to choose from: $cand. Out-of-date or broken ones are at the bottom."
+    awk '{ print "Server = " $3 }' <<<"$ranked"
+} > "$out.new"
+chmod 644 "$out.new"
+mv "$out.new" "$out"
+echo "$bps $top"

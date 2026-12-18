@@ -171,6 +171,7 @@ No `pacman -Syu` or other commands needed before or after: it updates the system
 
 | Step | What it does |
 |---|---|
+| **Mirrors** | Ranks the Arch mirrors in `system/mirror-candidates` by real download speed (up-to-date ones only) and writes `/etc/pacman.d/mirrorlist`, fastest first; your old list is kept as `mirrorlist.bak`. Installs `/usr/local/bin/sakura-mirror-rank` plus a sudo rule that lets only that command run without a password, so the update reminder can re-rank on every connect/wake. The candidates are picked for Southeast Asia: edit the file for your region |
 | **Packages** | Updates the system and installs everything in `packages.txt` (`pacman -Syu`, all from the official repos, no AUR), then turns on the Bluetooth service |
 | **Configs** | Links every file in `config/` into `~/.config/` (and the dock divider into `~/.local/share/`). Anything already there is **moved** to `~/.config-backup-<date>/` first, so nothing is lost. Adds the fastfetch greeting to `~/.bashrc` |
 | **Wallpapers** | Downloads `pixel_sakura.gif` + `pixel_sakura_static.png` into `~/Pictures/wallpapers/` |
@@ -193,7 +194,7 @@ Other ways to run it:
 ./install.sh refind                    # just the boot menu
 ```
 
-Step names: `packages` `dotfiles` `wallpaper` `themes` `greeter` `dock` `lyrics` `wifi` `term` `refind`.
+Step names: `mirrors` `packages` `dotfiles` `wallpaper` `themes` `greeter` `dock` `lyrics` `wifi` `term` `refind`.
 Running it again is safe: packages, links, wallpapers and builds already there are kept. Only the dock's pinned list is reset (the old one is saved as `~/.cache/nwg-dock-pinned.bak`).
 
 ### 4. Reboot
@@ -232,6 +233,9 @@ sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/sddm-astronaut-theme
 | Clipboard history | `Super + H` |
 | Screenshot | `Super + Shift + S` or `Shift + Print`: drag an area or click a window · `Print` full screen · `Ctrl + Print` active window. Saved to ~/Pictures/Screenshots and copied; click the notification to annotate |
 | Emoji / calculator | `Super + .` / `Super + =` |
+| Task manager | `Ctrl + Shift + Esc` opens Mission Center: pick an app, **End Task** |
+| Update reminder | Whenever you get online (login, connect, switch network, wake) the mirrors are re-ranked and a notification shows the download speed, how many updates are waiting, their size and about how long they'd take. It never installs anything: update yourself (`sudo pacman -Syu`) when it says it's a good time |
+| Tray icons | Click one to jump to that app's window, even on another workspace; click again to hide it to the tray. Right-click for its menu |
 | Notifications | Click the bell in the middle of the bar. Right-click it (or `Super + Shift + N`) for **Do Not Disturb** |
 | Wi-Fi | Click the Wi-Fi icon for the network panel (click a network to connect); right-click opens `iwctl` |
 | Volume / mic / brightness | Hover the icon and a slider panel drops below it (drag it, or scroll; the speaker panel has a Mixer button). Volume: click opens the mixer (`pavucontrol`), right-click mutes. Mic: click mutes. Scroll on an icon adjusts it. The laptop's volume, mute, mic, brightness and play/pause/next/previous keys work too, also on the lock screen |
@@ -326,6 +330,7 @@ sakura-dotfiles/
 │   ├── kitty/                  terminal + colour scheme
 │   └── fastfetch/              terminal greeting (config + kitty-greeting.sh)
 ├── dock/pinned                 default pinned apps (copied, the dock edits it)
+├── system/                     installed by `install.sh mirrors`: sakura-mirror-rank, mirror-candidates
 ├── local/                      → linked into ~/.local/ (bin/sakura-run, the dock divider icon)
 ├── rust/port_cases.rs          replays the recorded Python cases in the Rust apps' tests
 ├── refind/                     sakura boot-menu theme + install-refind-theme.sh

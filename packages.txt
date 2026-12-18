@@ -79,3 +79,9 @@ wireplumber
 bluez
 bluez-utils
 gtk4
+
+# fast mirrors + update reminder (system/sakura-mirror-rank, hypr/scripts/update-check.sh): checkupdates
+pacman-contrib
+
+# task manager: Ctrl+Shift+Esc
+mission-center

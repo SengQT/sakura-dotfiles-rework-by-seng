@@ -29,6 +29,24 @@ ask_no() { local a; read -rp "$(printf '%s?%s %s [y/N] ' "$pink" "$reset" "$1")"
 command -v pacman >/dev/null || { echo "This installer is for Arch Linux (pacman)."; exit 1; }
 
 # ---------------------------------------------------------------------------
+step_mirrors() {
+    say "Fast Arch mirrors: ranks them by real download speed, re-ranked on every connect/wake"
+    info "chooses from system/mirror-candidates (picked for Southeast Asia: edit it for your region)"
+    sudo install -m755 "$REPO/system/sakura-mirror-rank" /usr/local/bin/sakura-mirror-rank
+    sudo install -m644 "$REPO/system/mirror-candidates" /etc/pacman.d/mirror-candidates
+    # lets update-check.sh run exactly this command as root, no arguments, without a password
+    local rule; rule=$(mktemp)
+    printf '%s ALL=(root) NOPASSWD: /usr/local/bin/sakura-mirror-rank ""\n' "$USER" > "$rule"
+    if visudo -cf "$rule" >/dev/null; then
+        sudo install -m440 "$rule" /etc/sudoers.d/sakura-mirror-rank
+    else
+        info "the sudo rule failed its syntax check, skipped (mirrors are then ranked only now)"
+    fi
+    rm -f "$rule"
+    [[ -e /etc/pacman.d/mirrorlist.bak ]] || sudo cp /etc/pacman.d/mirrorlist /etc/pacman.d/mirrorlist.bak
+    sudo /usr/local/bin/sakura-mirror-rank >/dev/null || info "couldn't rank now (offline?), mirrorlist unchanged"
+}
+
 step_packages() {
     say "Updating the system and installing packages from packages.txt"
     local skip='^$'
@@ -194,7 +212,7 @@ step_refind() {
 }
 
 # ---------------------------------------------------------------------------
-ALL=(packages dotfiles wallpaper themes greeter dock lyrics wifi term)
+ALL=(mirrors packages dotfiles wallpaper themes greeter dock lyrics wifi term)
 steps=()
 mode=steps
 if [[ $# -eq 0 ]]; then
@@ -206,6 +224,7 @@ if [[ $# -eq 0 ]]; then
     steps=("${ALL[@]}")
 elif [[ "$1" == "--ask" ]]; then
     printf '\n%s%s  Pixel Sakura dotfiles%s\n\n' "$bold" "$pink" "$reset"
+    ask "Rank the Arch mirrors by speed, and re-rank them on every connect/wake?" && steps+=(mirrors)
     ask "Update the system and install packages (pacman)?" && steps+=(packages)
     ask "Link configs (Hyprland, Waybar, dock, ...)?"    && steps+=(dotfiles)
     ask "Download the sakura wallpapers?"                && steps+=(wallpaper)
