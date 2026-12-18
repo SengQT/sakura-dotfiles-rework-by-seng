@@ -12,6 +12,7 @@ window#waybar.corner-clock {
     background: transparent;
 }
 
+#custom-keys-hint,
 #custom-corner-clock {
     /* same glass as the dock (nwg-dock-hyprland/style.css) */
     background: @glass;

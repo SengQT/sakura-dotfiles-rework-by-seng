@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# keys: list the desktop keybinds, read from hyprland.lua (each bind's trailing "-- comment").
+#   keys            all of them
+#   keys <word>     only lines matching <word>, e.g. keys music, keys screenshot
+CONF="${HYPR_CONF:-$HOME/.config/hypr/hyprland.lua}"
+[[ -r $CONF ]] || { echo "keys: can't read $CONF" >&2; exit 1; }
+
+awk '
+/hl\.bind\(/ && !/release = true/ {
+    # key: the first argument, e.g.  mainMod .. " + SHIFT + " .. i  ->  Super + Shift + 1-9
+    k = $0; sub(/.*hl\.bind\(/, "", k); sub(/,.*/, "", k)
+    gsub(/mainMod/, "SUPER", k); gsub(/\.\. *i *$/, "1-9", k); gsub(/"|\.\.| /, "", k); gsub(/\+/, " + ", k)
+    n = split("SUPER:Super SHIFT:Shift CTRL:Ctrl ALT:Alt grave:` period:. equal:= backslash:\\ bracketleft:[ bracketright:] " \
+              "mouse_down:ScrollDown mouse_up:ScrollUp mouse:272:LeftDrag mouse:273:RightDrag switch:on:LidSwitch:Lid " \
+              "XF86AudioRaiseVolume:VolumeUp XF86AudioLowerVolume:VolumeDown XF86AudioMute:Mute XF86AudioMicMute:MicMute " \
+              "XF86MonBrightnessUp:BrightnessUp XF86MonBrightnessDown:BrightnessDown XF86AudioNext:Next " \
+              "XF86AudioPause:Pause XF86AudioPlay:Play XF86AudioPrev:Prev", m, " ")
+    for (j = 1; j <= n; j++) { c = m[j]; at = match(c, /:[^:]*$/); from = substr(c, 1, at - 1); to = substr(c, at + 1)
+        p = index(k, from); if (p) k = substr(k, 1, p - 1) to substr(k, p + length(from)) }
+    d = ""; if (match($0, /\)[ \t]+--[ \t]+/)) d = substr($0, RSTART + RLENGTH)
+    printf "%-24s %s\n", k, d
+}' "$CONF" | if [[ -n ${1:-} ]]; then grep -i -- "$1"; else cat; fi

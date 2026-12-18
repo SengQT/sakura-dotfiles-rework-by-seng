@@ -299,31 +299,33 @@ hl.device({
 local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 
 -- Example binds, see https://wiki.hypr.land/Configuring/Basics/Binds/ for more
-hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal))
-local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close())
+hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal))  -- terminal
+local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close())  -- close window
 -- closeWindowBind:set_enabled(false)
-hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
-hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
+hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))  -- file manager
+hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))  -- float / tile window
 hl.bind(mainMod .. " + R",     hl.dsp.exec_cmd(menu))  -- app launcher
 hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd("~/.config/waybar/scripts/lang.sh toggle"))  -- keyboard language English <-> 中文, like Windows
-hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
-hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
-hl.bind(mainMod .. " + H", hl.dsp.exec_cmd("pkill wofi || (cd ~/.config/wofi && cliphist list | wofi --dmenu --prompt 'Clipboard' | cliphist decode | wl-copy)"))
+hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())  -- pseudo-tile window
+hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))  -- split sideways / up-down (dwindle only)
+hl.bind(mainMod .. " + H", hl.dsp.exec_cmd("pkill wofi || (cd ~/.config/wofi && cliphist list | wofi --dmenu --prompt 'Clipboard' | cliphist decode | wl-copy)"))  -- clipboard history
+hl.bind(mainMod .. " + Home", hl.dsp.exec_cmd("pkill wofi || (cd ~/.config/wofi && ~/.local/bin/keys | wofi --dmenu --insensitive --prompt 'Keybinds' >/dev/null)"))  -- keybind helper: search every shortcut (terminal: keys)
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("~/.config/sakura-themes/sakura-theme"))  -- theme carousel (press again to close); sakura-theme picks Rust or Python
-hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(browser))
+hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(browser))  -- browser
 hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd("Telegram"))  -- launch Telegram
 hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd("missioncenter"))  -- task manager, like Windows
-hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())
+hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())  -- fullscreen
 hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exec_cmd("~/.config/sakura-music/sakura-music toggle"))  -- music visualizer + lyrics on/off
 hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd("~/.config/sakura-music/sakura-music toggle cava"))    -- music visualizer only
 hl.bind(mainMod .. " + SHIFT + L", hl.dsp.exec_cmd("~/.config/sakura-music/sakura-music toggle lyrics"))  -- lyrics only
+hl.bind(mainMod .. " + SHIFT + I", hl.dsp.exec_cmd("~/.config/sakura-music/sakura-music toggle specs"))  -- PC specs panel on/off
 -- lyrics out of sync with this song? nudge them 0.5 s (remembered per song)
-hl.bind(mainMod .. " + SHIFT + bracketright", hl.dsp.exec_cmd("~/.config/sakura-music/sakura-music nudge sooner"), { repeating = true })
-hl.bind(mainMod .. " + SHIFT + bracketleft",  hl.dsp.exec_cmd("~/.config/sakura-music/sakura-music nudge later"),  { repeating = true })
-hl.bind(mainMod .. " + SHIFT + backslash",    hl.dsp.exec_cmd("~/.config/sakura-music/sakura-music nudge reset"))
+hl.bind(mainMod .. " + SHIFT + bracketright", hl.dsp.exec_cmd("~/.config/sakura-music/sakura-music nudge sooner"), { repeating = true })  -- lyrics 0.5 s sooner (this song)
+hl.bind(mainMod .. " + SHIFT + bracketleft",  hl.dsp.exec_cmd("~/.config/sakura-music/sakura-music nudge later"),  { repeating = true })  -- lyrics 0.5 s later (this song)
+hl.bind(mainMod .. " + SHIFT + backslash",    hl.dsp.exec_cmd("~/.config/sakura-music/sakura-music nudge reset"))  -- lyrics timing reset
 
 -- Super+` : pull your terminal over everything (maximized); press again to put it back
-hl.bind(mainMod .. " + grave", hl.dsp.exec_cmd("~/.local/bin/sakura-run term"))  -- Rust (2 ms), Python fallback
+hl.bind(mainMod .. " + grave", hl.dsp.exec_cmd("~/.local/bin/sakura-run term"))  -- pull your terminal over everything; again: put it back
 hl.bind(mainMod .. " + period", hl.dsp.exec_cmd("~/.config/hypr/scripts/emoji.py"))   -- emoji picker
 hl.bind(mainMod .. " + equal",  hl.dsp.exec_cmd("~/.config/hypr/scripts/calc.py"))    -- calculator
 hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("swaync-client -d -sw"))          -- Do Not Disturb on/off
@@ -331,11 +333,11 @@ hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("swaync-client -d -sw"))     
 -- Windows-style switcher: hold SUPER (or ALT), tap TAB to step through all windows
 -- in a fixed order, release the key to stay on the selected window.
 local superTab = "~/.config/hypr/scripts/super-tab.sh"
-hl.bind(mainMod .. " + TAB",         hl.dsp.exec_cmd(superTab .. " next"))
-hl.bind(mainMod .. " + SHIFT + TAB", hl.dsp.exec_cmd(superTab .. " prev"))
+hl.bind(mainMod .. " + TAB",         hl.dsp.exec_cmd(superTab .. " next"))  -- next window (hold Super)
+hl.bind(mainMod .. " + SHIFT + TAB", hl.dsp.exec_cmd(superTab .. " prev"))  -- previous window (hold Super)
 hl.bind(mainMod .. " + Super_L",     hl.dsp.exec_cmd(superTab .. " done"), { release = true })
-hl.bind("ALT + TAB",                 hl.dsp.exec_cmd(superTab .. " next"))
-hl.bind("ALT + SHIFT + TAB",         hl.dsp.exec_cmd(superTab .. " prev"))
+hl.bind("ALT + TAB",                 hl.dsp.exec_cmd(superTab .. " next"))  -- next window (hold Alt)
+hl.bind("ALT + SHIFT + TAB",         hl.dsp.exec_cmd(superTab .. " prev"))  -- previous window (hold Alt)
 hl.bind("ALT + Alt_L",               hl.dsp.exec_cmd(superTab .. " done"), { release = true })
 
 -- System Power Shortcuts
@@ -343,57 +345,57 @@ hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("~/.config/waybar/scripts/pow
 hl.bind(mainMod .. " + SHIFT + X", hl.dsp.exec_cmd("~/.config/waybar/scripts/power-menu.sh shutdown"))  -- Shut down (asks: Enter / Esc)
 
 -- Move focus with mainMod + arrow keys
-hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }))
-hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }))
-hl.bind(mainMod .. " + up",    hl.dsp.focus({ direction = "up" }))
-hl.bind(mainMod .. " + down",  hl.dsp.focus({ direction = "down" }))
+hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }))  -- focus left
+hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }))  -- focus right
+hl.bind(mainMod .. " + up",    hl.dsp.focus({ direction = "up" }))  -- focus up
+hl.bind(mainMod .. " + down",  hl.dsp.focus({ direction = "down" }))  -- focus down
 
 -- Switch workspaces with mainMod + [1-9]
 -- Move active window to a workspace with mainMod + SHIFT + [1-9]
 for i = 1, 9 do
-    hl.bind(mainMod .. " + " .. i,             hl.dsp.focus({ workspace = i}))
-    hl.bind(mainMod .. " + SHIFT + " .. i,     hl.dsp.window.move({ workspace = i }))
+    hl.bind(mainMod .. " + " .. i,             hl.dsp.focus({ workspace = i}))  -- go to workspace 1-9
+    hl.bind(mainMod .. " + SHIFT + " .. i,     hl.dsp.window.move({ workspace = i }))  -- move window to workspace 1-9
 end
 
 -- Example special workspace (scratchpad)
-hl.bind(mainMod .. " + S",          hl.dsp.workspace.toggle_special("magic"))
-hl.bind(mainMod .. " + ALT + S",   hl.dsp.window.move({ workspace = "special:magic" }))  -- (Super+Shift+S = screenshot)
+hl.bind(mainMod .. " + S",          hl.dsp.workspace.toggle_special("magic"))  -- scratchpad show / hide
+hl.bind(mainMod .. " + ALT + S",   hl.dsp.window.move({ workspace = "special:magic" }))  -- move window to scratchpad
 
 -- Scroll through existing workspaces with mainMod + scroll
-hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
-hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }))
+hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))  -- next workspace
+hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }))  -- previous workspace
 
 -- Move/resize windows with mainMod + LMB/RMB and dragging
-hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),    { mouse = true })
-hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
+hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),    { mouse = true })  -- drag to move window
+hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })  -- drag to resize window
 
 -- Closing the lid locks at once (hyprlock, in this session: no trip to the login screen), so the
 -- lock screen is already up when the lid opens. hypridle also locks before any sleep.
 -- If hyprlock is missing or fails, it falls back to the SDDM login screen, so the lid always locks.
 local greeter = "busctl call org.freedesktop.DisplayManager /org/freedesktop/DisplayManager/Seat0 org.freedesktop.DisplayManager.Seat SwitchToGreeter"
-hl.bind("switch:on:Lid Switch", hl.dsp.exec_cmd("pidof hyprlock || hyprlock || " .. greeter), { locked = true })
+hl.bind("switch:on:Lid Switch", hl.dsp.exec_cmd("pidof hyprlock || hyprlock || " .. greeter), { locked = true })  -- closing the lid locks
 
 -- Laptop multimedia keys for volume and LCD brightness
-hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
-hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),      { locked = true, repeating = true })
-hl.bind("XF86AudioMute",        hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),      { locked = true, repeating = true })
-hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),   { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessUp",  hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%+"),                  { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessDown",hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%-"),                  { locked = true, repeating = true })
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })  -- volume up
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),      { locked = true, repeating = true })  -- volume down
+hl.bind("XF86AudioMute",        hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),      { locked = true, repeating = true })  -- mute
+hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),   { locked = true, repeating = true })  -- mic mute
+hl.bind("XF86MonBrightnessUp",  hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%+"),                  { locked = true, repeating = true })  -- brightness up
+hl.bind("XF86MonBrightnessDown",hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%-"),                  { locked = true, repeating = true })  -- brightness down
 
 --screenshot
 -- saved to ~/Pictures/Screenshots + copied; click the notification to annotate
 local shot = "~/.config/hypr/scripts/screenshot.sh"
-hl.bind("Print",         hl.dsp.exec_cmd(shot .. " full"))    -- whole screen
-hl.bind("SHIFT + Print", hl.dsp.exec_cmd(shot .. " snip"))    -- drag an area or click a window
-hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd(shot .. " snip"))  -- same, like Windows (laptop screenshot keys send this)
-hl.bind("CTRL + Print",  hl.dsp.exec_cmd(shot .. " window"))  -- active window
+hl.bind("Print",         hl.dsp.exec_cmd(shot .. " full"))  -- screenshot: whole screen
+hl.bind("SHIFT + Print", hl.dsp.exec_cmd(shot .. " snip"))  -- screenshot: drag an area or click a window
+hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd(shot .. " snip"))  -- screenshot: area, like Windows (laptop screenshot keys send this)
+hl.bind("CTRL + Print",  hl.dsp.exec_cmd(shot .. " window"))  -- screenshot: active window
 
 -- Requires playerctl
-hl.bind("XF86AudioNext",  hl.dsp.exec_cmd("playerctl next"),       { locked = true })
-hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
-hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
-hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = true })
+hl.bind("XF86AudioNext",  hl.dsp.exec_cmd("playerctl next"),       { locked = true })  -- next track
+hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })  -- play / pause
+hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })  -- play / pause
+hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = true })  -- previous track
 
 --------------------------------
 ---- WINDOWS AND WORKSPACES ----
@@ -485,10 +487,10 @@ hl.layer_rule({
     ignore_alpha = 0.1,
 })
 
--- Frosted-glass blur behind the lyrics panel (kitty panel, namespace sakura-lyrics)
+-- Frosted-glass blur behind the lyrics and PC specs panels (kitty panels, namespaces sakura-lyrics/-specs)
 hl.layer_rule({
     name  = "blur-lyrics",
-    match = { namespace = "^sakura-lyrics$" },
+    match = { namespace = "^sakura-(lyrics|specs)$" },
     blur         = true,
     ignore_alpha = 0,
 })

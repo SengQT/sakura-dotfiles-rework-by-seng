@@ -1,4 +1,5 @@
 // Corner clock — a third transparent, click-through waybar at the bottom right.
+// Bottom left: a hint for the keybind helper (Super+Home).
 // Shows date + time (the old bar clock's format) only while windows cover the desktop clock.
 // Started from hyprland.lua:  waybar -c ~/.config/waybar/corner-clock.jsonc -s ~/.config/waybar/corner-clock.css
 {
@@ -11,10 +12,18 @@
     // same row as the dock: cancels the space the dock reserves (57 px tall + 10 px gap)
     "margin-bottom": -57,
     "margin-right": 10,
+    "margin-left": 10,
 
-    "modules-left": [],
+    "modules-left": ["custom/keys-hint"],
     "modules-center": [],
     "modules-right": ["custom/corner-clock"],
+
+    "custom/keys-hint": {
+        "exec": "echo '⌨  Super + Home  ·  keybinds'",
+        "interval": "once",
+        "format": "{}",
+        "tooltip": false
+    },
 
     "custom/corner-clock": {
         "exec": "~/.config/waybar/scripts/corner-clock.sh",
