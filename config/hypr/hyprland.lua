@@ -54,7 +54,7 @@ hl.on("hyprland.start", function ()
     -- Pixel Sakura desktop (matches the SDDM greeter)
     hl.exec_cmd("fcitx5 -d --replace")   -- keyboard languages: English / Chinese (pinyin)
     hl.exec_cmd("hypridle")   -- locks before sleep (hypr/hypridle.conf -> hyprlock)
-    hl.exec_cmd("swaync")   -- notifications (top middle) + notification panel
+    hl.exec_cmd("systemctl --user start swaync")   -- notifications (top middle) + notification panel; via systemd so D-Bus activation (bar's swaync-client) reuses it instead of a second copy
     hl.exec_cmd("env QS_ICON_THEME=Adwaita qs -c sakura-bar")   -- top bar (Quickshell: config/quickshell/sakura-bar). Fallback: hl.exec_cmd("waybar")
     hl.exec_cmd("waybar -c ~/.config/waybar/desktop-clock.jsonc -s ~/.config/waybar/desktop-clock.css")
     hl.exec_cmd("waybar -c ~/.config/waybar/corner-clock.jsonc -s ~/.config/waybar/corner-clock.css")   -- date + time when windows cover the desktop clock
