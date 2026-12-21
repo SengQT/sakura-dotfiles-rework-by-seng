@@ -143,7 +143,15 @@ step_greeter() {
     printf '[General]\nInputMethod=qtvirtualkeyboard\n' | sudo tee /etc/sddm.conf.d/virtualkbd.conf >/dev/null
     # Wayland login screen (weston kiosk) instead of Xorg: it exits after login, where Xorg stayed
     # running all session (~150 MB). Undo: sudo rm /etc/sddm.conf.d/10-wayland.conf
-    printf '[General]\nDisplayServer=wayland\n\n[Wayland]\nCompositorCommand=weston --shell=kiosk\n' | sudo tee /etc/sddm.conf.d/10-wayland.conf >/dev/null
+    # Hybrid NVIDIA laptops: glvnd hands weston 16+ NVIDIA's EGL, which renders on the dGPU and
+    # can't show it on the iGPU's built-in panel (blank greeter). Force Mesa's EGL there.
+    local env=
+    if [ -e /usr/share/glvnd/egl_vendor.d/10_nvidia.json ] &&
+       grep -lx connected /sys/class/drm/card*-eDP-*/status 2>/dev/null | head -1 |
+         sed -E 's|-eDP-[^/]*/status$|/device/driver|' | xargs -r readlink -f | grep -qv nvidia; then
+        env='env __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json '
+    fi
+    printf '[General]\nDisplayServer=wayland\n\n[Wayland]\nCompositorCommand=%sweston --shell=kiosk\n' "$env" | sudo tee /etc/sddm.conf.d/10-wayland.conf >/dev/null
     # -f replaces whatever display manager was enabled before (gdm, cosmic-greeter, ...)
     sudo systemctl enable -f sddm
     info "SDDM will be your login screen after the next reboot."

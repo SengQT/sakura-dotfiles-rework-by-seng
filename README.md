@@ -351,7 +351,11 @@ Switch to a text console with `Ctrl + Alt + F3`, log in, and check
 `hyprctl configerrors`, or restore your old config from `~/.config-backup-<date>/`.
 
 **Login screen blank after the Wayland switch**
-The login screen runs on Wayland (weston) so it can exit after login. If it stays blank:
+The login screen runs on Wayland (weston) so it can exit after login. On AMD/Intel + NVIDIA
+laptops, weston 16 draws with NVIDIA and the screen stays blank (`journalctl -b | grep dmabuf`
+shows `Failed to import dmabuf`); the installer now forces Mesa there, so re-run it, or add
+`env __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json ` in front of
+`weston` in `/etc/sddm.conf.d/10-wayland.conf`. If it still stays blank:
 `Ctrl + Alt + F3`, log in, run `sudo rm /etc/sddm.conf.d/10-wayland.conf && sudo systemctl restart sddm`
 to go back to the Xorg login screen.
 
