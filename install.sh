@@ -2,9 +2,9 @@
 # Pixel Sakura dotfiles installer (Arch Linux + Hyprland).
 #
 #   ./install.sh               everything: asks for your password once, then only
-#                              "backup kernel?", "boot menu too?" and "reboot now?" at the end
+#                              "editor shortcuts?", "backup kernel?", "boot menu too?" and "reboot now?"
 #   ./install.sh --ask         asks before each step
-#   ./install.sh --all         everything except the backup kernel and boot menu (rEFInd), no questions
+#   ./install.sh --all         everything except the editor shortcuts, backup kernel and boot menu (rEFInd), no questions
 #   ./install.sh packages dotfiles themes ...   only these steps
 #
 # Your existing config files are moved to ~/.config-backup-<date>/ before
@@ -83,6 +83,11 @@ link() {
     info "linked ~/${dest#"$HOME"/}"
 }
 
+# add LINE to ~/.bashrc unless it is already there
+bashrc_line() {
+    grep -qxF "$1" "$HOME/.bashrc" 2>/dev/null || { printf '\n%s\n' "$1" >> "$HOME/.bashrc"; info "added $2 to ~/.bashrc"; }
+}
+
 step_dotfiles() {
     say "Linking config files into ~/.config"
     while IFS= read -r -d '' f; do
@@ -93,11 +98,17 @@ step_dotfiles() {
     done < <(find "$REPO/local" -type f -print0)
     gtk-update-icon-cache -f -t "$HOME/.local/share/icons/hicolor" >/dev/null 2>&1 || true
     # fastfetch greeting in new kitty windows
-    local greet='[ -f ~/.config/fastfetch/kitty-greeting.sh ] && . ~/.config/fastfetch/kitty-greeting.sh'
-    grep -qxF "$greet" "$HOME/.bashrc" 2>/dev/null || { printf '\n%s\n' "$greet" >> "$HOME/.bashrc"; info "added the fastfetch greeting to ~/.bashrc"; }
+    bashrc_line '[ -f ~/.config/fastfetch/kitty-greeting.sh ] && . ~/.config/fastfetch/kitty-greeting.sh' "the fastfetch greeting"
     # the bar, dock, launcher, terminal and window borders read the theme through this link
     [[ -e "$HOME/.config/sakura-themes/current" ]] || ln -sfn pixel-sakura "$HOME/.config/sakura-themes/current"
     if (( BACKED_UP > 0 )); then say "Old files saved in $BACKUP"; else info "nothing to back up"; fi
+}
+
+step_editors() {
+    say "Editor shortcuts: code, cursor and antigravity open the current folder, then close the terminal"
+    [[ ${EDITORS_OK:-} ]] || ask_no "Close the terminal when you open an editor from it?" || { info "skipped"; return 0; }
+    link "$REPO/config/bash/editors.sh" "$HOME/.config/bash/editors.sh"
+    bashrc_line '[ -f ~/.config/bash/editors.sh ] && . ~/.config/bash/editors.sh' "the editor shortcuts"
 }
 
 fetch_astronaut() {
@@ -286,6 +297,7 @@ elif [[ "$1" == "--ask" ]]; then
     ask "Build the Rust Wi-Fi panel (needs Rust/cargo)?"  && steps+=(wifi)
     ask "Build the Rust terminal toggle and theme carousel (needs Rust/cargo)?" && steps+=(term)
     ask "Check after every pacman update that the desktop will still start?" && steps+=(updatecheck)
+    ask_no "Close the terminal when you open code, cursor or antigravity from it? (optional)" && { steps+=(editors); EDITORS_OK=1; }
     ask_no "Install the LTS kernel as a backup? (optional, adds a boot entry)" && { steps+=(lts); LTS_OK=1; }
     ask_no "Install the rEFInd boot menu theme? (optional, changes your boot loader)" && { steps+=(refind); REFIND_OK=1; }
 elif [[ "$1" == "--all" ]]; then
@@ -311,6 +323,9 @@ done
 echo
 say "Done!"
 if [[ $mode == full ]]; then
+    echo
+    echo "  Optional: code, cursor and antigravity close the terminal once the editor opens; add it later with ./install.sh editors"
+    if ask_no "Add the editor shortcuts too?"; then EDITORS_OK=1 step_editors; fi
     echo
     echo "  Optional: the LTS kernel as a backup if a new kernel won't start; add it later with ./install.sh lts"
     if ask_no "Install the LTS kernel too?"; then LTS_OK=1 step_lts; fi

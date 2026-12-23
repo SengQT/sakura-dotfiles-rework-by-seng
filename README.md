@@ -165,8 +165,8 @@ cd ~/sakura-dotfiles
 ```
 
 That's all. It asks for your password once, then installs everything below with no other
-questions (10–20 minutes, mostly the Rust builds). At the end it asks three things: whether to add the
-LTS backup kernel (**Enter** = no), whether to add the rEFInd boot menu (**Enter** = no), and whether to reboot now (**Enter** = yes).
+questions (10–20 minutes, mostly the Rust builds). At the end it asks four things: whether to add the
+editor shortcuts (**Enter** = no), whether to add the LTS backup kernel (**Enter** = no), whether to add the rEFInd boot menu (**Enter** = no), and whether to reboot now (**Enter** = yes).
 No `pacman -Syu` or other commands needed before or after: it updates the system itself.
 
 <details>
@@ -185,6 +185,7 @@ No `pacman -Syu` or other commands needed before or after: it updates the system
 | **Wi-Fi** | Builds `sakura-wifi`, the Rust Wi-Fi panel, into `~/.local/bin`. Without it the bar uses `wifi-menu.py` (same panel, needs Python) |
 | **Term** | Builds `sakura-term` (`` Super + ` `` terminal toggle, ~2 ms) and `sakura-theme-picker` (`Super + T` theme carousel, ~0.18 s) into `~/.local/bin`. Without them the Python versions run (`term-toggle.py`, `picker.py`) |
 | **Update check** | Installs `/usr/local/bin/update-check` and a pacman hook that runs it after every install, update or removal (about a second). It checks dependencies, the boot image and NVIDIA driver for each kernel, missing libraries in Hyprland, SDDM and AUR programs, and the login screen, then prints `RESULT: no problems found` or what to fix before rebooting. It only warns, and can't catch bugs that show up only when the new kernel boots. Not the same as `config/hypr/scripts/update-check.sh`, which reminds you that updates are waiting |
+| **Editors** *(optional)* | Makes `code`, `cursor` and `antigravity` open the current folder (an empty window in `~`) and then close the terminal. Adds one line to `~/.bashrc` that loads `config/bash/editors.sh` |
 | **LTS kernel** *(optional)* | Installs `linux-lts` next to your kernel (plus `nvidia-open-lts` if you use `nvidia-open`) to boot from if a new kernel won't start. Its boot image is set up like your main one, an existing `linux-lts.preset` is never changed, and the sakura rEFInd menu gets an ARCHLINUX LTS entry |
 | **rEFInd** *(optional)* | Installs the rEFInd boot menu with the Pixel Sakura theme (in the style of rEFInd-minimal): soft sakura gradient, flat slate logos, frosted shadowed selection card, names at the bottom centre, slate restart/shut-down buttons, only these entries: ARCHLINUX, ARCHLINUX LTS (if `linux-lts` is installed) and WINDOWS (auto-detected even on another drive), no firmware button, 20 s timeout. Asks again before touching the boot loader. Re-run just this part any time with `refind/install-refind-theme.sh`. |
 
@@ -194,13 +195,14 @@ Other ways to run it:
 
 ```bash
 ./install.sh --ask                     # asks before every step (Enter = yes, n = skip)
-./install.sh --all                     # everything except the LTS kernel and rEFInd, no questions at all
+./install.sh --all                     # everything except the editor shortcuts, LTS kernel and rEFInd, no questions at all
 ./install.sh dotfiles dock             # only specific steps
 ./install.sh refind                    # just the boot menu
 ./install.sh lts                       # just the LTS backup kernel
+./install.sh editors                   # just the editor shortcuts
 ```
 
-Step names: `mirrors` `packages` `dotfiles` `wallpaper` `themes` `greeter` `dock` `lyrics` `wifi` `term` `updatecheck` `lts` `refind`.
+Step names: `mirrors` `packages` `dotfiles` `wallpaper` `themes` `greeter` `dock` `lyrics` `wifi` `term` `updatecheck` `editors` `lts` `refind`.
 Running it again is safe: packages, links, wallpapers and builds already there are kept. Only the dock's pinned list is reset (the old one is saved as `~/.cache/nwg-dock-pinned.bak`).
 
 ### 4. Reboot
@@ -287,6 +289,7 @@ git add -A && git commit -m "tweak bar" && git push
 | Chinese input / other languages | `fcitx5-configtool` (right-click the EN/中 pill), or `config/fcitx5/profile`. Don't need it? Remove the `fcitx5` line from `hyprland.lua` and the EN/中 `Pill` from `config/quickshell/sakura-bar/Bar.qml` |
 | Other login-screen style | `sudo sed -i 's\|^ConfigFile=.*\|ConfigFile=Themes/cyberpunk.conf\|' /usr/share/sddm/themes/sddm-astronaut-theme/metadata.desktop` (styles: `astronaut`, `black_hole`, `cyberpunk`, `hyprland_kath`, `jake_the_dog`, `japanese_aesthetic`, `pixel_sakura`, `pixel_sakura_static`, `post-apocalyptic_hacker`, `purple_leaves`) |
 | Terminal greeting (fastfetch) | Add `[ -f ~/.config/fastfetch/kitty-greeting.sh ] && . ~/.config/fastfetch/kitty-greeting.sh` to `~/.bashrc`; put pictures in `~/Pictures/fastfetch/` for a random one beside the info (none = text only). Info lines: `config/fastfetch/config.jsonc` |
+| Editor shortcuts (`code`, `cursor`, `antigravity` close the terminal) | On: `./install.sh editors`, then open a new terminal. Off: delete the `editors.sh` line from `~/.bashrc`. The terminal stays open if `code` or `cursor` fails to start, when you pass an option (`code --wait`), and in an editor's own terminal. Closing it also stops background jobs started there |
 | Boot menu look | colours in `refind/tools/make-theme.py` → run `python3 -I refind/tools/make-theme.py`, then re-run `refind/install-refind-theme.sh` |
 
 </details>
@@ -335,6 +338,7 @@ sakura-dotfiles/
 │   ├── swaync/                 notification settings
 │   ├── wofi/                   app launcher
 │   ├── kitty/                  terminal + colour scheme
+│   ├── bash/                   optional editor shortcuts (editors.sh)
 │   └── fastfetch/              terminal greeting (config + kitty-greeting.sh)
 ├── dock/pinned                 default pinned apps (copied, the dock edits it)
 ├── system/                     root files: sakura-mirror-rank + mirror-candidates (`install.sh mirrors`), update-check + its pacman hook (`updatecheck`)
