@@ -67,6 +67,9 @@ cd ~/sakura-dotfiles && ./install.sh     # ~10–20 min, backs up your old confi
 - **Hyprland 0.57 or newer** — this config uses Hyprland's **Lua** config format
   (`hyprland.lua`). Older Hyprland versions only read `hyprland.conf` and won't load it.
 - A **UEFI** machine if you want the optional rEFInd boot menu
+- For the optional **LTS backup kernel**: about 400 MB free on `/` (download included) and 200 MB on
+  the boot partition. The sakura rEFInd menu gets its entry automatically; with GRUB,
+  or systemd-boot without `.efi` images, you add the entry yourself (the installer tells you how)
 - Internet access (the installer downloads the login-screen theme and wallpapers)
 
 Every package comes from the official repos (`core`/`extra`) — no AUR helper needed.
