@@ -1,0 +1,84 @@
+#!/bin/bash
+# Checks after each pacman update that the next boot should reach the desktop.
+# Runs from zz-update-check.hook, or by hand: sudo update-check
+# (the update reminder in the bar is config/hypr/scripts/update-check.sh)
+# shortcut: does not boot the new kernel, test it in a VM if that is ever needed
+export LC_ALL=C
+problems=0
+ok()   { echo "  ok       $1"; }
+bad()  { echo "  PROBLEM  $1"; problems=$((problems + 1)); }
+note() { echo "  note     $1"; }
+
+tmp=$(mktemp) || exit 1
+trap 'rm -f "$tmp"' EXIT
+
+if out=$(pacman -Dk 2>&1); then ok "package dependencies"; else bad "package dependencies: $out"; fi
+
+# value of the default preset's setting $1 (kver, image or uki) in the mkinitcpio preset $2
+setting() { sed -nE "s/^(default|ALL)_$1=[\"']?([^\"']*).*/\2/p" "$2" | tail -1; }
+
+# $1 = kernel version, $2 = its mkinitcpio preset
+check_boot_image() {
+    local uki img vm
+    [ -f "$2" ] || { note "boot image for $1 not checked (no mkinitcpio preset)"; return; }
+    uki=$(setting uki "$2") img=$(setting image "$2") vm=$(setting kver "$2")
+    if [ -n "$uki" ]; then
+        if [ ! -s "$uki" ]; then bad "no boot image for $1 at $uki, run: sudo mkinitcpio -P"; return; fi
+        command -v objcopy >/dev/null || { note "$uki not checked (needs binutils)"; return; }
+        : > "$tmp"
+        objcopy -O binary -j .uname "$uki" "$tmp" 2>/dev/null
+        if [ "$(tr -d '\0\n' < "$tmp")" = "$1" ]; then ok "boot image for $1: $uki"
+        else bad "$uki is not for kernel $1, run: sudo mkinitcpio -P"; fi
+    elif [ -n "$img" ]; then
+        [ "${vm#/}" != "$vm" ] || vm=/usr/lib/modules/$1/vmlinuz
+        if [ ! -s "$img" ]; then bad "no boot image for $1 at $img, run: sudo mkinitcpio -P"
+        elif ! cmp -s "$vm" "/usr/lib/modules/$1/vmlinuz"; then bad "$vm is not kernel $1 (is /boot mounted?)"
+        elif [ "$img" -ot "$vm" ]; then bad "$img is older than its kernel, run: sudo mkinitcpio -P"
+        else ok "boot image for $1: $img"; fi
+    else note "boot image for $1 not checked (no image in $2)"; fi
+}
+
+# Every installed kernel needs a boot image, and an NVIDIA module matching nvidia-utils
+# (nvidia-utils alone can be there for CUDA or as a dependency, without the driver)
+utils=
+pacman -Q NVIDIA-MODULE >/dev/null 2>&1 && utils=$(pacman -Q nvidia-utils 2>/dev/null | sed 's/.* //; s/.*://; s/-[^-]*$//')
+kernels=0
+for vm in /usr/lib/modules/*/vmlinuz; do
+    [ -e "$vm" ] || continue
+    kernels=$((kernels + 1))
+    kver=$(basename "$(dirname "$vm")")
+    if [ -n "$utils" ]; then
+        mod=$(modinfo -k "$kver" -F version nvidia 2>/dev/null)
+        if [ "$mod" = "$utils" ]; then ok "NVIDIA $mod for kernel $kver"
+        else bad "NVIDIA module for $kver is '${mod:-missing}' but nvidia-utils is $utils"; fi
+    fi
+    if [ "$EUID" -ne 0 ]; then note "boot image not checked (needs sudo)"; continue; fi
+    check_boot_image "$kver" "/etc/mkinitcpio.d/$(cat "${vm%/*}/pkgbase" 2>/dev/null).preset"
+done
+[ "$kernels" -gt 0 ] || bad "no kernel found in /usr/lib/modules"
+
+# Programs the desktop needs: missing libraries or symbols
+for b in /usr/bin/Hyprland /usr/bin/sddm /usr/bin/sddm-greeter-qt6 /usr/bin/Xwayland /usr/lib/xdg-desktop-portal-hyprland; do
+    [ -e "$b" ] || continue
+    miss=$(ldd -r "$b" 2>&1 | grep -E 'not found|undefined symbol')
+    if [ -z "$miss" ]; then ok "$b loads"; else bad "$b: $miss"; fi
+done
+
+# AUR packages are not rebuilt by pacman, so library updates can break them
+aur=$(pacman -Qmq | while read -r p; do
+    pacman -Qlq "$p" | grep -E '^/usr/(bin|lib)/[^/]+$' | while read -r f; do
+        [ -f "$f" ] && ldd "$f" 2>/dev/null | grep -q 'not found' && echo "$p"
+    done
+done | sort -u | tr '\n' ' ')
+if [ -z "$aur" ]; then ok "AUR packages"; else bad "AUR packages needing a rebuild: $aur"; fi
+
+if systemctl is-enabled -q display-manager.service 2>/dev/null; then ok "login screen enabled"
+elif [ -L /etc/systemd/system/display-manager.service ]; then bad "the enabled login screen is not installed any more"
+else note "no login screen enabled (fine if you start Hyprland from a console)"; fi
+
+new=$(find /etc -name '*.pacnew' -o -name '*.pacsave' 2>/dev/null)
+[ -z "$new" ] || note "config files to merge: $new"
+
+echo
+if [ "$problems" -eq 0 ]; then echo "  RESULT: no problems found"
+else echo "  RESULT: $problems problem(s), fix before rebooting"; exit 1; fi

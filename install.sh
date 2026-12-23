@@ -2,9 +2,9 @@
 # Pixel Sakura dotfiles installer (Arch Linux + Hyprland).
 #
 #   ./install.sh               everything: asks for your password once, then only
-#                              "boot menu too?" and "reboot now?" at the end
+#                              "backup kernel?", "boot menu too?" and "reboot now?" at the end
 #   ./install.sh --ask         asks before each step
-#   ./install.sh --all         everything except the boot menu (rEFInd), no questions
+#   ./install.sh --all         everything except the backup kernel and boot menu (rEFInd), no questions
 #   ./install.sh packages dotfiles themes ...   only these steps
 #
 # Your existing config files are moved to ~/.config-backup-<date>/ before
@@ -205,8 +205,51 @@ step_term() {
     build_rust sakura-themes/rust/app sakura-theme-picker "Super+T falls back to picker.py without it"
 }
 
+step_updatecheck() {
+    say "Update check: after every pacman update, tests that the next boot should reach the desktop"
+    sudo install -Dm755 "$REPO/system/update-check" /usr/local/bin/update-check
+    sudo install -Dm644 "$REPO/system/zz-update-check.hook" /etc/pacman.d/hooks/zz-update-check.hook
+    info "run it any time with: sudo update-check"
+}
+
+# print the linux preset $1 rewritten for linux-lts; fails if an image name wouldn't change,
+# because the LTS build would then overwrite the main kernel's image
+lts_preset() {
+    local out paths='_(kver|kerneldest|image|uki)='
+    out=$(sed -E "s/'linux'/'linux-lts'/; /$paths/s/-linux/-linux-lts/g" "$1")
+    if grep -E "^[^#]*$paths" "$1" | grep -qxFf - <(printf '%s\n' "$out"); then return 1; fi
+    printf '%s\n' "$out"
+}
+
+step_lts() {
+    say "Backup kernel: linux-lts, to pick in the boot menu if a new kernel won't start"
+    [[ ${LTS_OK:-} ]] || ask_no "Install the LTS kernel next to your current one?" || { info "skipped"; return 0; }
+    local pkgs=(linux-lts) main=/etc/mkinitcpio.d/linux.preset lts=/etc/mkinitcpio.d/linux-lts.preset tmp d
+    # -Q also matches "provides", so compare the name
+    [[ "$(pacman -Qq nvidia-open 2>/dev/null)" == nvidia-open ]] && pkgs+=(nvidia-open-lts)
+    pacman -Q dkms >/dev/null 2>&1 && pkgs+=(linux-lts-headers)   # dkms drivers are built per kernel
+    # before the install: pacman builds the boot image from this preset
+    if [[ -f $main && ! -e $lts && ! -e $lts.pacsave ]]; then
+        tmp=$(mktemp)
+        if ! lts_preset "$main" > "$tmp"; then
+            rm -f "$tmp"
+            info "skipped: $main uses custom image names, write $lts yourself first"
+            return 0
+        fi
+        sudo install -m644 "$tmp" "$lts"; rm -f "$tmp"
+    fi
+    sudo pacman -S --needed --noconfirm "${pkgs[@]}"
+    # the sakura rEFInd menu lists fixed entries, so it has to be written again
+    for d in /boot /efi /boot/efi; do
+        if { sudo find "$d" -maxdepth 5 -path '*refind/themes/sakura/entries.conf' 2>/dev/null || true; } | grep -q .; then
+            "$REPO/refind/install-refind-theme.sh"; return 0
+        fi
+    done
+    info "GRUB: run sudo grub-mkconfig -o /boot/grub/grub.cfg. systemd-boot finds .efi images itself; plain images need an entry in loader/entries"
+}
+
 step_refind() {
-    say "Boot menu: rEFInd with the Pixel Sakura theme (Arch + Windows only)"
+    say "Boot menu: rEFInd with the Pixel Sakura theme (Arch, its LTS kernel and Windows only)"
     echo "  This changes your boot loader. It is optional and safe to skip."
     echo "  It runs refind-install, which puts rEFInd first in the UEFI boot order."
     [[ ${REFIND_OK:-} ]] || ask "Continue with rEFInd?" || { info "skipped"; return 0; }
@@ -220,7 +263,7 @@ step_refind() {
 }
 
 # ---------------------------------------------------------------------------
-ALL=(mirrors packages dotfiles wallpaper themes greeter dock lyrics wifi term)
+ALL=(mirrors packages dotfiles wallpaper themes greeter dock lyrics wifi term updatecheck)
 steps=()
 mode=steps
 if [[ $# -eq 0 ]]; then
@@ -242,6 +285,8 @@ elif [[ "$1" == "--ask" ]]; then
     ask "Build the Rust lyrics panel (needs Rust/cargo)?" && steps+=(lyrics)
     ask "Build the Rust Wi-Fi panel (needs Rust/cargo)?"  && steps+=(wifi)
     ask "Build the Rust terminal toggle and theme carousel (needs Rust/cargo)?" && steps+=(term)
+    ask "Check after every pacman update that the desktop will still start?" && steps+=(updatecheck)
+    ask_no "Install the LTS kernel as a backup? (optional, adds a boot entry)" && { steps+=(lts); LTS_OK=1; }
     ask_no "Install the rEFInd boot menu theme? (optional, changes your boot loader)" && { steps+=(refind); REFIND_OK=1; }
 elif [[ "$1" == "--all" ]]; then
     steps=("${ALL[@]}")
@@ -266,6 +311,9 @@ done
 echo
 say "Done!"
 if [[ $mode == full ]]; then
+    echo
+    echo "  Optional: the LTS kernel as a backup if a new kernel won't start; add it later with ./install.sh lts"
+    if ask_no "Install the LTS kernel too?"; then LTS_OK=1 step_lts; fi
     echo
     echo "  Optional: the rEFInd boot menu with the Pixel Sakura theme. It replaces your boot"
     echo "  loader's menu (Arch + Windows entries). Safe to skip; add it later with ./install.sh refind"

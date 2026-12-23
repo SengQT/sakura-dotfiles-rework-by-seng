@@ -37,7 +37,7 @@ cd ~/sakura-dotfiles && ./install.sh     # ~10–20 min, backs up your old confi
 | Notifications | Pop up top-middle, panel with close buttons + **Clear All** | [SwayNotificationCenter](https://github.com/ErikReider/SwayNotificationCenter) |
 | App launcher | Slate + pink | [wofi](https://hg.sr.ht/~scoopta/wofi) |
 | Terminal | "Pixel Sakura" colour scheme, frosted-glass background, fastfetch greeting | [kitty](https://sw.kovidgoyal.net/kitty/) + [fastfetch](https://github.com/fastfetch-cli/fastfetch) |
-| Boot menu *(optional)* | rEFInd, minimal sakura theme: soft gradient, flat slate logos, frosted card with a drop shadow on the selection, its name (ARCHLINUX / WINDOWS) in the bottom centre, slate restart + shut-down buttons, no firmware/"BIOS" button | [rEFInd](https://www.rodsbooks.com/refind/) |
+| Boot menu *(optional)* | rEFInd, minimal sakura theme: soft gradient, flat slate logos, frosted card with a drop shadow on the selection, its name (ARCHLINUX / ARCHLINUX LTS / WINDOWS) in the bottom centre, slate restart + shut-down buttons, no firmware/"BIOS" button | [rEFInd](https://www.rodsbooks.com/refind/) |
 
 **Palette** (taken from the wallpaper)
 
@@ -162,8 +162,8 @@ cd ~/sakura-dotfiles
 ```
 
 That's all. It asks for your password once, then installs everything below with no other
-questions (10–20 minutes, mostly the Rust builds). At the end it asks two things: whether to add the
-rEFInd boot menu too (**Enter** = no), and whether to reboot now (**Enter** = yes).
+questions (10–20 minutes, mostly the Rust builds). At the end it asks three things: whether to add the
+LTS backup kernel (**Enter** = no), whether to add the rEFInd boot menu (**Enter** = no), and whether to reboot now (**Enter** = yes).
 No `pacman -Syu` or other commands needed before or after: it updates the system itself.
 
 <details>
@@ -181,7 +181,9 @@ No `pacman -Syu` or other commands needed before or after: it updates the system
 | **Lyrics** | Sets up Rust if needed, builds `sakura-lyrics`, the Rust lyrics panel (a gated port of `lyrics.py`: same output, ~10× less CPU), into `~/.local/bin` |
 | **Wi-Fi** | Builds `sakura-wifi`, the Rust Wi-Fi panel, into `~/.local/bin`. Without it the bar uses `wifi-menu.py` (same panel, needs Python) |
 | **Term** | Builds `sakura-term` (`` Super + ` `` terminal toggle, ~2 ms) and `sakura-theme-picker` (`Super + T` theme carousel, ~0.18 s) into `~/.local/bin`. Without them the Python versions run (`term-toggle.py`, `picker.py`) |
-| **rEFInd** *(optional)* | Installs the rEFInd boot menu with the Pixel Sakura theme (in the style of rEFInd-minimal): soft sakura gradient, flat slate logos, frosted shadowed selection card, names at the bottom centre, slate restart/shut-down buttons, exactly two entries (ARCHLINUX + WINDOWS, auto-detected even on another drive), no firmware button, 20 s timeout. Asks again before touching the boot loader. Re-run just this part any time with `refind/install-refind-theme.sh`. |
+| **Update check** | Installs `/usr/local/bin/update-check` and a pacman hook that runs it after every install, update or removal (about a second). It checks dependencies, the boot image and NVIDIA driver for each kernel, missing libraries in Hyprland, SDDM and AUR programs, and the login screen, then prints `RESULT: no problems found` or what to fix before rebooting. It only warns, and can't catch bugs that show up only when the new kernel boots. Not the same as `config/hypr/scripts/update-check.sh`, which reminds you that updates are waiting |
+| **LTS kernel** *(optional)* | Installs `linux-lts` next to your kernel (plus `nvidia-open-lts` if you use `nvidia-open`) to boot from if a new kernel won't start. Its boot image is set up like your main one, an existing `linux-lts.preset` is never changed, and the sakura rEFInd menu gets an ARCHLINUX LTS entry |
+| **rEFInd** *(optional)* | Installs the rEFInd boot menu with the Pixel Sakura theme (in the style of rEFInd-minimal): soft sakura gradient, flat slate logos, frosted shadowed selection card, names at the bottom centre, slate restart/shut-down buttons, only these entries: ARCHLINUX, ARCHLINUX LTS (if `linux-lts` is installed) and WINDOWS (auto-detected even on another drive), no firmware button, 20 s timeout. Asks again before touching the boot loader. Re-run just this part any time with `refind/install-refind-theme.sh`. |
 
 </details>
 
@@ -189,12 +191,13 @@ Other ways to run it:
 
 ```bash
 ./install.sh --ask                     # asks before every step (Enter = yes, n = skip)
-./install.sh --all                     # everything except rEFInd, no questions at all
+./install.sh --all                     # everything except the LTS kernel and rEFInd, no questions at all
 ./install.sh dotfiles dock             # only specific steps
 ./install.sh refind                    # just the boot menu
+./install.sh lts                       # just the LTS backup kernel
 ```
 
-Step names: `mirrors` `packages` `dotfiles` `wallpaper` `themes` `greeter` `dock` `lyrics` `wifi` `term` `refind`.
+Step names: `mirrors` `packages` `dotfiles` `wallpaper` `themes` `greeter` `dock` `lyrics` `wifi` `term` `updatecheck` `lts` `refind`.
 Running it again is safe: packages, links, wallpapers and builds already there are kept. Only the dock's pinned list is reset (the old one is saved as `~/.cache/nwg-dock-pinned.bak`).
 
 ### 4. Reboot
@@ -330,7 +333,7 @@ sakura-dotfiles/
 │   ├── kitty/                  terminal + colour scheme
 │   └── fastfetch/              terminal greeting (config + kitty-greeting.sh)
 ├── dock/pinned                 default pinned apps (copied, the dock edits it)
-├── system/                     installed by `install.sh mirrors`: sakura-mirror-rank, mirror-candidates
+├── system/                     root files: sakura-mirror-rank + mirror-candidates (`install.sh mirrors`), update-check + its pacman hook (`updatecheck`)
 ├── local/                      → linked into ~/.local/ (bin/sakura-run, the dock divider icon)
 ├── rust/port_cases.rs          replays the recorded Python cases in the Rust apps' tests
 ├── refind/                     sakura boot-menu theme + install-refind-theme.sh
@@ -381,6 +384,10 @@ Click opens a Wi-Fi panel that talks to iwd: the Rust `sakura-wifi` when install
 **A tray icon is invisible**
 Some apps ship white tray icons; the bar adds a slate outline, but app settings like
 Telegram's *Monochrome icon* look cleaner.
+
+**A new kernel is missing from the rEFInd menu**
+The sakura menu shows a fixed list. After installing `linux-lts` yourself, run
+`refind/install-refind-theme.sh` to add it (`./install.sh lts` does this for you).
 
 **Dual boot: Windows doesn't show in the boot menu**
 - *rEFInd* finds Windows on other disks automatically.
