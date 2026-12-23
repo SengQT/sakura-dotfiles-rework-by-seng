@@ -326,6 +326,7 @@ hl.bind(mainMod .. " + SHIFT + backslash",    hl.dsp.exec_cmd("~/.config/sakura-
 
 -- Super+` : pull your terminal over everything (maximized); press again to put it back
 hl.bind(mainMod .. " + grave", hl.dsp.exec_cmd("~/.local/bin/sakura-run term"))  -- pull your terminal over everything; again: put it back
+hl.bind(mainMod .. " + A", hl.dsp.exec_cmd("~/flicky/scripts/chat.sh"))  -- ask Flicky: guide chat on / off
 hl.bind(mainMod .. " + period", hl.dsp.exec_cmd("~/.config/hypr/scripts/emoji.py"))   -- emoji picker
 hl.bind(mainMod .. " + equal",  hl.dsp.exec_cmd("~/.config/hypr/scripts/calc.py"))    -- calculator
 hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("swaync-client -d -sw"))          -- Do Not Disturb on/off
@@ -445,6 +446,32 @@ hl.window_rule({
 
     move  = "20 monitor_h-120",
     float = true,
+})
+
+hl.window_rule({
+    name  = "flicky-pointer",
+    match = { title = "^Flicky Overlay$" },
+
+    float       = true,
+    pin         = true,
+    no_focus    = true,
+    no_blur     = true,
+    no_shadow   = true,
+    no_anim     = true,
+    border_size = 0,
+    rounding    = 0,
+})
+
+hl.window_rule({
+    name  = "flicky-chat",
+    match = { title = "^Flicky Stream$" },
+
+    float       = true,
+    pin         = true,
+    no_blur     = true,
+    no_shadow   = true,
+    no_anim     = true,
+    border_size = 0,
 })
 
 -- Frosted-glass blur behind the top bar (translucent; Quickshell sakura-bar, or waybar as fallback)
