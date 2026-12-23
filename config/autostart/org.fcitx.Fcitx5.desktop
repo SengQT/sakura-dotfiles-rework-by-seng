@@ -1,0 +1,6 @@
+# hyprland.lua starts fcitx5; this hides the package's own autostart entry so it isn't launched twice
+[Desktop Entry]
+Type=Application
+Name=Fcitx 5
+Exec=/usr/bin/fcitx5
+Hidden=true

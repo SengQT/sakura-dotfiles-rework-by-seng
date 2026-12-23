@@ -328,6 +328,7 @@ sakura-dotfiles/
 │   ├── sakura-themes/          the 6 themes, sakura-theme switcher, picker.py carousel (rust/ = sakura-theme-picker), animate.py
 │   ├── sakura-music/           music visualizer + lyrics: sakura-music command, cava.conf, lyrics.py (rust/ = sakura-lyrics)
 │   ├── fcitx5/                 Chinese (Pinyin) input: English ⇄ 中 with Super + Space
+│   ├── autostart/              hides fcitx5's own autostart entry (hyprland.lua starts it)
 │   ├── quickshell/sakura-bar/  top bar (Quickshell/QML): Bar.qml, hover panels, theme loader
 │   ├── waybar/                 desktop + corner clocks, Wi-Fi panel (rust/ = sakura-wifi), helper scripts, old Waybar top bar
 │   ├── nwg-dock-hyprland/      dock style
