@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+status=0
+pick=$(cliphist list | fzf --delimiter '\t' --with-nth 2.. --no-sort --reverse --prompt 'Clipboard> ' --query "$*") || status=$?
+case $status in
+    0) printf '%s\n' "$pick" | cliphist decode | wl-copy ;;
+    1) echo "nothing copied: no match" >&2; exit 1 ;;
+    130) exit 0 ;;
+    *) exit "$status" ;;
+esac

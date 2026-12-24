@@ -12,3 +12,4 @@ Poll 1.0 Poll.qml
 Workspaces 1.0 Workspaces.qml
 Tray 1.0 Tray.qml
 Battery 1.0 Battery.qml
+WindowPicker 1.0 WindowPicker.qml

@@ -10,6 +10,7 @@ git ls-files -co --exclude-standard | while IFS= read -r file; do
 done
 
 system/test-login-looks
+lua system/test-window-keys.lua config/hypr/hyprland.lua
 
 checks=()
 for app in config/*/rust/app; do
