@@ -171,8 +171,9 @@ step_greeter() {
 }
 
 step_loginlooks() {
-    say "Login screen: a different theme's look at every boot"
+    say "Login screen: the look of the theme you use, updated at every boot"
     local dst=/usr/share/sddm/themes/sddm-astronaut-theme switch="$HOME/.config/sakura-themes/sakura-theme" out
+    local current="$HOME/.config/sakura-themes/current"
     [[ -f $dst/Themes/pixel_sakura.conf ]] || { info "skipped: run ./install.sh greeter first"; return 0; }
     [[ -x $switch ]] || { info "skipped: run ./install.sh dotfiles themes loginlooks"; return 0; }
     out=$(mktemp -d)
@@ -186,12 +187,13 @@ step_loginlooks() {
     fi
     sudo install -m644 -t "$dst/Themes" "$out"/Themes/*
     rm -r "$out"
-    sudo install -m755 "$REPO/system/sakura-login-random" /usr/local/bin/sakura-login-random
-    sudo install -m644 "$REPO/system/sakura-login-random.service" /etc/systemd/system/sakura-login-random.service
-    sudo /usr/local/bin/sakura-login-random
+    sudo install -m755 "$REPO/system/sakura-login-theme" /usr/local/bin/sakura-login-theme
+    sudo ln -sfn sakura-look-pixel-sakura.conf "$dst/Themes/sakura-login.conf"
+    sudo /usr/local/bin/sakura-login-theme "$current" || info "the login screen shows Pixel Sakura for now"
+    sed "s|@CURRENT@|$current|" "$REPO/system/sakura-login-theme.service" | sudo tee /etc/systemd/system/sakura-login-theme.service >/dev/null
     sudo sed -i 's|^ConfigFile=.*|ConfigFile=Themes/sakura-login.conf|' "$dst/metadata.desktop"
     sudo systemctl daemon-reload
-    sudo systemctl enable sakura-login-random.service
+    sudo systemctl enable sakura-login-theme.service
 }
 
 step_dock() {

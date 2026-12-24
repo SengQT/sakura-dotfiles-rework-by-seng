@@ -28,7 +28,7 @@ cd ~/sakura-dotfiles && ./install.sh     # ~10–20 min, backs up your old confi
 | Part | What it is | Tool |
 |---|---|---|
 | Wallpaper | Animated pixel sakura (GIF) | [awww](https://archlinux.org/packages/extra/x86_64/awww/) |
-| Login screen | A different theme's look at every boot, on sddm-astronaut-theme | [SDDM](https://github.com/sddm/sddm) + [sddm-astronaut-theme](https://github.com/Keyitdev/sddm-astronaut-theme) |
+| Login screen | The look of the theme you use, on sddm-astronaut-theme | [SDDM](https://github.com/sddm/sddm) + [sddm-astronaut-theme](https://github.com/Keyitdev/sddm-astronaut-theme) |
 | Top bar | Frosted mist pills, sakura accents, notification bell in the middle; hover volume / mic / brightness and a slider panel drops below the icon | [Quickshell](https://quickshell.org) (the desktop and corner clocks stay on [Waybar](https://github.com/Alexays/Waybar)) |
 | Wi-Fi panel | Click the Wi-Fi icon: connected network + networks in range, password inline, on/off, rescan, forget | GTK4 + iwd (Rust `sakura-wifi`, Python fallback) |
 | Desktop clock | Big time with the date + year underneath, sits on the wallpaper | Waybar (2nd instance) |
@@ -179,7 +179,7 @@ No `pacman -Syu` or other commands needed before or after: it updates the system
 | **Configs** | Links every file in `config/` into `~/.config/` (and the dock divider into `~/.local/share/`). Anything already there is **moved** to `~/.config-backup-<date>/` first, so nothing is lost. Adds the fastfetch greeting to `~/.bashrc` |
 | **Wallpapers** | Downloads `pixel_sakura.gif` + `pixel_sakura_static.png` into `~/Pictures/wallpapers/` |
 | **Themes** | Downloads the other 9 themes' wallpapers and makes their animated versions (about a minute, all at once), so the first switch is instant |
-| **Login screen** | Installs sddm-astronaut-theme, makes a login look from each theme and a service (`sakura-login-random`) that picks a different one at every boot, and makes **SDDM** your login screen (replacing GDM / cosmic-greeter / whatever you had). Runs it on Wayland (weston) via `/etc/sddm.conf.d/10-wayland.conf`, so it uses no memory after login |
+| **Login screen** | Installs sddm-astronaut-theme, makes a login look from each theme and a service (`sakura-login-theme`) that picks the current theme's at every boot, and makes **SDDM** your login screen (replacing GDM / cosmic-greeter / whatever you had). Runs it on Wayland (weston) via `/etc/sddm.conf.d/10-wayland.conf`, so it uses no memory after login |
 | **Dock** | Copies the pinned-apps list to `~/.cache/nwg-dock-pinned`, keeping only the apps you have installed |
 | **Lyrics** | Sets up Rust if needed, builds `sakura-lyrics`, the Rust lyrics panel (a gated port of `lyrics.py`: same output, ~10× less CPU), into `~/.local/bin` |
 | **Wi-Fi** | Builds `sakura-wifi`, the Rust Wi-Fi panel, into `~/.local/bin`. Without it the bar uses `wifi-menu.py` (same panel, needs Python) |
@@ -288,7 +288,7 @@ git add -A && git commit -m "tweak bar" && git push
 | Use the still wallpaper (lighter on battery) | `A` in the theme carousel, or `~/.config/sakura-themes/sakura-theme --animation off` (every theme, remembered) |
 | Lock screen look | `config/hypr/hyprlock.conf` (background is the current theme's still wallpaper, blurred). Lock after being idle: add a `listener` block with a `timeout` to `config/hypr/hypridle.conf` (none by default; it only locks on lid close and before sleep) |
 | Chinese input / other languages | `fcitx5-configtool` (right-click the EN/中 pill), or `config/fcitx5/profile`. Don't need it? Remove the `fcitx5` line from `hyprland.lua` and the EN/中 `Pill` from `config/quickshell/sakura-bar/Bar.qml` |
-| Random login look | On: `./install.sh loginlooks`. Off: `sudo systemctl disable sakura-login-random` keeps the current one |
+| Login screen follows the theme | On: `./install.sh loginlooks`. Off: `sudo systemctl disable sakura-login-theme` keeps the current look |
 | Other login-screen style | `sudo sed -i 's\|^ConfigFile=.*\|ConfigFile=Themes/cyberpunk.conf\|' /usr/share/sddm/themes/sddm-astronaut-theme/metadata.desktop` (styles: `astronaut`, `black_hole`, `cyberpunk`, `hyprland_kath`, `jake_the_dog`, `japanese_aesthetic`, `pixel_sakura`, `pixel_sakura_static`, `post-apocalyptic_hacker`, `purple_leaves`) |
 | Terminal greeting (fastfetch) | Add `[ -f ~/.config/fastfetch/kitty-greeting.sh ] && . ~/.config/fastfetch/kitty-greeting.sh` to `~/.bashrc`; put pictures in `~/Pictures/fastfetch/` for a random one beside the info (none = text only). Info lines: `config/fastfetch/config.jsonc` |
 | Editor shortcuts (`code`, `cursor`, `antigravity` close the terminal) | On: `./install.sh editors`, then open a new terminal. Off: delete the `editors.sh` line from `~/.bashrc`. The terminal stays open if `code` or `cursor` fails to start, when you pass an option (`code --wait`), and in an editor's own terminal. Closing it also stops background jobs started there |
@@ -320,8 +320,8 @@ Each theme is a folder in `config/sakura-themes/`:
 
 To make your own, copy a folder, edit it, and pick it with `Super + T`.
 `~/.config/sakura-themes/current` is a link to the active theme (`sakura-theme` keeps it there, Pixel Sakura
-if none was picked). A switch reloads every surface; the login screen (SDDM) is separate:
-it shows a different theme's look at every boot. After adding or changing a theme, run `./install.sh loginlooks` to update it.
+if none was picked). A switch reloads every surface; the login screen (SDDM)
+follows at the next boot. After adding or changing a theme, run `./install.sh loginlooks` to update it.
 
 ## Repo layout
 
@@ -344,7 +344,7 @@ sakura-dotfiles/
 │   ├── bash/                   optional editor shortcuts (editors.sh)
 │   └── fastfetch/              terminal greeting (config + kitty-greeting.sh)
 ├── dock/pinned                 default pinned apps (copied, the dock edits it)
-├── system/                     root files: sakura-mirror-rank + mirror-candidates (`install.sh mirrors`), update-check + its pacman hook (`updatecheck`), sakura-login-random + its service (`loginlooks`), test-login-looks and test-window-keys.lua (run by `.verify.sh`)
+├── system/                     root files: sakura-mirror-rank + mirror-candidates (`install.sh mirrors`), update-check + its pacman hook (`updatecheck`), sakura-login-theme + its service (`loginlooks`), test-login-looks and test-window-keys.lua (run by `.verify.sh`)
 ├── local/                      → linked into ~/.local/ (bin/sakura-run, the dock divider icon)
 ├── rust/port_cases.rs          replays the recorded Python cases in the Rust apps' tests
 ├── refind/                     sakura boot-menu theme + install-refind-theme.sh

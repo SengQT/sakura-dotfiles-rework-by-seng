@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+theme=$(readlink "$1") || { echo "$1 does not point to a theme; keeping the last login look" >&2; exit 1; }
+cd "${2:-/usr/share/sddm/themes/sddm-astronaut-theme/Themes}"
+look=sakura-look-${theme##*/}.conf
+[[ -f $look ]] || { echo "no $look; keeping the last login look (./install.sh loginlooks makes it)" >&2; exit 1; }
+ln -sfn "$look" sakura-login.conf.new
+mv -T sakura-login.conf.new sakura-login.conf
