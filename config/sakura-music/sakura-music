@@ -93,7 +93,7 @@ start_specs() {
 }
 
 specs() {   # runs inside the specs panel
-    local mods=title:separator:os:host:kernel:uptime:packages:wm:cpu:gpu:memory:swap:disk:battery:localip
+    local mods=title:separator:os:host:kernel:uptime:packages:wm:cpu:gpu:memory:swap:disk:battery
     printf '\e[?25l'   # no cursor
     while true; do
         printf '\e[H\e[2J'
