@@ -30,7 +30,7 @@ PanelWindow {
             onClicked: win.run(["bash", "-c", "pkill wofi || ~/.config/wofi/drun.sh"])
             Text {
                 text: "✿"
-                color: launcher.hovering ? Theme.mist : Theme.sakuraDk
+                color: launcher.hovering ? Theme.slate : Theme.sakuraDk
                 font.pixelSize: 20
                 font.family: Theme.textFont
             }
@@ -40,13 +40,14 @@ PanelWindow {
 
         Pill {
             id: appName
-            readonly property string app: ToplevelManager.activeToplevel?.appId ?? ""
+            readonly property string app: Sys.appName(ToplevelManager.activeToplevel?.appId ?? "")
             plain: app === ""
             tip: (app || "Desktop") + "\nClick: open terminal (Super+Q)"
             onClicked: win.run(["kitty"])
             Text {
                 text: appName.app === "" ? "Desktop" : (appName.app.length > 30 ? appName.app.slice(0, 29) + "…" : appName.app)
-                color: Theme.steel
+                textFormat: Text.PlainText
+                color: Theme.slate
                 font.family: Theme.textFont
                 font.pixelSize: 13
                 font.weight: Font.DemiBold
@@ -82,6 +83,7 @@ PanelWindow {
             }
             Text {
                 text: music.title.length > 42 ? music.title.slice(0, 41) + "…" : music.title
+                textFormat: Text.PlainText
                 color: music.tint
                 font.family: Theme.textFont
                 font.pixelSize: 13
@@ -117,7 +119,7 @@ PanelWindow {
             onClicked: b => { if (b === Qt.RightButton) win.run(["fcitx5-configtool"]); else Sys.toggleLang() }
             Text {
                 text: Sys.langText
-                color: Sys.langClass === "zh" ? Theme.branch : Theme.sakuraDk
+                color: Sys.langClass === "zh" ? Theme.branch : Theme.accentText
                 font.family: Theme.textFont
                 font.pixelSize: 13
                 font.weight: Font.DemiBold
@@ -210,7 +212,7 @@ PanelWindow {
             onClicked: win.run([Sys.scripts + "power-menu.sh"])
             Text {
                 text: Theme.glyph(0xF0425)
-                color: power.hovering ? Theme.mist : Theme.sakuraDk
+                color: power.hovering ? Theme.slate : Theme.sakuraDk
                 font.family: Theme.iconFont
                 font.pixelSize: 20
             }

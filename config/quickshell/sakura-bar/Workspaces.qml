@@ -36,7 +36,7 @@ Pill {
             Text {
                 anchors.centerIn: parent
                 text: ws.n
-                color: ws.active || hover.hovered ? Theme.slate : Theme.steel
+                color: ws.active && Theme.mist.hslLightness < 0.5 ? Theme.mist : ws.active || hover.hovered ? Theme.slate : Theme.steel
                 font.family: Theme.textFont
                 font.pixelSize: 13
                 font.weight: Font.DemiBold

@@ -306,6 +306,7 @@ local function closeWindow()
     if win.class == "flicky" then
         hl.exec_cmd("kill " .. win.pid)
     elseif win.class == "org.telegram.desktop" and #hl.get_windows({ class = win.class }) == 1 then
+        hl.dispatch(hl.dsp.window.close())
         hl.exec_cmd("Telegram -quit")
     else
         hl.dispatch(hl.dsp.window.close())
@@ -354,6 +355,7 @@ hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("swaync-client -d -sw"))     
 
 local switcher
 local switcherBinds = {}
+local windowMouseBinds = {}
 
 local function switcherPlace(w)
     if not w.workspace then return nil end
@@ -379,9 +381,14 @@ local function windowsInOrder()
     return windows
 end
 
+local function setSwitcherBinds(open)
+    for _, bind in ipairs(switcherBinds) do bind:set_enabled(open) end
+    for _, bind in ipairs(windowMouseBinds) do bind:set_enabled(not open) end
+end
+
 local function closeSwitcher()
     switcher = nil
-    for _, bind in ipairs(switcherBinds) do bind:set_enabled(false) end
+    setSwitcherBinds(false)
     hl.dispatch(hl.dsp.event("windows close"))
 end
 
@@ -419,7 +426,7 @@ local function stepWindow(step)
             if active and w.address == active.address then at = i end
         end
         switcher = { addresses = addresses, index = (at + step - 1) % #windows + 1 }
-        for _, bind in ipairs(switcherBinds) do bind:set_enabled(true) end
+        setSwitcherBinds(true)
         hl.dispatch(hl.dsp.event("windows open " .. switcher.index - 1 .. " " .. table.concat(addresses, " ")))
     end
 end
@@ -428,15 +435,11 @@ hl.bind(mainMod .. " + TAB",         stepWindow(1))  -- next window: hold Super,
 hl.bind(mainMod .. " + SHIFT + TAB", stepWindow(-1))  -- previous window
 hl.bind("ALT + TAB",                 stepWindow(1))  -- next window: hold Alt, tap Tab, let go to switch
 hl.bind("ALT + SHIFT + TAB",         stepWindow(-1))  -- previous window
-local holdKeys = { "Super_L", "Super_R", "Alt_L" }
-local onRelease = { release = true, transparent = true, ignore_mods = true, non_consuming = true }
-for _, key in ipairs(holdKeys) do hl.bind(key, finishSwitcher, onRelease) end
-hl.bind("TAB", function()
-    for _, key in ipairs(holdKeys) do
-        if hl.is_key_down(key) then return end
-    end
-    finishSwitcher()
-end, onRelease)
+local superAndAltKeys = { 133, 134, 64, 108 }
+for _, code in ipairs(superAndAltKeys) do
+    hl.bind("code:" .. code, finishSwitcher,
+        { release = true, transparent = true, ignore_mods = true, non_consuming = true, locked = true })
+end
 for key, action in pairs({ Escape = closeSwitcher, Return = finishSwitcher }) do
     local bind = hl.bind(key, action, { ignore_mods = true })
     bind:set_enabled(false)
@@ -469,8 +472,8 @@ hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))  -- nex
 hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }))  -- previous workspace
 
 -- Move/resize windows with mainMod + LMB/RMB and dragging
-hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),    { mouse = true })  -- drag to move window
-hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })  -- drag to resize window
+windowMouseBinds[1] = hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),    { mouse = true })  -- drag to move window
+windowMouseBinds[2] = hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })  -- drag to resize window
 
 -- Closing the lid locks at once (hyprlock, in this session: no trip to the login screen), so the
 -- lock screen is already up when the lid opens. hypridle also locks before any sleep.
@@ -600,7 +603,7 @@ hl.layer_rule({
     ignore_alpha = 0.1,
 })
 
--- Frosted-glass blur behind the theme carousel (sakura-themes/picker.py)
+-- Frosted-glass blur behind the theme carousel (sakura-themes/picker.py) and the window switcher
 hl.layer_rule({
     name  = "blur-theme-picker",
     match = { namespace = "^sakura-(theme|window)-picker$" },

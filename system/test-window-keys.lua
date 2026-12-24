@@ -4,7 +4,7 @@ any = setmetatable({}, {
     __call = function() return any end,
     __concat = function() return "" end,
 })
-local windows, active, log, press, enabled, down = {}, nil, {}, {}, {}, {}
+local windows, active, log, press, enabled = {}, nil, {}, {}, {}
 
 local function window(name, workspace, x, class)
     return { address = "0x" .. name, title = name, class = class or name, pid = 42, hidden = false,
@@ -31,7 +31,6 @@ hl = setmetatable({
         end
         return found
     end,
-    is_key_down = function(key) return down[key] or false end,
     exec_cmd = function(command) log[#log + 1] = command end,
     dispatch = function(d)
         log[#log + 1] = d
@@ -45,7 +44,11 @@ hl = setmetatable({
     end,
     bind = function(keys, action, options)
         press[keys] = action
-        if options and options.release then assert(options.transparent, keys .. " never fires after another shortcut") end
+        if options and options.release then
+            assert(options.transparent, keys .. " never fires after another shortcut")
+            assert(keys:match("^code:"), keys .. " never fires while another key is held")
+            assert(options.locked, keys .. " is ignored on the lock screen")
+        end
         return { set_enabled = function(_, on) enabled[keys] = on end }
     end,
 }, { __index = function() return any end })
@@ -60,43 +63,40 @@ end
 
 windows = { window("c", 3, 5), window("a", 1, 5), window("scratch", "special:magic", 5), window("b2", 2, 900), window("b1", 2, 5) }
 active = windows[2]
-expect("windows open 1 0xa 0xb1 0xb2 0xc; windows close; focus address:0xb1", "SUPER + TAB", "Super_L")
+expect("windows open 1 0xa 0xb1 0xb2 0xc; windows close; focus address:0xb1", "SUPER + TAB", "code:133")
 expect("windows open 2 0xa 0xb1 0xb2 0xc; windows select 3; windows select 0; windows close; focus address:0xa",
-    "SUPER + TAB", "SUPER + TAB", "SUPER + TAB", "Super_L")
+    "SUPER + TAB", "SUPER + TAB", "SUPER + TAB", "code:133")
 expect("windows open 3 0xa 0xb1 0xb2 0xc; windows select 2; windows close; focus address:0xb2",
-    "ALT + SHIFT + TAB", "ALT + SHIFT + TAB", "Alt_L")
-expect("", "Super_L")
-down["Super_L"] = true
-expect("windows open 3 0xa 0xb1 0xb2 0xc", "SUPER + TAB", "TAB")
-down["Super_L"] = nil
-expect("windows close; focus address:0xc", "TAB")
+    "ALT + SHIFT + TAB", "ALT + SHIFT + TAB", "code:64")
+for _, key in ipairs({ "code:133", "code:134", "code:64", "code:108" }) do expect("", key) end
 for _, w in ipairs(windows) do if w.title == "b2" then active = w end end
 press["SUPER + TAB"]()
-assert(enabled["Escape"] and enabled["Return"])
-expect("windows close", "Escape", "Super_L")
+assert(enabled["Escape"] and enabled["Return"] and not enabled["SUPER + mouse:272"])
+expect("windows close", "Escape", "code:133")
+assert(enabled["SUPER + mouse:272"] and enabled["SUPER + mouse:273"])
 assert(not enabled["Escape"] and not enabled["Return"] and active.title == "b2")
 press["SUPER + TAB"]()
-expect("windows close; focus address:0xc", "Return", "Super_L")
+expect("windows close; focus address:0xc", "Return", "code:133")
 press["SUPER + TAB"]()
 log = {}
 sakuraPickWindow("0xa")
-press["Super_L"]()
+press["code:133"]()
 assert(table.concat(log, "; ") == "windows close; focus address:0xa")
 press["SUPER + TAB"]()
 for i, w in ipairs(windows) do if w.title == "b1" then table.remove(windows, i) end end
-expect("windows close", "Super_L")
+expect("windows close", "code:133")
 windows = { window("gone", "special:hidden", 0), window("here", 2, 0) }
 active = windows[2]
-expect("windows open 1 0xhere 0xgone; windows close; move address:0xgone 2 nil; focus address:0xgone", "SUPER + TAB", "Super_L")
+expect("windows open 1 0xhere 0xgone; windows close; move address:0xgone 2 nil; focus address:0xgone", "SUPER + TAB", "code:133")
 expect("move active special:hidden false", "SUPER + H")
 active = window("flicky", 1, 0)
 expect("close", "SUPER + H")
 windows, active = {}, nil
-expect("", "SUPER + TAB", "Super_L", "SUPER + H")
+expect("", "SUPER + TAB", "code:133", "SUPER + H")
 
 windows = { window("chat", 1, 0, "org.telegram.desktop") }
 active = windows[1]
-expect("Telegram -quit", "SUPER + C")
+expect("close; Telegram -quit", "SUPER + C")
 windows[2] = window("photo", 1, 0, "org.telegram.desktop")
 expect("close", "SUPER + C")
 active = window("flicky", 1, 0)

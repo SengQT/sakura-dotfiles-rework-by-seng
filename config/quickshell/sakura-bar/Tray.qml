@@ -13,45 +13,40 @@ Pill {
         return key ? ToplevelManager.toplevels.values.find(t => norm(t.appId).includes(key)) : null
     }
 
-    function bringBack(toplevel) {
-        Quickshell.execDetached(["hyprctl", "eval", `sakuraPickWindow("0x${toplevel.address}")`])
-    }
+    function bringBack(toplevel) { Sys.pickWindow("0x" + toplevel.address) }
     readonly property var keyboard: SystemTray.items.values.filter(i => norm(i.id).includes("fcitx"))
     readonly property var apps: SystemTray.items.values.filter(i => !keyboard.includes(i))
-    readonly property var hidden: Hyprland.toplevels.values.filter(t => t.workspace?.name === "special:hidden")
+    readonly property var hidden: Hyprland.toplevels.values.filter(t => Sys.isHidden(t))
     readonly property var trayWindows: SystemTray.items.values.map(i => windowFor(i.id)).filter(w => w)
 
     visible: SystemTray.items.values.length + hidden.length > 0
-    hpad: 10
-    spacing: 8
+    hpad: 7
+    spacing: 2
     hoverable: false
 
     Repeater {
-        model: hidden.filter(t => !trayWindows.includes(t.wayland))
+        model: ScriptModel { values: hidden.filter(t => !trayWindows.includes(t.wayland)) }
         delegate: Item {
             id: app
             required property var modelData
             readonly property string appId: modelData.wayland?.appId ?? ""
             readonly property bool hovering: hover.hovered
-            implicitWidth: 16
-            implicitHeight: 16
-            IconImage {
-                anchors.fill: parent
-                source: Quickshell.iconPath(DesktopEntries.heuristicLookup(app.appId)?.icon ?? app.appId, "application-x-executable")
-            }
+            implicitWidth: 24
+            implicitHeight: 26
+            IconImage { anchors.centerIn: parent; implicitSize: 18; source: Sys.appIcon(app.appId) }
             HoverHandler { id: hover }
             MouseArea { anchors.fill: parent; onClicked: bringBack(app.modelData) }
-            Tip { target: app; text: "Hidden: " + app.modelData.title }
+            Tip { target: app; text: Sys.appName(app.appId) + "\n" + app.modelData.title + "\nClick: bring back (Super+Tab)" }
         }
     }
     Repeater {
-        model: apps.concat(keyboard)
+        model: ScriptModel { values: apps.concat(keyboard) }
         delegate: Item {
             id: item
             required property var modelData
-            implicitWidth: 16
-            implicitHeight: 16
-            IconImage { anchors.fill: parent; source: item.modelData.icon }
+            implicitWidth: 24
+            implicitHeight: 26
+            IconImage { anchors.centerIn: parent; implicitSize: 18; source: item.modelData.icon }
             QsMenuAnchor {
                 id: menu
                 menu: item.modelData.menu

@@ -12,6 +12,12 @@ Singleton {
     readonly property string home: Quickshell.env("HOME")
     readonly property string scripts: home + "/.config/waybar/scripts/"   // lang.sh, bt-toggle.sh, power-menu.sh
 
+    readonly property string hiddenWorkspace: "special:hidden"
+    function isHidden(toplevel) { return toplevel?.workspace?.name === hiddenWorkspace }
+    function pickWindow(address) { Quickshell.execDetached(["hyprctl", "eval", `sakuraPickWindow("${address}")`]) }
+    function appName(id) { return DesktopEntries.heuristicLookup(id)?.name ?? id }
+    function appIcon(id) { return Quickshell.iconPath(DesktopEntries.heuristicLookup(id)?.icon ?? id, "application-x-executable") }
+
     // ---- audio (PipeWire) ----
     readonly property var sink: Pipewire.defaultAudioSink
     readonly property var source: Pipewire.defaultAudioSource

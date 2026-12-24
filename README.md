@@ -237,7 +237,7 @@ sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/sddm-astronaut-theme
 | Workspaces | `Super + 1…9`, move window: `Super + Shift + 1…9`. `Super` + mouse wheel steps through them. The bar shows only the active workspace and the ones with windows |
 | Scratchpad | `Super + S` shows / hides a hidden workspace on top of everything; `Super + Alt + S` sends the current window there |
 | Lock | Close the lid: the lock screen (hyprlock: your theme's wallpaper, blurred, with the time) is already up when you open it; type your password and press Enter. It also locks before any sleep (hypridle). Without hyprlock installed, the lid falls back to the sakura login screen |
-| Window switcher | Hold `Super` (or `Alt`) and tap `Tab`: a picture of every window, in workspace order, hidden ones last. Let go to switch, or click one; add `Shift` to go backwards, `Esc` to stay where you are |
+| Window switcher | Hold `Super` (or `Alt`) and tap `Tab`: a picture of every window except the scratchpad, in workspace order, hidden ones last. Let go to switch, or click one; add `Shift` to go backwards, `Esc` to stay where you are |
 | Clipboard history | Type `clipboard` in a terminal, search, press Enter to copy it again (`clipboard <word>` starts with a search) |
 | Hide a window | `Super + H` keeps it running in the background. Its icon sits in the top bar next to the keyboard icon; click it, or pick the window with `Super + Tab`, to bring it back to the workspace you are on. Flicky hides its own way: `Super + A` brings it back |
 | Screenshot | `Super + Shift + S` or `Shift + Print`: drag an area or click a window · `Print` full screen · `Ctrl + Print` active window. Saved to ~/Pictures/Screenshots and copied; click the notification to annotate |

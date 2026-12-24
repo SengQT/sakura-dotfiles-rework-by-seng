@@ -17,6 +17,7 @@ Singleton {
     property color slate: "#3d495b"
     property color sakura: "#f4a7b9"
     property color sakuraDk: "#d9758f"
+    property color accentText: "#b85a74"
     property color branch: "#5c5f86"
     property color bird: "#5f8f96"
     property color sun: "#e8876c"
@@ -38,7 +39,7 @@ Singleton {
     readonly property string iconFont: "JetBrainsMono Nerd Font Propo"
     readonly property string textFont: "Adwaita Sans"
 
-    readonly property var roles: ["mist", "cloud", "haze", "off", "steel", "slate", "sakura", "sakuraDk",
+    readonly property var roles: ["mist", "cloud", "haze", "off", "steel", "slate", "sakura", "sakuraDk", "accentText",
                                   "branch", "bird", "sun", "amber", "leaf"]
 
     function c(role) { return role ? root[role] : "transparent" }     // colour by role name (bar.json)
