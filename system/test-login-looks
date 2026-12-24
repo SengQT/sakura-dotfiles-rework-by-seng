@@ -56,13 +56,21 @@ for t in "${themes[@]}"; do
     [[ -f $tmp/out/$(sed -n 's/^Background="\(.*\)"/\1/p' "$conf") ]]
 done
 diff "$tmp/neon-rain.conf" "$tmp/out/Themes/sakura-look-neon-rain.conf"
-last=
-for _ in {1..30}; do
-    "$repo/system/sakura-login-random" "$tmp/out/Themes"
-    now=$(readlink "$tmp/out/Themes/sakura-login.conf")
-    [[ -f $tmp/out/Themes/$now && $now != "$last" ]]
-    last=$now
+link=$tmp/out/Themes/sakura-login.conf
+current=$HOME/.config/sakura-themes/current
+for t in "${themes[@]}"; do
+    [[ $t == frost-lake ]] && continue
+    ln -sfn "$t" "$current"
+    "$repo/system/sakura-login-theme" "$current" "$tmp/out/Themes"
+    [[ $(readlink "$link") == "sakura-look-$t.conf" && -f $link ]]
 done
-mkdir "$tmp/empty"
-if "$repo/system/sakura-login-random" "$tmp/empty" 2>/dev/null; then echo "an empty folder must fail" >&2; exit 1; fi
+last=$(readlink "$link")
+must_keep_last() {
+    if "$repo/system/sakura-login-theme" "$current" "$tmp/out/Themes" 2>/dev/null; then echo "$1 must fail" >&2; exit 1; fi
+    [[ $(readlink "$link") == "$last" ]]
+}
+ln -sfn frost-lake "$current"
+must_keep_last "a theme without a look"
+rm "$current"
+must_keep_last "a missing theme link"
 echo "login looks ok"

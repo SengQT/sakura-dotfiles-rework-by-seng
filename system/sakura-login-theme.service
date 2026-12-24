@@ -1,0 +1,12 @@
+[Unit]
+Description=Give the login screen the look of the current Sakura theme
+Before=sddm.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+TimeoutStartSec=5
+ExecStart=/usr/local/bin/sakura-login-theme "@CURRENT@"
+
+[Install]
+WantedBy=graphical.target
