@@ -18,5 +18,5 @@ awk '
     for (j = 1; j <= n; j++) { c = m[j]; at = match(c, /:[^:]*$/); from = substr(c, 1, at - 1); to = substr(c, at + 1)
         p = index(k, from); if (p) k = substr(k, 1, p - 1) to substr(k, p + length(from)) }
     d = ""; if (match($0, /\)[ \t]+--[ \t]+/)) d = substr($0, RSTART + RLENGTH)
-    printf "%-24s %s\n", k, d
+    if (d != "") printf "%-24s %s\n", k, d
 }' "$CONF" | if [[ -n ${1:-} ]]; then grep -i -- "$1"; else cat; fi

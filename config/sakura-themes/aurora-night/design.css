@@ -1,5 +1,5 @@
 #custom-launcher, #workspaces, #window, #mpris, #tray, #custom-lang, #controls, #battery, #custom-power, #custom-notification, #clock {
-    background: alpha(@mist, 0.60);
+    background: alpha(@mist, 0.80);
     border: none;
     border-bottom: 2px solid @sakura;
     border-radius: 10px;

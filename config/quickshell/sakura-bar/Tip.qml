@@ -16,7 +16,7 @@ PopupWindow {
     anchor.adjustment: PopupAdjustment.Slide
     color: "transparent"
     visible: false
-    implicitWidth: label.implicitWidth + 24
+    implicitWidth: label.width + 24
     implicitHeight: label.implicitHeight + 16
 
     onWantChanged: { if (want) delay.restart(); else { delay.stop(); visible = false } }
@@ -32,6 +32,9 @@ PopupWindow {
             id: label
             anchors.centerIn: parent
             text: root.text
+            textFormat: Text.PlainText
+            width: Math.min(implicitWidth, 420)
+            elide: Text.ElideRight
             color: Theme.slate
             font.family: Theme.textFont
             font.pixelSize: 13

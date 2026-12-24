@@ -23,7 +23,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: root.plain ? Math.min(10, Theme.radius) : Theme.radius
-        color: root.lit ? Qt.alpha(Theme.sakura, 0.25) : root.plain ? "transparent" : root.fill
+        color: root.lit ? (root.plain ? Qt.alpha(Theme.sakura, 0.25) : Qt.tint(root.fill, Qt.alpha(Theme.sakura, 0.25))) : root.plain ? "transparent" : root.fill
         border.width: !root.plain && Theme.borderRole !== "" ? Theme.borderWidth : 0
         border.color: Qt.alpha(Theme.c(Theme.borderRole), Theme.borderAlpha)
         layer.enabled: !root.plain && (Theme.glowAlpha > 0 || Theme.shadowAlpha > 0)
