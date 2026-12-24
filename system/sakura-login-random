@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "${1:-/usr/share/sddm/themes/sddm-astronaut-theme/Themes}"
+now=
+if [[ -L sakura-login.conf ]]; then now=$(readlink sakura-login.conf); fi
+looks=()
+for look in sakura-look-*.conf; do
+    [[ -f $look && $look != "$now" ]] && looks+=("$look")
+done
+if (( ${#looks[@]} == 0 )); then
+    [[ -f sakura-login.conf ]] || { echo "no login looks in $PWD" >&2; exit 1; }
+    exit 0
+fi
+ln -sfn "${looks[RANDOM % ${#looks[@]}]}" sakura-login.conf.new
+mv -T sakura-login.conf.new sakura-login.conf

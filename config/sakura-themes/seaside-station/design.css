@@ -1,0 +1,8 @@
+#custom-launcher, #workspaces, #window, #mpris, #tray, #custom-lang, #controls, #battery, #custom-power, #custom-notification, #clock {
+    background: alpha(@mist, 0.88);
+    border: none;
+    border-radius: 6px;
+    padding: 0 14px;
+    box-shadow: 0 3px 8px alpha(@slate, 0.25);
+}
+#custom-ws1, #custom-ws2, #custom-ws3, #custom-ws4, #custom-ws5, #custom-ws6, #custom-ws7, #custom-ws8, #custom-ws9 { border-radius: 5px; }

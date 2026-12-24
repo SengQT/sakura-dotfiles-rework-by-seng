@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+set -euo pipefail
+repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+tmp=$(mktemp -d)
+trap 'rm -r "$tmp"' EXIT
+export HOME=$tmp/home
+mkdir -p "$HOME/.config/sakura-themes" "$HOME/Pictures/wallpapers" "$tmp/out"
+cp "$repo/config/sakura-themes/sakura-theme" "$HOME/.config/sakura-themes/"
+for conf in "$repo"/config/sakura-themes/*/theme.conf; do cp -r "${conf%/theme.conf}" "$HOME/.config/sakura-themes/"; done
+ln -sfn pixel-sakura "$HOME/.config/sakura-themes/current"
+cat >"$tmp/neon-rain.conf" <<'CONF'
+Background="Backgrounds/sakura-look-neon-rain.jpg"
+Font="JetBrainsMono Nerd Font Propo"
+DimBackground="0.45"
+DimBackgroundColor="#141623"
+HeaderTextColor="#ffffff"
+DateTextColor="#ffffff"
+TimeTextColor="#ffffff"
+SystemButtonsIconsColor="#ffffff"
+SessionButtonTextColor="#ffffff"
+VirtualKeyboardButtonTextColor="#ffffff"
+WarningColor="#ffffff"
+LoginFieldBackgroundColor="#141623"
+PasswordFieldBackgroundColor="#141623"
+DropdownBackgroundColor="#0e1320"
+LoginFieldTextColor="#ffffff"
+PasswordFieldTextColor="#ffffff"
+UserIconColor="#ffffff"
+PasswordIconColor="#ffffff"
+DropdownTextColor="#e6ecf7"
+PlaceholderTextColor="#ffffff"
+DropdownSelectedBackgroundColor="#2e3a52"
+HighlightTextColor="#0e1320"
+HighlightBackgroundColor="#ff4fa3"
+LoginButtonBackgroundColor="#ff4fa3"
+HoverUserIconColor="#ff4fa3"
+HoverPasswordIconColor="#ff4fa3"
+HoverSystemButtonsIconsColor="#ff4fa3"
+HoverSessionButtonTextColor="#ff4fa3"
+HoverVirtualKeyboardButtonTextColor="#ff4fa3"
+CONF
+sed -E 's/=.*/="template"/' "$tmp/neon-rain.conf" >"$tmp/template.conf"
+switch=$HOME/.config/sakura-themes/sakura-theme
+mapfile -t themes < <("$switch" --list)
+for t in "${themes[@]}"; do
+    [[ $t == pixel-sakura || $t == frost-lake ]] || echo picture >"$HOME/Pictures/wallpapers/$t.jpg"
+done
+"$switch" --login-looks "$tmp/template.conf" "$tmp/out" 2>"$tmp/skipped"
+grep -q '^frost-lake: skipped' "$tmp/skipped"
+[[ ! -e $tmp/out/Themes/sakura-look-frost-lake.conf ]]
+cmp "$tmp/template.conf" "$tmp/out/Themes/sakura-look-pixel-sakura.conf"
+for t in "${themes[@]}"; do
+    [[ $t == pixel-sakura || $t == frost-lake ]] && continue
+    conf=$tmp/out/Themes/sakura-look-$t.conf
+    if grep -E 'template|=""' "$conf"; then echo "$t: a setting was not filled in" >&2; exit 1; fi
+    [[ -f $tmp/out/$(sed -n 's/^Background="\(.*\)"/\1/p' "$conf") ]]
+done
+diff "$tmp/neon-rain.conf" "$tmp/out/Themes/sakura-look-neon-rain.conf"
+last=
+for _ in {1..30}; do
+    "$repo/system/sakura-login-random" "$tmp/out/Themes"
+    now=$(readlink "$tmp/out/Themes/sakura-login.conf")
+    [[ -f $tmp/out/Themes/$now && $now != "$last" ]]
+    last=$now
+done
+mkdir "$tmp/empty"
+if "$repo/system/sakura-login-random" "$tmp/empty" 2>/dev/null; then echo "an empty folder must fail" >&2; exit 1; fi
+echo "login looks ok"

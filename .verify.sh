@@ -9,6 +9,8 @@ git ls-files -co --exclude-standard | while IFS= read -r file; do
   esac
 done
 
+system/test-login-looks
+
 checks=()
 for app in config/*/rust/app; do
   (

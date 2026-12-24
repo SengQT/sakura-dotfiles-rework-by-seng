@@ -142,7 +142,7 @@ step_themes() {
 }
 
 step_greeter() {
-    say "Installing the SDDM login screen (sddm-astronaut-theme, pixel_sakura style)"
+    say "Installing the SDDM login screen (sddm-astronaut-theme)"
     fetch_astronaut
     local dst=/usr/share/sddm/themes/sddm-astronaut-theme
     sudo rm -rf "$dst"
@@ -166,7 +166,32 @@ step_greeter() {
     # -f replaces whatever display manager was enabled before (gdm, cosmic-greeter, ...)
     sudo systemctl enable -f sddm
     info "SDDM will be your login screen after the next reboot."
+    step_loginlooks
     info "Preview now: sddm-greeter-qt6 --test-mode --theme $dst"
+}
+
+step_loginlooks() {
+    say "Login screen: a different theme's look at every boot"
+    local dst=/usr/share/sddm/themes/sddm-astronaut-theme switch="$HOME/.config/sakura-themes/sakura-theme" out
+    [[ -f $dst/Themes/pixel_sakura.conf ]] || { info "skipped: run ./install.sh greeter first"; return 0; }
+    [[ -x $switch ]] || { info "skipped: run ./install.sh dotfiles themes loginlooks"; return 0; }
+    out=$(mktemp -d)
+    "$switch" --login-looks "$dst/Themes/pixel_sakura.conf" "$out" || {
+        rm -r "$out"
+        info "skipped: couldn't make the looks, run ./install.sh dotfiles themes loginlooks"
+        return 0
+    }
+    if compgen -G "$out/Backgrounds/*" >/dev/null; then
+        sudo install -m644 -t "$dst/Backgrounds" "$out"/Backgrounds/*
+    fi
+    sudo install -m644 -t "$dst/Themes" "$out"/Themes/*
+    rm -r "$out"
+    sudo install -m755 "$REPO/system/sakura-login-random" /usr/local/bin/sakura-login-random
+    sudo install -m644 "$REPO/system/sakura-login-random.service" /etc/systemd/system/sakura-login-random.service
+    sudo /usr/local/bin/sakura-login-random
+    sudo sed -i 's|^ConfigFile=.*|ConfigFile=Themes/sakura-login.conf|' "$dst/metadata.desktop"
+    sudo systemctl daemon-reload
+    sudo systemctl enable sakura-login-random.service
 }
 
 step_dock() {

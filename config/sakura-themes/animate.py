@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Turn a still wallpaper into a seamless looping GIF with a weather/light effect.
 
-    animate.py <effect> <still.jpg> <out.gif>      effects: rain snow stars motes embers
+    animate.py <effect> <still.jpg> <out.gif>      effects: rain snow stars motes embers petals leaves
     animate.py --selftest
 
 Needs python-pillow, python-numpy and ffmpeg. sakura-theme runs this the first time a theme
@@ -88,7 +88,7 @@ def stars(rng, T):
 
 
 def drifters(rng, T, n, color, rise, size, region):
-    """motes/embers: each lives for a whole fraction of the loop, fading in and out while drifting."""
+    """each lives for a whole fraction of the loop, fading in and out while drifting."""
     ps = []
     for _ in range(n):
         life = T // rng.choice((1, 2))
@@ -107,12 +107,36 @@ def drifters(rng, T, n, color, rise, size, region):
     return frame
 
 
+def falling(rng, T, n, color, size):
+    ps = []
+    for _ in range(n):
+        life = T // rng.choice((1, 2))
+        ps.append((rng.uniform(0, W), rng.uniform(-H * 0.1, H * 0.8), rng.randrange(life), life, rng.uniform(1, 3),
+                   rng.uniform(-0.6, 0.6), rng.uniform(*size), rng.uniform(8, 25), rng.uniform(0, 6.3)))
+
+    def frame(t, d, glow):
+        for x0, y0, off, life, vy, vx, r, amp, ph in ps:
+            age = (t + off) % life
+            f = age / life
+            x = x0 + vx * age + amp * math.sin(2 * math.pi * f + ph)
+            y = y0 + vy * age
+            rot = ph + 2 * math.pi * f
+            w = r * (0.25 + 0.35 * abs(math.cos(2 * rot)))
+            c, s = math.cos(rot), math.sin(rot)
+            outline = [(-r, 0), (-0.3 * r, -w), (0.5 * r, -0.8 * w), (r, 0), (0.5 * r, 0.8 * w), (-0.3 * r, w)]
+            d.polygon([(x + px * c - py * s, y + px * s + py * c) for px, py in outline],
+                      fill=color + (int(230 * math.sin(math.pi * f) ** 0.7),))
+    return frame
+
+
 EFFECTS = {  # name: (frames, centiseconds per frame, builder)
     'rain':   (20, 5, rain),
     'snow':   (100, 10, snow),
     'stars':  (60, 10, stars),
     'motes':  (80, 10, lambda rng, T: drifters(rng, T, 150, (225, 255, 190), (0.4, 1.4), (2.2, 4.0), (H * 0.15, H))),
     'embers': (80, 10, lambda rng, T: drifters(rng, T, 220, (255, 160, 80), (1.0, 3.0), (2.0, 3.6), (H * 0.45, H * 1.1))),
+    'petals': (80, 10, lambda rng, T: falling(rng, T, 170, (255, 190, 235), (5, 9))),
+    'leaves': (80, 10, lambda rng, T: falling(rng, T, 90, (225, 110, 40), (7, 13))),
 }
 
 

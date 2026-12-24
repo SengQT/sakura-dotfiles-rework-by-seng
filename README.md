@@ -4,7 +4,7 @@
 
 **A soft, misty cherry-blossom desktop for Arch Linux + Hyprland.**<br>
 Animated wallpaper, matching login and lock screens, a frosted bar, a big desktop clock,
-a macOS-style dock and 6 switchable themes. One script installs it all.
+a macOS-style dock and 10 switchable themes. One script installs it all.
 
 [![Arch Linux](https://img.shields.io/badge/Arch_Linux-3d495b?style=flat-square&logo=archlinux&logoColor=f2f2f0)](https://archlinux.org)
 [![Hyprland 0.57+](https://img.shields.io/badge/Hyprland-0.57%2B-697f90?style=flat-square&logo=hyprland&logoColor=f2f2f0)](https://hypr.land)
@@ -28,7 +28,7 @@ cd ~/sakura-dotfiles && ./install.sh     # ~10–20 min, backs up your old confi
 | Part | What it is | Tool |
 |---|---|---|
 | Wallpaper | Animated pixel sakura (GIF) | [awww](https://archlinux.org/packages/extra/x86_64/awww/) |
-| Login screen | `pixel_sakura` style of sddm-astronaut-theme | [SDDM](https://github.com/sddm/sddm) + [sddm-astronaut-theme](https://github.com/Keyitdev/sddm-astronaut-theme) |
+| Login screen | A different theme's look at every boot, on sddm-astronaut-theme | [SDDM](https://github.com/sddm/sddm) + [sddm-astronaut-theme](https://github.com/Keyitdev/sddm-astronaut-theme) |
 | Top bar | Frosted mist pills, sakura accents, notification bell in the middle; hover volume / mic / brightness and a slider panel drops below the icon | [Quickshell](https://quickshell.org) (the desktop and corner clocks stay on [Waybar](https://github.com/Alexays/Waybar)) |
 | Wi-Fi panel | Click the Wi-Fi icon: connected network + networks in range, password inline, on/off, rescan, forget | GTK4 + iwd (Rust `sakura-wifi`, Python fallback) |
 | Desktop clock | Big time with the date + year underneath, sits on the wallpaper | Waybar (2nd instance) |
@@ -178,8 +178,8 @@ No `pacman -Syu` or other commands needed before or after: it updates the system
 | **Packages** | Updates the system and installs everything in `packages.txt` (`pacman -Syu`, all from the official repos, no AUR), then turns on the Bluetooth service |
 | **Configs** | Links every file in `config/` into `~/.config/` (and the dock divider into `~/.local/share/`). Anything already there is **moved** to `~/.config-backup-<date>/` first, so nothing is lost. Adds the fastfetch greeting to `~/.bashrc` |
 | **Wallpapers** | Downloads `pixel_sakura.gif` + `pixel_sakura_static.png` into `~/Pictures/wallpapers/` |
-| **Themes** | Downloads the other 5 themes' wallpapers and makes their animated versions (about a minute, all at once), so the first switch is instant |
-| **Login screen** | Installs sddm-astronaut-theme, selects the `pixel_sakura` style, and makes **SDDM** your login screen (replacing GDM / cosmic-greeter / whatever you had). Runs it on Wayland (weston) via `/etc/sddm.conf.d/10-wayland.conf`, so it uses no memory after login |
+| **Themes** | Downloads the other 9 themes' wallpapers and makes their animated versions (about a minute, all at once), so the first switch is instant |
+| **Login screen** | Installs sddm-astronaut-theme, makes a login look from each theme and a service (`sakura-login-random`) that picks a different one at every boot, and makes **SDDM** your login screen (replacing GDM / cosmic-greeter / whatever you had). Runs it on Wayland (weston) via `/etc/sddm.conf.d/10-wayland.conf`, so it uses no memory after login |
 | **Dock** | Copies the pinned-apps list to `~/.cache/nwg-dock-pinned`, keeping only the apps you have installed |
 | **Lyrics** | Sets up Rust if needed, builds `sakura-lyrics`, the Rust lyrics panel (a gated port of `lyrics.py`: same output, ~10× less CPU), into `~/.local/bin` |
 | **Wi-Fi** | Builds `sakura-wifi`, the Rust Wi-Fi panel, into `~/.local/bin`. Without it the bar uses `wifi-menu.py` (same panel, needs Python) |
@@ -202,7 +202,7 @@ Other ways to run it:
 ./install.sh editors                   # just the editor shortcuts
 ```
 
-Step names: `mirrors` `packages` `dotfiles` `wallpaper` `themes` `greeter` `dock` `lyrics` `wifi` `term` `updatecheck` `editors` `lts` `refind`.
+Step names: `mirrors` `packages` `dotfiles` `wallpaper` `themes` `greeter` `loginlooks` `dock` `lyrics` `wifi` `term` `updatecheck` `editors` `lts` `refind`.
 Running it again is safe: packages, links, wallpapers and builds already there are kept. Only the dock's pinned list is reset (the old one is saved as `~/.cache/nwg-dock-pinned.bak`).
 
 ### 4. Reboot
@@ -226,7 +226,7 @@ sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/sddm-astronaut-theme
 | Action | How |
 |---|---|
 | Open apps | `Super + R`, or click ✿ in the top-left, or the grid button in the dock |
-| Switch theme | `Super + T`: a carousel of the 6 themes (Pixel Sakura, Neon Rain, Matcha Falls, Ember Sunset, Frost Lake, Starfall). Each has its own wallpaper, colours, bar shape, terminal colours and window borders. From a terminal: `~/.config/sakura-themes/sakura-theme neon-rain`. ← → slide (it loops), Enter applies, Esc closes. Runs `sakura-theme-picker` (Rust) when installed (`install.sh term`), else `picker.py`. Animated wallpapers on/off: `A` in the carousel, or `sakura-theme --animation off` (remembered) |
+| Switch theme | `Super + T`: a carousel of the 10 themes (Pixel Sakura, Neon Rain, Matcha Falls, Ember Sunset, Frost Lake, Starfall, Aurora Night, Seaside Station, Twilight Shrine, Autumn Lake). Each has its own wallpaper, colours, bar shape, terminal colours and window borders. From a terminal: `~/.config/sakura-themes/sakura-theme neon-rain`. ← → slide (it loops), Enter applies, Esc closes. Runs `sakura-theme-picker` (Rust) when installed (`install.sh term`), else `picker.py`. Animated wallpapers on/off: `A` in the carousel, or `sakura-theme --animation off` (remembered) |
 | Keyboard language | `Super + Space` switches English ⇄ Chinese (Pinyin), like Windows. The **EN / 中** pill on the right of the bar shows which one is on; click it to switch, right-click for input settings |
 | Terminal | `Super + Q` |
 | Terminal over everything | `` Super + ` `` pulls your terminal to this workspace, maximized; press again to put it back. Runs `sakura-term` (Rust, ~2 ms) when installed (`install.sh term`), else `term-toggle.py` |
@@ -287,6 +287,7 @@ git add -A && git commit -m "tweak bar" && git push
 | Use the still wallpaper (lighter on battery) | `A` in the theme carousel, or `~/.config/sakura-themes/sakura-theme --animation off` (every theme, remembered) |
 | Lock screen look | `config/hypr/hyprlock.conf` (background is the current theme's still wallpaper, blurred). Lock after being idle: add a `listener` block with a `timeout` to `config/hypr/hypridle.conf` (none by default; it only locks on lid close and before sleep) |
 | Chinese input / other languages | `fcitx5-configtool` (right-click the EN/中 pill), or `config/fcitx5/profile`. Don't need it? Remove the `fcitx5` line from `hyprland.lua` and the EN/中 `Pill` from `config/quickshell/sakura-bar/Bar.qml` |
+| Random login look | On: `./install.sh loginlooks`. Off: `sudo systemctl disable sakura-login-random` keeps the current one |
 | Other login-screen style | `sudo sed -i 's\|^ConfigFile=.*\|ConfigFile=Themes/cyberpunk.conf\|' /usr/share/sddm/themes/sddm-astronaut-theme/metadata.desktop` (styles: `astronaut`, `black_hole`, `cyberpunk`, `hyprland_kath`, `jake_the_dog`, `japanese_aesthetic`, `pixel_sakura`, `pixel_sakura_static`, `post-apocalyptic_hacker`, `purple_leaves`) |
 | Terminal greeting (fastfetch) | Add `[ -f ~/.config/fastfetch/kitty-greeting.sh ] && . ~/.config/fastfetch/kitty-greeting.sh` to `~/.bashrc`; put pictures in `~/Pictures/fastfetch/` for a random one beside the info (none = text only). Info lines: `config/fastfetch/config.jsonc` |
 | Editor shortcuts (`code`, `cursor`, `antigravity` close the terminal) | On: `./install.sh editors`, then open a new terminal. Off: delete the `editors.sh` line from `~/.bashrc`. The terminal stays open if `code` or `cursor` fails to start, when you pass an option (`code --wait`), and in an editor's own terminal. Closing it also stops background jobs started there |
@@ -314,11 +315,12 @@ Each theme is a folder in `config/sakura-themes/`:
 | `bar.json` | the top bar's shape: radius, opacity, border, underline, glow, padding (read by `quickshell/sakura-bar/Theme.qml`) |
 | `kitty.conf` | terminal colours |
 | `hypr.lua` | window border colours (also the music visualizer's gradient), border size, rounding, gaps |
-| `theme.conf` | name, description and wallpaper. The 5 new themes have animated wallpapers: a still picture (`STILL`, downloaded from `WALLPAPER_URL` the first time you pick the theme; personal use only, not in this repo) plus an `EFFECT` (rain, snow, motes, embers, stars) that `animate.py` turns into a looping GIF in the background. Delete the `.gif` in ~/Pictures/wallpapers to make it again |
+| `theme.conf` | name, description and wallpaper. All except Pixel Sakura have animated wallpapers: a still picture (`STILL`, downloaded from `WALLPAPER_URL` the first time you pick the theme; personal use only, not in this repo) plus an `EFFECT` (rain, snow, motes, embers, stars, petals, leaves) that `animate.py` turns into a looping GIF in the background. Delete the `.gif` in ~/Pictures/wallpapers to make it again |
 
 To make your own, copy a folder, edit it, and pick it with `Super + T`.
 `~/.config/sakura-themes/current` is a link to the active theme (`sakura-theme` keeps it there, Pixel Sakura
-if none was picked). A switch reloads every surface; only the login screen (SDDM) keeps the Pixel Sakura look.
+if none was picked). A switch reloads every surface; the login screen (SDDM) is separate:
+it shows a different theme's look at every boot. After adding or changing a theme, run `./install.sh loginlooks` to update it.
 
 ## Repo layout
 
@@ -328,7 +330,7 @@ sakura-dotfiles/
 ├── packages.txt                pacman packages
 ├── config/                     → linked into ~/.config/
 │   ├── hypr/                   hyprland.lua (autostart, colours, blur, keybinds), hyprlock/hypridle (lock), scripts incl. dock.sh (rust/ = sakura-term)
-│   ├── sakura-themes/          the 6 themes, sakura-theme switcher, picker.py carousel (rust/ = sakura-theme-picker), animate.py
+│   ├── sakura-themes/          the 10 themes, sakura-theme switcher, picker.py carousel (rust/ = sakura-theme-picker), animate.py
 │   ├── sakura-music/           music visualizer + lyrics: sakura-music command, cava.conf, lyrics.py (rust/ = sakura-lyrics)
 │   ├── fcitx5/                 Chinese (Pinyin) input: English ⇄ 中 with Super + Space
 │   ├── autostart/              hides fcitx5's own autostart entry (hyprland.lua starts it)
@@ -341,7 +343,7 @@ sakura-dotfiles/
 │   ├── bash/                   optional editor shortcuts (editors.sh)
 │   └── fastfetch/              terminal greeting (config + kitty-greeting.sh)
 ├── dock/pinned                 default pinned apps (copied, the dock edits it)
-├── system/                     root files: sakura-mirror-rank + mirror-candidates (`install.sh mirrors`), update-check + its pacman hook (`updatecheck`)
+├── system/                     root files: sakura-mirror-rank + mirror-candidates (`install.sh mirrors`), update-check + its pacman hook (`updatecheck`), sakura-login-random + its service (`loginlooks`), test-login-looks (run by `.verify.sh`)
 ├── local/                      → linked into ~/.local/ (bin/sakura-run, the dock divider icon)
 ├── rust/port_cases.rs          replays the recorded Python cases in the Rust apps' tests
 ├── refind/                     sakura boot-menu theme + install-refind-theme.sh
@@ -419,7 +421,7 @@ cp -r ~/.config-backup-<date>/.config/* ~/.config/
 ## Credits
 
 - Wallpaper & login theme: [Keyitdev/sddm-astronaut-theme](https://github.com/Keyitdev/sddm-astronaut-theme) (GPL-3.0)
-- Theme wallpapers (Neon Rain, Matcha Falls, Ember Sunset, Frost Lake, Starfall): from
+- Theme wallpapers (all except Pixel Sakura): from
   [wallhaven.cc](https://wallhaven.cc), downloaded on first use, not included (links in each `theme.conf`)
 - Boot menu style and Arch icon: [evanpurkhiser/rEFInd-minimal](https://github.com/evanpurkhiser/rEFInd-minimal) (MIT)
 - Boot menu tool icons: recoloured from [catppuccin/refind](https://github.com/catppuccin/refind) (MIT)

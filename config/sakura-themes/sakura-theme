@@ -37,7 +37,7 @@ fetch_still() {   # download the still picture the first time
     rm -f "$tmp"
 }
 
-color() {   # color <role>: #rrggbb from current/colors.css; "gradient": the border colours in hypr.lua
+color() {   # color <role> [theme]: #rrggbb from its colors.css (default: current); "gradient": the border colours in hypr.lua
     if [[ $1 == gradient ]]; then
         # read by Lua itself (Hyprland's own dependency): active_border is a colour or {colors = {...}}
         lua - "$DIR/current/hypr.lua" <<'LUA'
@@ -50,7 +50,7 @@ end
 print(table.concat(out, " "))
 LUA
     else
-        sed -n "s/^@define-color $1 \+\(#[0-9a-fA-F]\{6\}\);.*/\1/p" "$DIR/current/colors.css"
+        sed -n "s/^@define-color $1 \+\(#[0-9a-fA-F]\{6\}\);.*/\1/p" "$DIR/${2:-current}/colors.css"
     fi
 }
 
@@ -58,6 +58,34 @@ LUA
 write_lock_colors() {
     printf '# written by sakura-theme for the current theme\n$accent = rgb(%s)\n$fail = rgb(%s)\n' \
         "$(color sakura | tr -d '#')" "$(color sun | tr -d '#')" >"$DIR/lock-colors.conf"
+}
+
+write_login_looks() {
+    local template=$1 out=$2 look field text accent
+    mkdir -p "$out/Themes" "$out/Backgrounds"
+    for look in $(themes); do
+        load "$look"
+        if [[ -z $EFFECT ]]; then
+            cp "$template" "$out/Themes/sakura-look-$look.conf"
+            continue
+        fi
+        [[ -f $still ]] || { echo "$look: skipped, no wallpaper yet (sakura-theme --prepare $look)" >&2; continue; }
+        field=$(color mist "$look") text=$(color slate "$look") accent=$(color sakura "$look")
+        cp "$still" "$out/Backgrounds/sakura-look-$look.jpg"
+        sed -E \
+            -e "s|^Background=.*|Background=\"Backgrounds/sakura-look-$look.jpg\"|" \
+            -e 's|^Font=.*|Font="JetBrainsMono Nerd Font Propo"|' \
+            -e 's|^DimBackground=.*|DimBackground="0.45"|' \
+            -e 's|^DimBackgroundColor=.*|DimBackgroundColor="#141623"|' \
+            -e 's/^((Header|Date|Time|LoginField|PasswordField|Placeholder)TextColor|(UserIcon|PasswordIcon|SystemButtonsIcons|SessionButtonText|VirtualKeyboardButtonText|Warning)Color)=.*/\1="#ffffff"/' \
+            -e 's/^((Login|Password)FieldBackgroundColor)=.*/\1="#141623"/' \
+            -e "s/^(DropdownBackgroundColor)=.*/\1=\"$field\"/" \
+            -e "s/^(DropdownTextColor)=.*/\1=\"$text\"/" \
+            -e "s/^DropdownSelectedBackgroundColor=.*/DropdownSelectedBackgroundColor=\"$(color haze "$look")\"/" \
+            -e "s/^HighlightTextColor=.*/HighlightTextColor=\"$(color on-accent "$look")\"/" \
+            -e "s/^(Hover[A-Za-z]*Color|HighlightBackgroundColor|LoginButtonBackgroundColor)=.*/\1=\"$accent\"/" \
+            "$template" >"$out/Themes/sakura-look-$look.conf"
+    done
 }
 
 can_animate() { [[ -n $EFFECT && -f $still ]] && python3 -c 'import PIL, numpy' 2>/dev/null; }
@@ -93,6 +121,9 @@ case "${1:-}" in
     --list)  themes; exit ;;
     --color) shift; for c in "$@"; do color "$c"; done; exit ;;
     --apply) set_wallpaper; exit ;;
+    --login-looks)
+        [[ -f ${2:-} && -d ${3:-} ]] || { echo "usage: sakura-theme --login-looks <template.conf> <folder>" >&2; exit 1; }
+        write_login_looks "$2" "$3"; exit ;;
     --animation)
         case "${2:-}" in
             on)  rm -f "$NOANIM" ;;
