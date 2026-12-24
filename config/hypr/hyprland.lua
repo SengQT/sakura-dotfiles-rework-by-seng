@@ -300,7 +300,28 @@ local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 
 -- Example binds, see https://wiki.hypr.land/Configuring/Basics/Binds/ for more
 hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal))  -- terminal
-local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close())  -- close window
+local function closeWindow()
+    local win = hl.get_active_window()
+    if not win then return end
+    if win.class == "flicky" then
+        hl.exec_cmd("kill " .. win.pid)
+    elseif win.class == "org.telegram.desktop" and #hl.get_windows({ class = win.class }) == 1 then
+        hl.exec_cmd("Telegram -quit")
+    else
+        hl.dispatch(hl.dsp.window.close())
+    end
+end
+local hiddenWorkspace = "special:hidden"
+local function hideWindow()
+    local win = hl.get_active_window()
+    if not win then return end
+    if win.class == "flicky" then
+        hl.dispatch(hl.dsp.window.close())
+    else
+        hl.dispatch(hl.dsp.window.move({ workspace = hiddenWorkspace, follow = false }))
+    end
+end
+local closeWindowBind = hl.bind(mainMod .. " + C", closeWindow)  -- close window (Telegram and Flicky quit fully)
 -- closeWindowBind:set_enabled(false)
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))  -- file manager
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))  -- float / tile window
@@ -308,7 +329,7 @@ hl.bind(mainMod .. " + R",     hl.dsp.exec_cmd(menu))  -- app launcher
 hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd("~/.config/waybar/scripts/lang.sh toggle"))  -- keyboard language English <-> 中文, like Windows
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())  -- pseudo-tile window
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))  -- split sideways / up-down (dwindle only)
-hl.bind(mainMod .. " + H", hl.dsp.exec_cmd("pkill wofi || (cd ~/.config/wofi && cliphist list | wofi --dmenu --prompt 'Clipboard' | cliphist decode | wl-copy)"))  -- clipboard history
+hl.bind(mainMod .. " + H", hideWindow)  -- hide window (its icon goes to the top bar; Super + Tab brings it back)
 hl.bind(mainMod .. " + Home", hl.dsp.exec_cmd("pkill wofi || (cd ~/.config/wofi && ~/.local/bin/keys | wofi --dmenu --insensitive --prompt 'Keybinds' >/dev/null)"))  -- keybind helper: search every shortcut (terminal: keys)
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("~/.config/sakura-themes/sakura-theme"))  -- theme carousel (press again to close); sakura-theme picks Rust or Python
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(browser))  -- browser
@@ -331,15 +352,96 @@ hl.bind(mainMod .. " + period", hl.dsp.exec_cmd("~/.config/hypr/scripts/emoji.py
 hl.bind(mainMod .. " + equal",  hl.dsp.exec_cmd("~/.config/hypr/scripts/calc.py"))    -- calculator
 hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("swaync-client -d -sw"))          -- Do Not Disturb on/off
 
--- Windows-style switcher: hold SUPER (or ALT), tap TAB to step through all windows
--- in a fixed order, release the key to stay on the selected window.
-local superTab = "~/.config/hypr/scripts/super-tab.sh"
-hl.bind(mainMod .. " + TAB",         hl.dsp.exec_cmd(superTab .. " next"))  -- next window (hold Super)
-hl.bind(mainMod .. " + SHIFT + TAB", hl.dsp.exec_cmd(superTab .. " prev"))  -- previous window (hold Super)
-hl.bind(mainMod .. " + Super_L",     hl.dsp.exec_cmd(superTab .. " done"), { release = true })
-hl.bind("ALT + TAB",                 hl.dsp.exec_cmd(superTab .. " next"))  -- next window (hold Alt)
-hl.bind("ALT + SHIFT + TAB",         hl.dsp.exec_cmd(superTab .. " prev"))  -- previous window (hold Alt)
-hl.bind("ALT + Alt_L",               hl.dsp.exec_cmd(superTab .. " done"), { release = true })
+local switcher
+local switcherBinds = {}
+
+local function switcherPlace(w)
+    if not w.workspace then return nil end
+    if w.workspace.name == hiddenWorkspace then return math.huge end
+    local id = w.workspace.id
+    return id and id > 0 and id or nil
+end
+
+local function windowsInOrder()
+    local windows = {}
+    for _, w in ipairs(hl.get_windows({ mapped = true })) do
+        if switcherPlace(w) and not w.hidden and w.title ~= "Flicky Overlay" then
+            windows[#windows + 1] = w
+        end
+    end
+    table.sort(windows, function(a, b)
+        local placeA, placeB = switcherPlace(a), switcherPlace(b)
+        if placeA ~= placeB then return placeA < placeB end
+        if a.at.x ~= b.at.x then return a.at.x < b.at.x end
+        if a.at.y ~= b.at.y then return a.at.y < b.at.y end
+        return a.address < b.address
+    end)
+    return windows
+end
+
+local function closeSwitcher()
+    switcher = nil
+    for _, bind in ipairs(switcherBinds) do bind:set_enabled(false) end
+    hl.dispatch(hl.dsp.event("windows close"))
+end
+
+function sakuraPickWindow(address)
+    closeSwitcher()
+    for _, w in ipairs(hl.get_windows({ mapped = true })) do
+        if w.address == address then
+            local target = "address:" .. address
+            if w.workspace.name == hiddenWorkspace then
+                hl.dispatch(hl.dsp.window.move({ workspace = hl.get_active_workspace().id, window = target }))
+            end
+            hl.dispatch(hl.dsp.focus({ window = target }))
+        end
+    end
+end
+
+local function finishSwitcher()
+    if switcher then sakuraPickWindow(switcher.addresses[switcher.index]) end
+end
+
+local function stepWindow(step)
+    return function()
+        if switcher then
+            switcher.index = (switcher.index + step - 1) % #switcher.addresses + 1
+            hl.dispatch(hl.dsp.event("windows select " .. switcher.index - 1))
+            return
+        end
+        local windows = windowsInOrder()
+        if #windows == 0 then return end
+        local active = hl.get_active_window()
+        local at = step > 0 and 0 or 1
+        local addresses = {}
+        for i, w in ipairs(windows) do
+            addresses[i] = w.address
+            if active and w.address == active.address then at = i end
+        end
+        switcher = { addresses = addresses, index = (at + step - 1) % #windows + 1 }
+        for _, bind in ipairs(switcherBinds) do bind:set_enabled(true) end
+        hl.dispatch(hl.dsp.event("windows open " .. switcher.index - 1 .. " " .. table.concat(addresses, " ")))
+    end
+end
+
+hl.bind(mainMod .. " + TAB",         stepWindow(1))  -- next window: hold Super, tap Tab, let go to switch
+hl.bind(mainMod .. " + SHIFT + TAB", stepWindow(-1))  -- previous window
+hl.bind("ALT + TAB",                 stepWindow(1))  -- next window: hold Alt, tap Tab, let go to switch
+hl.bind("ALT + SHIFT + TAB",         stepWindow(-1))  -- previous window
+local holdKeys = { "Super_L", "Super_R", "Alt_L" }
+local onRelease = { release = true, transparent = true, ignore_mods = true, non_consuming = true }
+for _, key in ipairs(holdKeys) do hl.bind(key, finishSwitcher, onRelease) end
+hl.bind("TAB", function()
+    for _, key in ipairs(holdKeys) do
+        if hl.is_key_down(key) then return end
+    end
+    finishSwitcher()
+end, onRelease)
+for key, action in pairs({ Escape = closeSwitcher, Return = finishSwitcher }) do
+    local bind = hl.bind(key, action, { ignore_mods = true })
+    bind:set_enabled(false)
+    switcherBinds[#switcherBinds + 1] = bind
+end
 
 -- System Power Shortcuts
 hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("~/.config/waybar/scripts/power-menu.sh restart"))   -- Restart (asks: Enter / Esc)
@@ -501,7 +603,7 @@ hl.layer_rule({
 -- Frosted-glass blur behind the theme carousel (sakura-themes/picker.py)
 hl.layer_rule({
     name  = "blur-theme-picker",
-    match = { namespace = "^sakura-theme-picker$" },
+    match = { namespace = "^sakura-(theme|window)-picker$" },
     blur         = true,
     ignore_alpha = 0.1,
 })

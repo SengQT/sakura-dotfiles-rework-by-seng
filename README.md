@@ -232,13 +232,14 @@ sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/sddm-astronaut-theme
 | Terminal over everything | `` Super + ` `` pulls your terminal to this workspace, maximized; press again to put it back. Runs `sakura-term` (Rust, ~2 ms) when installed (`install.sh term`), else `term-toggle.py` |
 | Files | `Super + E` |
 | Browser | `Super + B` (Brave if installed, else Firefox) |
-| Close window | `Super + C` |
+| Close window | `Super + C` (Telegram and Flicky quit fully instead of staying in the background) |
 | Window layout | `Super + F` fullscreen · `Super + V` floating on/off · `Super + J` split side-by-side ⇄ stacked · `Super + P` pseudo-tile · `Super + ← → ↑ ↓` move focus · `Super` + left-drag moves a window, + right-drag resizes it |
 | Workspaces | `Super + 1…9`, move window: `Super + Shift + 1…9`. `Super` + mouse wheel steps through them. The bar shows only the active workspace and the ones with windows |
 | Scratchpad | `Super + S` shows / hides a hidden workspace on top of everything; `Super + Alt + S` sends the current window there |
 | Lock | Close the lid: the lock screen (hyprlock: your theme's wallpaper, blurred, with the time) is already up when you open it; type your password and press Enter. It also locks before any sleep (hypridle). Without hyprlock installed, the lid falls back to the sakura login screen |
-| Window switcher | `Super + Tab` / `Alt + Tab` |
-| Clipboard history | `Super + H` |
+| Window switcher | Hold `Super` (or `Alt`) and tap `Tab`: a picture of every window, in workspace order, hidden ones last. Let go to switch, or click one; add `Shift` to go backwards, `Esc` to stay where you are |
+| Clipboard history | Type `clipboard` in a terminal, search, press Enter to copy it again (`clipboard <word>` starts with a search) |
+| Hide a window | `Super + H` keeps it running in the background. Its icon sits in the top bar next to the keyboard icon; click it, or pick the window with `Super + Tab`, to bring it back to the workspace you are on. Flicky hides its own way: `Super + A` brings it back |
 | Screenshot | `Super + Shift + S` or `Shift + Print`: drag an area or click a window · `Print` full screen · `Ctrl + Print` active window. Saved to ~/Pictures/Screenshots and copied; click the notification to annotate |
 | Emoji / calculator | `Super + .` / `Super + =` |
 | Task manager | `Ctrl + Shift + Esc` opens Mission Center: pick an app, **End Task** |
@@ -343,7 +344,7 @@ sakura-dotfiles/
 │   ├── bash/                   optional editor shortcuts (editors.sh)
 │   └── fastfetch/              terminal greeting (config + kitty-greeting.sh)
 ├── dock/pinned                 default pinned apps (copied, the dock edits it)
-├── system/                     root files: sakura-mirror-rank + mirror-candidates (`install.sh mirrors`), update-check + its pacman hook (`updatecheck`), sakura-login-random + its service (`loginlooks`), test-login-looks (run by `.verify.sh`)
+├── system/                     root files: sakura-mirror-rank + mirror-candidates (`install.sh mirrors`), update-check + its pacman hook (`updatecheck`), sakura-login-random + its service (`loginlooks`), test-login-looks and test-window-keys.lua (run by `.verify.sh`)
 ├── local/                      → linked into ~/.local/ (bin/sakura-run, the dock divider icon)
 ├── rust/port_cases.rs          replays the recorded Python cases in the Rust apps' tests
 ├── refind/                     sakura boot-menu theme + install-refind-theme.sh

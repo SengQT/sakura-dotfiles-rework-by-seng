@@ -22,6 +22,7 @@ adwaita-fonts
 noto-fonts-cjk
 # Things the bar / keybinds call
 cliphist
+fzf
 wl-clipboard
 grim
 slurp

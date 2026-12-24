@@ -11,4 +11,5 @@ ShellRoot {
         target: "theme"
         function reload(): void { Theme.reload() }
     }
+    WindowPicker {}
 }

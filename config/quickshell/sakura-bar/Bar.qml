@@ -26,7 +26,7 @@ PanelWindow {
         Pill {
             id: launcher
             hpad: 13
-            tip: "Open apps (Super+R)"
+            tip: "Apps\nClick: open (Super+R)"
             onClicked: win.run(["bash", "-c", "pkill wofi || ~/.config/wofi/drun.sh"])
             Text {
                 text: "✿"
@@ -42,7 +42,8 @@ PanelWindow {
             id: appName
             readonly property string app: ToplevelManager.activeToplevel?.appId ?? ""
             plain: app === ""
-            hoverable: app !== ""
+            tip: (app || "Desktop") + "\nClick: open terminal (Super+Q)"
+            onClicked: win.run(["kitty"])
             Text {
                 text: appName.app === "" ? "Desktop" : (appName.app.length > 30 ? appName.app.slice(0, 29) + "…" : appName.app)
                 color: Theme.steel
@@ -109,6 +110,8 @@ PanelWindow {
         anchors { right: parent.right; top: parent.top; topMargin: 2 }
         spacing: 6
 
+        Tray {}
+
         Pill {
             tip: Sys.langTip
             onClicked: b => { if (b === Qt.RightButton) win.run(["fcitx5-configtool"]); else Sys.toggleLang() }
@@ -122,8 +125,6 @@ PanelWindow {
                 horizontalAlignment: Text.AlignHCenter
             }
         }
-
-        Tray {}
 
         Pill {
             hpad: 6
