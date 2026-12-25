@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+set -euo pipefail
+script="$(cd "$(dirname "$0")/.." && pwd)/config/quickshell/sakura-bar/scripts/gpu-boost.sh"
+T=$(mktemp -d)
+trap 'rm -rf "$T"' EXIT
+export T PATH="$T:$PATH"
+cat > "$T/systemctl" <<'S'
+#!/bin/sh
+[ "$*" = "show -p LoadState,ActiveState --value gpu-cool.service nvidia-powerd.service" ] || exit 9
+cat "$T/state"
+S
+cat > "$T/sudo" <<'S'
+#!/bin/sh
+echo "$*" > "$T/call"
+cp "$T/after" "$T/state"
+[ ! -e "$T/refuse" ] || { echo refused; exit 1; }
+S
+cat > "$T/notify-send" <<'S'
+#!/bin/sh
+echo "$2" > "$T/note"
+S
+chmod +x "$T"/{systemctl,sudo,notify-send}
+
+fail() { echo "FAIL: $*" >&2; exit 1; }
+units() { printf '%s\n%s\n\n%s\n%s\n' "$@"; }
+reads() {
+    units "${@:2}" > "$T/state"
+    [[ $(bash "$script") == "$1" ]] || fail "expected $1 for ${*:2}"
+}
+reads off loaded active loaded inactive
+reads on loaded inactive loaded active
+reads failed loaded failed loaded active
+reads failed loaded inactive loaded failed
+reads missing not-found inactive loaded inactive
+: > "$T/state"
+[[ $(bash "$script") == failed ]] || fail "no answer must not look like on or off"
+
+switch() {
+    rm -f "$T/note"
+    units "${@:2}" > "$T/after"
+    bash "$script" "$1"
+}
+switch on loaded inactive loaded active || fail "a good switch on was rejected"
+[[ $(<"$T/call") == "-n /usr/bin/systemctl start nvidia-powerd.service" ]] || fail "wrong command for on"
+switch off loaded active loaded inactive || fail "a good switch off was rejected"
+[[ $(<"$T/call") == "-n /usr/bin/systemctl start gpu-cool.service" ]] || fail "wrong command for off"
+[[ ! -e "$T/note" ]] || fail "notified on success"
+
+if switch on loaded active loaded active; then fail "limit still active reported as on"; fi
+grep -q "Couldn't turn it on. It is still off." "$T/note" || fail "wrong message for a limit that stayed"
+if switch on loaded failed loaded active; then fail "failed unlock reported as on"; fi
+grep -q "may not be active" "$T/note" || fail "wrong message for a failed unlock"
+touch "$T/refuse"
+if switch on loaded inactive loaded failed; then fail "refused start reported as on"; fi
+grep -q "may not be active. refused" "$T/note" || fail "the reason is missing from the message"
+echo "GPU boost: ok"

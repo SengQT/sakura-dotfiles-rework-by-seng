@@ -93,6 +93,26 @@ Singleton {
         onOutput: t => root.tsState = t.trim()
     }
 
+    property string gpuState: "missing"
+    readonly property bool gpuOn: gpuState === "on"
+    property bool gpuBusy: false
+    function toggleGpuBoost() {
+        if (gpuBusy || gpuState === "missing") return
+        gpuBusy = true
+        gpuSwitch.command = [Quickshell.shellDir + "/scripts/gpu-boost.sh", gpuState === "off" ? "on" : "off"]
+        gpuSwitch.running = true
+    }
+    Process { id: gpuSwitch; onExited: gpuPoll.refresh() }
+    Poll {
+        id: gpuPoll
+        command: [Quickshell.shellDir + "/scripts/gpu-boost.sh"]
+        interval: 4000
+        onOutput: t => {
+            root.gpuState = t.trim()
+            root.gpuBusy = gpuSwitch.running
+        }
+    }
+
     // ---- Bluetooth ----
     readonly property var btAdapter: Bluetooth.defaultAdapter
     property int btTick: 0

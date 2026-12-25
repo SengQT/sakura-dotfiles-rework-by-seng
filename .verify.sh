@@ -11,6 +11,7 @@ done
 
 system/test-login-looks
 system/test-optional-steps
+system/test-gpu-boost
 lua system/test-window-keys.lua config/hypr/hyprland.lua
 
 checks=()

@@ -334,6 +334,7 @@ hl.bind(mainMod .. " + H", hideWindow)  -- hide window (its icon goes to the top
 hl.bind(mainMod .. " + Home", hl.dsp.exec_cmd("pkill wofi || (cd ~/.config/wofi && ~/.local/bin/keys | wofi --dmenu --insensitive --prompt 'Keybinds' >/dev/null)"))  -- keybind helper: search every shortcut (terminal: keys)
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("~/.config/sakura-themes/sakura-theme"))  -- theme carousel (press again to close); sakura-theme picks Rust or Python
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(browser))  -- browser
+hl.bind(mainMod .. " + G", hl.dsp.exec_cmd("qs -c sakura-bar ipc call gpu toggle"))  -- GPU boost on / off
 hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd("Telegram"))  -- launch Telegram
 hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd("missioncenter"))  -- task manager, like Windows
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())  -- fullscreen
