@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+set -euo pipefail
+repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+tmp=$(mktemp -d)
+trap 'rm -r "$tmp"' EXIT
+mkdir "$tmp/bin" "$tmp/home"
+cat >"$tmp/bin/sudo" <<'STUB'
+#!/bin/sh
+case $1 in -v | -n) exit 0 ;; esac
+exec "$@"
+STUB
+cat >"$tmp/bin/systemctl" <<'STUB'
+#!/bin/sh
+echo "$*" >>"$T/calls"
+case "$1 $3" in "is-active $INACTIVE" | "is-enabled $INACTIVE") exit 1 ;; esac
+STUB
+cat >"$tmp/bin/resolvectl" <<'STUB'
+#!/bin/sh
+[ "$DNS" = offline ] && exit 1
+[ "$DNS" = blocked ] && [ -e /etc/systemd/resolved.conf.d/privacy.conf ] && exit 1
+exit 0
+STUB
+printf '#!/bin/sh\nexit 0\n' | tee "$tmp/bin/tailscale" >"$tmp/bin/pacman"
+chmod +x "$tmp"/bin/*
+
+fresh() {
+    rm -rf "$tmp/etc"
+    mkdir -p "$tmp/etc/bluetooth" "$tmp/etc/iwd"
+    cp /etc/passwd /etc/group "$tmp/etc/"
+    printf '[Policy]\n#AutoEnable=true\n' >"$tmp/etc/bluetooth/main.conf"
+    printf '[General]\nEnableNetworkConfiguration=true\n' >"$tmp/etc/iwd/main.conf"
+    : >"$tmp/calls"
+}
+run() {
+    bwrap --unshare-pid --ro-bind / / --dev /dev --proc /proc --bind "$tmp" "$tmp" --bind "$tmp/etc" /etc \
+        --setenv PATH "$tmp/bin:/usr/bin" --setenv HOME "$tmp/home" --setenv T "$tmp" \
+        --setenv DNS "${DNS:-ok}" --setenv INACTIVE "${INACTIVE:-none}" \
+        "$repo/install.sh" "$@" >"$tmp/out" || { cat "$tmp/out" >&2; exit 1; }
+}
+fail() { echo "$1" >&2; exit 1; }
+privacy=$tmp/etc/systemd/resolved.conf.d/privacy.conf
+
+fresh
+run quietboot
+run quietboot
+grep -qx 'ExecStartPost=-/usr/bin/timeout 10 /usr/bin/tailscale down' "$tmp/etc/systemd/system/tailscaled.service.d/start-off.conf"
+[[ $(grep -c AutoEnable "$tmp/etc/bluetooth/main.conf") == 1 ]]
+grep -qx 'AutoEnable=false' "$tmp/etc/bluetooth/main.conf"
+grep -qx 'After=graphical.target' "$tmp/etc/systemd/system/reflector.service.d/after-desktop.conf"
+order=$(grep -E '^(disable|add-wants)' "$tmp/calls" | head -2 | cut -d' ' -f1 | paste -sd' ')
+[[ $order == "disable add-wants" ]] || fail "reflector must be attached to the login after it is disabled"
+[[ ! -e $privacy ]] || fail "quietboot must not change DNS"
+
+fresh
+INACTIVE=reflector.service run quietboot
+if grep -q '^add-wants' "$tmp/calls"; then fail "reflector must stay off when it was off"; fi
+
+fresh
+run privacy
+run privacy
+[[ $(grep -c '^AddressRandomization=network$' "$tmp/etc/iwd/main.conf") == 1 ]]
+grep -qx 'EnableNetworkConfiguration=true' "$tmp/etc/iwd/main.conf"
+grep -qx 'DNSOverTLS=yes' "$privacy"
+
+fresh
+rm "$tmp/etc/iwd/main.conf"
+run privacy
+[[ $(grep -v '^$' "$tmp/etc/iwd/main.conf" | paste -sd' ') == "[General] AddressRandomization=network" ]]
+
+fresh
+DNS=blocked run privacy
+[[ ! -e $privacy ]] || fail "blocked encrypted DNS must be removed again"
+[[ $(grep -c '^restart systemd-resolved' "$tmp/calls") == 2 ]]
+
+for off in DNS=offline INACTIVE=systemd-resolved.service; do
+    fresh
+    (export "${off?}"; run privacy)
+    [[ ! -e $privacy ]] || fail "$off: DNS must stay as it was"
+done
+fresh
+run privacy
+DNS=offline run privacy
+[[ -e $privacy ]] || fail "running it again while offline must keep the DNS setting"
+echo "optional steps ok"

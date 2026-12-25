@@ -286,6 +286,72 @@ step_lts() {
     info "GRUB: run sudo grub-mkconfig -o /boot/grub/grub.cfg. systemd-boot finds .efi images itself; plain images need an entry in loader/entries"
 }
 
+write_root_file() { sudo mkdir -p "$(dirname "$1")"; sudo tee "$1" >/dev/null; }
+
+step_quietboot() {
+    say "Quiet start: Tailscale and Bluetooth start off, reflector waits until you've logged in"
+    local bt=/etc/bluetooth/main.conf
+    if command -v tailscale >/dev/null; then
+        printf '[Service]\nExecStartPost=-/usr/bin/timeout 10 /usr/bin/tailscale down\n' |
+            write_root_file /etc/systemd/system/tailscaled.service.d/start-off.conf
+        info "Tailscale: off at every start, its bar button turns it on"
+    fi
+    if [[ -f $bt ]]; then
+        sudo sed -Ei 's/^#?AutoEnable=.*/AutoEnable=false/' "$bt"
+        if grep -q '^AutoEnable=false' "$bt"; then
+            info "Bluetooth: off at every start, right-click its bar icon to turn it on"
+        else
+            info "Bluetooth: skipped, no AutoEnable line in $bt"
+        fi
+    fi
+    if systemctl is-enabled --quiet reflector.service 2>/dev/null; then
+        printf '[Unit]\nAfter=graphical.target\n' |
+            write_root_file /etc/systemd/system/reflector.service.d/after-desktop.conf
+        sudo systemctl disable reflector.service
+        sudo systemctl add-wants "user@$(id -u).service" reflector.service
+        info "reflector: runs after login, so slow Wi-Fi can't hold up the desktop"
+    fi
+    sudo systemctl daemon-reload
+}
+
+dns_works() {
+    local _
+    for _ in 1 2 3; do
+        if timeout 8 resolvectl query --cache=no archlinux.org >/dev/null 2>&1; then return 0; fi
+    done
+    return 1
+}
+
+step_privacy() {
+    say "Public Wi-Fi privacy: a random Wi-Fi address per network and encrypted DNS"
+    local iwd=/etc/iwd/main.conf dns=/etc/systemd/resolved.conf.d/privacy.conf
+    if systemctl is-active --quiet iwd.service; then
+        if sudo grep -qs '^AddressRandomization=' "$iwd"; then
+            sudo sed -i 's/^AddressRandomization=.*/AddressRandomization=network/' "$iwd"
+        elif sudo grep -qs '^\[General\]' "$iwd"; then
+            sudo sed -i '/^\[General\]/a AddressRandomization=network' "$iwd"
+        else
+            sudo mkdir -p "${iwd%/*}"
+            printf '\n[General]\nAddressRandomization=network\n' | sudo tee -a "$iwd" >/dev/null
+        fi
+        info "Wi-Fi: random address from the next restart; networks may ask you to log in again"
+    else
+        info "Wi-Fi: skipped, iwd isn't running"
+    fi
+    systemctl is-active --quiet systemd-resolved.service || { info "DNS: skipped, systemd-resolved isn't running"; return 0; }
+    dns_works || { info "DNS: skipped, lookups don't work right now (offline?)"; return 0; }
+    printf '%s\n' '[Resolve]' 'DNS=1.1.1.1#cloudflare-dns.com 9.9.9.9#dns.quad9.net' 'Domains=~.' \
+        'DNSOverTLS=yes' 'LLMNR=no' 'MulticastDNS=no' | write_root_file "$dns"
+    if sudo systemctl restart systemd-resolved.service && dns_works; then
+        info "DNS: encrypted, through Cloudflare or Quad9"
+        info "if a Wi-Fi login page won't open: sudo rm $dns && sudo systemctl restart systemd-resolved"
+    else
+        sudo rm "$dns"
+        sudo systemctl restart systemd-resolved.service
+        info "DNS: this network blocks encrypted DNS, setting removed again"
+    fi
+}
+
 step_refind() {
     say "Boot menu: rEFInd with the Pixel Sakura theme (Arch, its LTS kernel and Windows only)"
     echo "  This changes your boot loader. It is optional and safe to skip."
