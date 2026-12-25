@@ -76,6 +76,23 @@ Singleton {
         }
     }
 
+    // ---- Tailscale ----
+    property string tsState: "missing"
+    readonly property bool tsOn: tsState === "Running" || tsState === "Starting"
+    readonly property bool tsBusy: tsSwitch.running
+    function toggleTailscale() {
+        if (tsBusy) return
+        tsSwitch.command = [Quickshell.shellDir + "/scripts/tailscale.sh", tsOn ? "down" : "up"]
+        tsSwitch.running = true
+    }
+    Process { id: tsSwitch; onExited: tsPoll.refresh() }
+    Poll {
+        id: tsPoll
+        command: [Quickshell.shellDir + "/scripts/tailscale.sh"]
+        interval: 4000
+        onOutput: t => root.tsState = t.trim()
+    }
+
     // ---- Bluetooth ----
     readonly property var btAdapter: Bluetooth.defaultAdapter
     property int btTick: 0
