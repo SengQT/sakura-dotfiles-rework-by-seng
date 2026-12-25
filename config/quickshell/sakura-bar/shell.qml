@@ -11,5 +11,9 @@ ShellRoot {
         target: "theme"
         function reload(): void { Theme.reload() }
     }
+    IpcHandler {
+        target: "gpu"
+        function toggle(): void { Sys.toggleGpuBoost() }
+    }
     WindowPicker {}
 }

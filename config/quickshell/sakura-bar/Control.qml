@@ -7,6 +7,8 @@ Pill {
     id: root
     property string icon: ""
     property string label: ""
+    property color labelColor: color
+    property int labelWidth: 0
     property color color: Theme.slate
     property bool slider: true
     property int value: 0
@@ -30,7 +32,9 @@ Pill {
     Text {
         visible: root.label !== ""
         text: root.label
-        color: root.muted ? Theme.off : root.color
+        color: root.muted ? Theme.off : root.labelColor
+        horizontalAlignment: Text.AlignHCenter
+        Layout.minimumWidth: root.labelWidth
         font.family: Theme.textFont
         font.pixelSize: 13
         font.weight: Font.DemiBold

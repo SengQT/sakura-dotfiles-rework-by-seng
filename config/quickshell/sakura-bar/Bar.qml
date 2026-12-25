@@ -190,6 +190,20 @@ PanelWindow {
                 }
             }
             Control {
+                visible: Sys.gpuState !== "missing"
+                slider: false
+                icon: Theme.glyph(Sys.gpuOn ? 0xF04C5 : 0xF0F86)
+                label: Sys.gpuBusy ? "…" : Sys.gpuOn ? "ON" : Sys.gpuState === "off" ? "OFF" : "!"
+                labelWidth: 28
+                labelColor: Sys.gpuOn && !Sys.gpuBusy ? Theme.sun : Theme.steel
+                color: Sys.gpuOn && !Sys.gpuBusy ? Theme.sun : Theme.off
+                tip: Sys.gpuBusy ? "GPU boost: switching…"
+                    : Sys.gpuOn ? "GPU boost is on: faster, hotter\nSuper+G or click: turn off"
+                    : Sys.gpuState === "off" ? "GPU boost is off\nSuper+G or click: turn on"
+                    : "GPU boost didn't switch properly\nSuper+G or click: back to the cooler limit"
+                onClicked: Sys.toggleGpuBoost()
+            }
+            Control {
                 visible: Sys.tsState !== "missing"
                 slider: false
                 icon: Theme.glyph(Sys.tsOn ? 0xF0318 : 0xF0319)

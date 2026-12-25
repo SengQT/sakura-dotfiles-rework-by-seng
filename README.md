@@ -251,6 +251,7 @@ sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/sddm-astronaut-theme
 | Notifications | Click the bell in the middle of the bar. Right-click it (or `Super + Shift + N`) for **Do Not Disturb** |
 | Wi-Fi | Click the Wi-Fi icon for the network panel (click a network to connect); right-click opens `iwctl` |
 | Volume / mic / brightness | Hover the icon and a slider panel drops below it (drag it, or scroll; the speaker panel has a Mixer button). Volume: click opens the mixer (`pavucontrol`), right-click mutes. Mic: click mutes. Scroll on an icon adjusts it. The laptop's volume, mute, mic, brightness and play/pause/next/previous keys work too, also on the lock screen |
+| GPU boost | `Super + G`, or click the speedometer in the bar: **ON** is full NVIDIA speed, **OFF** is the cooler limit. Hidden until you do the [GPU boost setup](#gpu-boost-optional) |
 | Terminal transparency | In kitty: `Ctrl + Shift + A`, then `M` more see-through · `L` less · `1` solid |
 | Power menu | Click ⏻ in the top-right. Shortcuts: `Super + Shift + R` restart, `Super + Shift + X` shut down; both ask first (Enter to confirm, Esc to cancel) |
 | Music visualizer + lyrics on/off | `Super + Shift + M` both · `Super + Shift + P` visualizer · `Super + Shift + L` lyrics (they only show while music is playing; remembered) |
@@ -308,6 +309,45 @@ The old Waybar top bar is still in `config/waybar/config.jsonc`: to go back, sta
 
 ---
 
+### GPU boost (optional)
+
+For an NVIDIA laptop that you want cool by default and fast on request. `install.sh` doesn't set this up. Create these files as root, with your own clock limit and username:
+
+`/etc/systemd/system/gpu-cool.service`
+
+```ini
+[Unit]
+Description=Limit NVIDIA GPU clock to reduce heat
+Conflicts=nvidia-powerd.service
+After=nvidia-powerd.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/nvidia-smi --lock-gpu-clocks=210,1000
+ExecStop=/usr/bin/nvidia-smi --reset-gpu-clocks
+TimeoutStartSec=15
+TimeoutStopSec=15
+
+[Install]
+WantedBy=multi-user.target
+```
+
+`/etc/systemd/system/nvidia-powerd.service.d/boost.conf` (without it, the boost can only be turned on 5 times per boot)
+
+```ini
+[Unit]
+StartLimitIntervalSec=60
+```
+
+`/etc/sudoers.d/gpu-boost` (check it with `visudo -cf`; it allows only these two commands without a password)
+
+```
+YOUR_USERNAME ALL=(root) NOPASSWD: /usr/bin/systemctl start nvidia-powerd.service, /usr/bin/systemctl start gpu-cool.service
+```
+
+Then run `sudo systemctl disable nvidia-powerd` and `sudo systemctl enable --now gpu-cool`. The boost is off after every restart.
+
 ### Themes
 
 Each theme is a folder in `config/sakura-themes/`:
@@ -347,7 +387,7 @@ sakura-dotfiles/
 │   ├── bash/                   optional editor shortcuts (editors.sh)
 │   └── fastfetch/              terminal greeting (config + kitty-greeting.sh)
 ├── dock/pinned                 default pinned apps (copied, the dock edits it)
-├── system/                     root files: sakura-mirror-rank + mirror-candidates (`install.sh mirrors`), update-check + its pacman hook (`updatecheck`), sakura-login-theme + its service (`loginlooks`), test-login-looks and test-window-keys.lua (run by `.verify.sh`)
+├── system/                     root files: sakura-mirror-rank + mirror-candidates (`install.sh mirrors`), update-check + its pacman hook (`updatecheck`), sakura-login-theme + its service (`loginlooks`), test-login-looks, test-gpu-boost and test-window-keys.lua (run by `.verify.sh`)
 ├── local/                      → linked into ~/.local/ (bin/sakura-run, the dock divider icon)
 ├── rust/port_cases.rs          replays the recorded Python cases in the Rust apps' tests
 ├── refind/                     sakura boot-menu theme + install-refind-theme.sh
