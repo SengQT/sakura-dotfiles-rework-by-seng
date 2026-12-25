@@ -187,6 +187,8 @@ No `pacman -Syu` or other commands needed before or after: it updates the system
 | **Update check** | Installs `/usr/local/bin/update-check` and a pacman hook that runs it after every install, update or removal (about a second). It checks dependencies, the boot image and NVIDIA driver for each kernel, missing libraries in Hyprland, SDDM and AUR programs, and the login screen, then prints `RESULT: no problems found` or what to fix before rebooting. It only warns, and can't catch bugs that show up only when the new kernel boots. Not the same as `config/hypr/scripts/update-check.sh`, which reminds you that updates are waiting |
 | **Editors** *(optional)* | Makes `code`, `cursor` and `antigravity` open the current folder (an empty window in `~`) and then close the terminal. Adds one line to `~/.bashrc` that loads `config/bash/editors.sh` |
 | **LTS kernel** *(optional)* | Installs `linux-lts` next to your kernel (plus `nvidia-open-lts` if you use `nvidia-open`) to boot from if a new kernel won't start. Its boot image is set up like your main one, an existing `linux-lts.preset` is never changed, and the sakura rEFInd menu gets an ARCHLINUX LTS entry |
+| **Quiet start** *(optional)* | `./install.sh quietboot`: Tailscale and Bluetooth are off after every start until you turn them on in the bar, and `reflector` (if you enabled it) runs after login instead of holding up the desktop on slow Wi-Fi. Undo: delete `/etc/systemd/system/tailscaled.service.d/start-off.conf`, set `AutoEnable=true` in `/etc/bluetooth/main.conf`, `sudo systemctl reenable reflector` |
+| **Privacy** *(optional)* | `./install.sh privacy`: a random Wi-Fi address for each network, DNS lookups encrypted through Cloudflare or Quad9, and no announcing the laptop's name (LLMNR and mDNS, so `.local` names stop working too). It tests the DNS and removes that part if the network blocks it. Some Wi-Fi login pages may not open: delete `/etc/systemd/resolved.conf.d/privacy.conf`, then `sudo systemctl restart systemd-resolved`. Undo the Wi-Fi part: remove `AddressRandomization` from `/etc/iwd/main.conf` |
 | **rEFInd** *(optional)* | Installs the rEFInd boot menu with the Pixel Sakura theme (in the style of rEFInd-minimal): soft sakura gradient, flat slate logos, frosted shadowed selection card, names at the bottom centre, slate restart/shut-down buttons, only these entries: ARCHLINUX, ARCHLINUX LTS (if `linux-lts` is installed) and WINDOWS (auto-detected even on another drive), no firmware button, 20 s timeout. Asks again before touching the boot loader. Re-run just this part any time with `refind/install-refind-theme.sh`. |
 
 </details>
@@ -200,9 +202,10 @@ Other ways to run it:
 ./install.sh refind                    # just the boot menu
 ./install.sh lts                       # just the LTS backup kernel
 ./install.sh editors                   # just the editor shortcuts
+./install.sh quietboot privacy         # Tailscale + Bluetooth off at start, public Wi-Fi privacy
 ```
 
-Step names: `mirrors` `packages` `dotfiles` `wallpaper` `themes` `greeter` `loginlooks` `dock` `lyrics` `wifi` `term` `updatecheck` `editors` `lts` `refind`.
+Step names: `mirrors` `packages` `dotfiles` `wallpaper` `themes` `greeter` `loginlooks` `dock` `lyrics` `wifi` `term` `updatecheck` `editors` `lts` `quietboot` `privacy` `refind`.
 Running it again is safe: packages, links, wallpapers and builds already there are kept. Only the dock's pinned list is reset (the old one is saved as `~/.cache/nwg-dock-pinned.bak`).
 
 ### 4. Reboot
