@@ -190,6 +190,19 @@ PanelWindow {
                 }
             }
             Control {
+                visible: Sys.tsState !== "missing"
+                slider: false
+                icon: Theme.glyph(Sys.tsOn ? 0xF0318 : 0xF0319)
+                color: Sys.tsOn && !Sys.tsBusy ? Theme.bird : Theme.off
+                tip: Sys.tsBusy ? "Tailscale: switching…"
+                    : Sys.tsState === "Running" ? "Tailscale is on\nClick: turn off"
+                    : Sys.tsState === "Starting" ? "Tailscale: connecting…\nClick: turn off"
+                    : Sys.tsState === "Stopped" ? "Tailscale is off\nClick: turn on"
+                    : Sys.tsState === "NeedsLogin" ? "Tailscale needs a login\nClick: get the link"
+                    : "Tailscale isn't responding\nClick: try to turn on"
+                onClicked: Sys.toggleTailscale()
+            }
+            Control {
                 id: bluetooth
                 readonly property bool on: Sys.btAdapter?.enabled ?? false
                 readonly property int n: Sys.btConnected.length
