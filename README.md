@@ -12,7 +12,7 @@ a macOS-style dock and 10 switchable themes. One script installs it all.
 [![No AUR](https://img.shields.io/badge/AUR-not_needed-f4a7b9?style=flat-square)](packages.txt)
 [![Idle RAM](https://img.shields.io/badge/idle_RAM-~425_MB-f4a08a?style=flat-square)](#hardware)
 
-[Install](#install-on-a-new-pc--step-by-step) · [Keybinds](#using-it) · [Themes](#themes) · [Customising](#customising) · [Troubleshooting](#troubleshooting)
+[Install](#install-on-a-new-pc--step-by-step) · [Keybinds](#using-it) · [Themes](#the-10-themes) · [Customising](#customising) · [Troubleshooting](#troubleshooting)
 
 <img src="screenshots/desktop.png" alt="Pixel Sakura desktop: pixel-art city with cherry blossoms, big clock, frosted top bar and dock" width="100%">
 
@@ -22,6 +22,14 @@ a macOS-style dock and 10 switchable themes. One script installs it all.
 git clone https://github.com/SengQT/sakura-dotfiles-rework-by-seng.git ~/sakura-dotfiles
 cd ~/sakura-dotfiles && ./install.sh     # ~10–20 min, backs up your old configs first
 ```
+
+## The 10 themes
+
+Swipe or scroll the strip sideways, and click a picture to see it full size. On the desktop, `Super + T` opens the same choice as a carousel.
+
+<pre><img src="screenshots/themes/pixel-sakura.webp" alt="Pixel Sakura: misty cherry blossoms, light pills" width="640"> <img src="screenshots/themes/neon-rain.webp" alt="Neon Rain: rainy cyberpunk night, sharp glowing edges" width="640"> <img src="screenshots/themes/matcha-falls.webp" alt="Matcha Falls: jade waterfall, soft round bubbles" width="640"> <img src="screenshots/themes/ember-sunset.webp" alt="Ember Sunset: burning dusk clouds, flat underlined bar" width="640"> <img src="screenshots/themes/frost-lake.webp" alt="Frost Lake: snowy winter lake, thin square outlines" width="640"> <img src="screenshots/themes/starfall.webp" alt="Starfall: meteor shower night, glassy capsules" width="640"> <img src="screenshots/themes/aurora-night.webp" alt="Aurora Night: northern lights over a dark valley, green glow" width="640"> <img src="screenshots/themes/seaside-station.webp" alt="Seaside Station: bright sea platform in summer, clean blue tiles" width="640"> <img src="screenshots/themes/twilight-shrine.webp" alt="Twilight Shrine: violet dusk under falling petals, lantern rims" width="640"> <img src="screenshots/themes/autumn-lake.webp" alt="Autumn Lake: golden leaves on teal water, warm paper frames" width="640"></pre>
+
+How a theme is built, and how to make your own: [Themes](#themes).
 
 ## What you get
 
@@ -466,7 +474,7 @@ cp -r ~/.config-backup-<date>/.config/* ~/.config/
 
 - Wallpaper & login theme: [Keyitdev/sddm-astronaut-theme](https://github.com/Keyitdev/sddm-astronaut-theme) (GPL-3.0)
 - Theme wallpapers (all except Pixel Sakura): from
-  [wallhaven.cc](https://wallhaven.cc), downloaded on first use, not included (links in each `theme.conf`)
+  [wallhaven.cc](https://wallhaven.cc), downloaded on first use; the files are not included, the pictures above only show the desktop with them (links in each `theme.conf`)
 - Boot menu style and Arch icon: [evanpurkhiser/rEFInd-minimal](https://github.com/evanpurkhiser/rEFInd-minimal) (MIT)
 - Boot menu tool icons: recoloured from [catppuccin/refind](https://github.com/catppuccin/refind) (MIT)
 - [Hyprland](https://hypr.land), [Waybar](https://github.com/Alexays/Waybar),
