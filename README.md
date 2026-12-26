@@ -25,9 +25,16 @@ cd ~/sakura-dotfiles && ./install.sh     # ~10–20 min, backs up your old confi
 
 ## The 10 themes
 
-Swipe or scroll the strip sideways, and click a picture to see it full size. On the desktop, `Super + T` opens the same choice as a carousel.
+<img src="screenshots/themes.svg" alt="The 10 themes sliding past in an endless loop: Pixel Sakura, Neon Rain, Matcha Falls, Ember Sunset, Frost Lake, Starfall, Aurora Night, Seaside Station, Twilight Shrine, Autumn Lake" width="100%">
+
+On the desktop, `Super + T` opens the same choice as a carousel.
+
+<details>
+<summary><b>Look at each theme at your own pace</b> (scroll sideways, click for full size)</summary>
 
 <pre><img src="screenshots/themes/pixel-sakura.webp" alt="Pixel Sakura: misty cherry blossoms, light pills" width="640"> <img src="screenshots/themes/neon-rain.webp" alt="Neon Rain: rainy cyberpunk night, sharp glowing edges" width="640"> <img src="screenshots/themes/matcha-falls.webp" alt="Matcha Falls: jade waterfall, soft round bubbles" width="640"> <img src="screenshots/themes/ember-sunset.webp" alt="Ember Sunset: burning dusk clouds, flat underlined bar" width="640"> <img src="screenshots/themes/frost-lake.webp" alt="Frost Lake: snowy winter lake, thin square outlines" width="640"> <img src="screenshots/themes/starfall.webp" alt="Starfall: meteor shower night, glassy capsules" width="640"> <img src="screenshots/themes/aurora-night.webp" alt="Aurora Night: northern lights over a dark valley, green glow" width="640"> <img src="screenshots/themes/seaside-station.webp" alt="Seaside Station: bright sea platform in summer, clean blue tiles" width="640"> <img src="screenshots/themes/twilight-shrine.webp" alt="Twilight Shrine: violet dusk under falling petals, lantern rims" width="640"> <img src="screenshots/themes/autumn-lake.webp" alt="Autumn Lake: golden leaves on teal water, warm paper frames" width="640"></pre>
+
+</details>
 
 How a theme is built, and how to make your own: [Themes](#themes).
 
