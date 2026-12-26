@@ -4,7 +4,7 @@
 @define-color mist         #0e1320;
 @define-color cloud        #1b2335;
 @define-color haze         #2e3a52;
-@define-color off          #56627a;
+@define-color off          #5d6a84;
 @define-color steel        #8fa2c2;
 @define-color slate        #e6ecf7;
 @define-color sakura       #ff4fa3;
@@ -22,6 +22,6 @@
 @define-color glass        rgba(14, 19, 32, 0.55);
 @define-color glass-edge   rgba(79, 214, 255, 0.35);
 @define-color halo         rgba(0, 0, 0, 0);
-@define-color clock        #e6ecf7;
-@define-color clock-dim    #4fd6ff;
-@define-color clock-shadow rgba(255, 79, 163, 0.55);
+@define-color clock        #ffffff;
+@define-color clock-dim    #dff6ff;
+@define-color clock-shadow rgba(8, 10, 22, 0.90);

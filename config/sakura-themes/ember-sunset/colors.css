@@ -22,6 +22,6 @@
 @define-color glass        rgba(29, 34, 51, 0.50);
 @define-color glass-edge   rgba(255, 122, 69, 0.35);
 @define-color halo         rgba(0, 0, 0, 0);
-@define-color clock        #fbebdf;
-@define-color clock-dim    #ffe1cc;
-@define-color clock-shadow rgba(0, 0, 0, 0.85);
+@define-color clock        #ffffff;
+@define-color clock-dim    #fff3e8;
+@define-color clock-shadow rgba(20, 12, 24, 0.90);

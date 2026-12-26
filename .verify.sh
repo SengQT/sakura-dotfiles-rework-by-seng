@@ -10,6 +10,7 @@ git ls-files -co --exclude-standard | while IFS= read -r file; do
 done
 
 system/test-login-looks
+system/test-theme-contrast
 system/test-optional-steps
 system/test-gpu-boost
 lua system/test-window-keys.lua config/hypr/hyprland.lua

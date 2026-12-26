@@ -24,7 +24,7 @@ window#waybar.desktop-clock {
     font-size: 26px;
     font-weight: 600;
     color: @clock-dim;
-    text-shadow: 0 1px 8px @clock-shadow;
+    text-shadow: 0 0 2px @clock-shadow, 0 0 3px @clock-shadow, 0 1px 8px @clock-shadow;
     padding: 6px 0 0 0;
     margin: 0 40px;
     border-top: 3px solid @sakura;        /* accent line between time and date */

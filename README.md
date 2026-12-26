@@ -43,7 +43,7 @@ cd ~/sakura-dotfiles && ./install.sh     # ~10–20 min, backs up your old confi
 
 | | | |
 |---|---|---|
-| Mist `#f2f2f0` | Slate `#3d495b` | Steel `#697f90` |
+| Mist `#f2f2f0` | Slate `#3d495b` | Steel `#5e7181` |
 | Sakura `#f4a7b9` | Branch `#5c5f86` | Sun `#f4a08a` |
 
 ---

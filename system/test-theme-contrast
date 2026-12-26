@@ -1,0 +1,40 @@
+#!/usr/bin/env python3
+import re
+import sys
+from pathlib import Path
+
+CONFIG = Path(__file__).resolve().parent.parent / "config"
+BAR = {"slate": 7, "steel": 4.3, "accent-text": 5.2, "sakura-dk": 3.5, "branch": 4.3, "bird": 3.8,
+       "sun": 3.8, "amber": 3.8, "leaf": 4, "off": 2.35}
+TERMINAL = {"foreground": 7, **{f"color{n}": 5 for n in range(1, 7)}, "color8": 3.5}
+
+
+def luminance(color):
+    channels = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    linear = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
+    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+
+
+def contrast(a, b):
+    dark, light = sorted((luminance(a), luminance(b)))
+    return (light + 0.05) / (dark + 0.05)
+
+
+def too_weak(theme, pattern, file, background, floors):
+    colors = dict(re.findall(pattern, (theme / file).read_text(), re.M))
+    for role, floor in floors.items():
+        got = contrast(colors[role], colors[background])
+        if got < floor:
+            yield f"{theme.name}/{file}: {role} has contrast {got:.2f} on {background}, needs {floor}"
+
+
+themes = sorted(p.parent for p in (CONFIG / "sakura-themes").glob("*/colors.css"))
+problems = [] if themes else ["no themes found"]
+for theme in themes:
+    problems += too_weak(theme, r"^@define-color ([\w-]+)\s+(#\w{6});", "colors.css", "mist", BAR)
+    problems += too_weak(theme, r"^(\w+)\s+(#\w{6})", "kitty.conf", "background", TERMINAL)
+if "foreground=" in (CONFIG / "waybar/desktop-clock.jsonc").read_text():
+    problems.append("desktop-clock.jsonc: fixed text colour, use the theme's colour in desktop-clock.css")
+if problems:
+    sys.exit("\n".join(problems))
+print(f"theme contrast: {len(themes)} themes ok")
