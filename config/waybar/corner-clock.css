@@ -13,6 +13,7 @@ window#waybar.corner-clock {
 }
 
 #custom-keys-hint,
+#custom-note-hint,
 #custom-corner-clock {
     /* same glass as the dock (nwg-dock-hyprland/style.css) */
     background: @glass;

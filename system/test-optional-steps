@@ -3,7 +3,7 @@ set -euo pipefail
 repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 tmp=$(mktemp -d)
 trap 'rm -r "$tmp"' EXIT
-mkdir "$tmp/bin" "$tmp/home"
+mkdir "$tmp/bin" "$tmp/home" "$tmp/drm"
 cat >"$tmp/bin/sudo" <<'STUB'
 #!/bin/sh
 case $1 in -v | -n) exit 0 ;; esac
@@ -33,6 +33,7 @@ fresh() {
 }
 run() {
     bwrap --unshare-pid --ro-bind / / --dev /dev --proc /proc --bind "$tmp" "$tmp" --bind "$tmp/etc" /etc \
+        --bind "$tmp/drm" /sys/class/drm \
         --setenv PATH "$tmp/bin:/usr/bin" --setenv HOME "$tmp/home" --setenv T "$tmp" \
         --setenv DNS "${DNS:-ok}" --setenv INACTIVE "${INACTIVE:-none}" \
         "$repo/install.sh" "$@" >"$tmp/out" || { cat "$tmp/out" >&2; exit 1; }
@@ -81,4 +82,75 @@ fresh
 run privacy
 DNS=offline run privacy
 [[ -e $privacy ]] || fail "running it again while offline must keep the DNS setting"
+
+fresh
+if local_keys=$(HYPR_CONF="$repo/config/hypr/hyprland.lua" HOME="$tmp/home" "$repo/local/bin/keys" sticky); then
+    fail "Pinboard's shortcuts are listed without Pinboard: $local_keys"
+fi
+export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@localhost GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@localhost
+printf '[url "file://%s/"]\n    insteadOf = https://github.com/SengQT/\n' "$tmp" >"$tmp/home/.gitconfig"
+for app in pinboard days-left; do
+    mkdir -p "$tmp/$app/app"
+    cat >"$tmp/$app/install.sh" <<'STUB'
+#!/bin/sh
+here=${0%/*}
+mkdir -p "$HOME/.config/quickshell"
+ln -sfn "$here/app" "$HOME/.config/quickshell/${here##*/}"
+STUB
+    echo "hl.bind(\"SUPER + N\", note)  -- sticky $app" >"$tmp/$app/app/hypr.lua"
+    chmod +x "$tmp/$app/install.sh"
+    git -C "$tmp/$app" init -q
+    git -C "$tmp/$app" add .
+    git -C "$tmp/$app" commit -qm test
+done
+listed() { HYPR_CONF="$repo/config/hypr/hyprland.lua" HOME="$tmp/home" "$repo/local/bin/keys" sticky; }
+run pinboard
+run pinboard
+grep -q 'already installed' "$tmp/out" || fail "installing Pinboard twice must change nothing"
+[[ $(listed) == "Super + N"*"sticky pinboard" ]] || fail "only Pinboard's shortcut must be listed after installing Pinboard"
+run daysleft
+[[ $(listed | wc -l) == 2 ]] || fail "the shortcuts of both apps must be listed after installing both"
+card() {
+    rm -rf "$tmp/drm" "$tmp/drivers"
+    mkdir -p "$tmp/drm"
+    local driver n=128
+    for driver; do
+        mkdir -p "$tmp/drivers/$driver" "$tmp/drm/renderD$n/device"
+        ln -s "$tmp/drivers/$driver" "$tmp/drm/renderD$n/device/driver"
+        n=$((n + 1))
+    done
+}
+effects() {
+    HOME="$tmp/home" lua - "$repo/config/hypr/hyprland.lua" <<'LUA'
+local found
+local any = {}
+setmetatable(any, { __index = function() return any end, __call = function() return any end, __concat = function() return "" end })
+hl = setmetatable({ config = function(c) if c.decoration then found = c end return any end }, { __index = function() return any end })
+dofile(arg[1])
+print(found.decoration.blur.enabled, found.decoration.shadow.enabled, found.animations.enabled)
+LUA
+}
+light() { [[ -e $tmp/home/.config/sakura-themes/no-gpu ]]; }
+for driver in amdgpu nvidia i915 xe nouveau; do
+    card "$driver"
+    run nogpu
+    light || fail "nogpu must switch to the light version"
+    run graphics
+    if light; then fail "$driver must get the full effects"; fi
+done
+for driver in "" virtio_gpu vmwgfx; do
+    card ${driver:+"$driver"}
+    run gpu
+    run graphics
+    light || fail "no graphics card (${driver:-none}) must get the light version"
+done
+[[ $(effects) == $'false\tfalse\tfalse' ]] || fail "the light version must turn off blur, shadows and animations"
+card virtio_gpu amdgpu
+run graphics
+[[ $(effects) == $'true\ttrue\ttrue' ]] || fail "the full version must have blur, shadows and animations"
+[[ ! -e $tmp/home/.config/sakura-themes/no-animation ]] || fail "going back to the full version must bring back moving wallpapers"
+touch "$tmp/home/.config/sakura-themes/no-animation"
+run graphics
+[[ -e $tmp/home/.config/sakura-themes/no-animation ]] || fail "running it again must keep still wallpapers the user chose"
+if light; then fail "a real card next to a virtual one must get the full effects"; fi
 echo "optional steps ok"

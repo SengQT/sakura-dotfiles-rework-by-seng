@@ -9,7 +9,7 @@ PanelWindow {
     required property var modelData
     screen: modelData
 
-    function run(cmd) { Quickshell.execDetached(cmd) }
+    function run(cmd) { Quickshell.execDetached(["env", "-u", "MALLOC_CONF", "-u", "QT_QUICK_BACKEND"].concat(cmd)) }
     function osd(kind, dir) { run(["swayosd-client", "--" + kind + "-volume", dir > 0 ? "raise" : "lower"]) }
 
     anchors { top: true; left: true; right: true }

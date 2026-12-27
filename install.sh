@@ -2,9 +2,9 @@
 # Pixel Sakura dotfiles installer (Arch Linux + Hyprland).
 #
 #   ./install.sh               everything: asks for your password once, then only
-#                              "editor shortcuts?", "backup kernel?", "boot menu too?" and "reboot now?"
+#                              "editor shortcuts?", "Pinboard?", "Days Left?", "backup kernel?", "boot menu too?" and "reboot now?"
 #   ./install.sh --ask         asks before each step
-#   ./install.sh --all         everything except the editor shortcuts, backup kernel and boot menu (rEFInd), no questions
+#   ./install.sh --all         everything except the editor shortcuts, Pinboard, Days Left, backup kernel and boot menu (rEFInd), no questions
 #   ./install.sh packages dotfiles themes ...   only these steps
 #
 # Your existing config files are moved to ~/.config-backup-<date>/ before
@@ -18,6 +18,7 @@ BACKUP="$HOME/.config-backup-$(date +%Y%m%d-%H%M%S)"
 BACKED_UP=0
 CACHE="$HOME/.local/share/sakura-dotfiles"
 ASTRONAUT_URL="https://github.com/Keyitdev/sddm-astronaut-theme"
+ADDONS_URL="https://github.com/SengQT"
 
 pink=$'\e[38;5;218m'; dim=$'\e[2m'; bold=$'\e[1m'; reset=$'\e[0m'
 say()  { printf '%s✿%s %s\n' "$pink" "$reset" "$*"; }
@@ -102,6 +103,44 @@ step_dotfiles() {
     # the bar, dock, launcher, terminal and window borders read the theme through this link
     [[ -e "$HOME/.config/sakura-themes/current" ]] || ln -sfn pixel-sakura "$HOME/.config/sakura-themes/current"
     if (( BACKED_UP > 0 )); then say "Old files saved in $BACKUP"; else info "nothing to back up"; fi
+}
+
+gpu_names() {
+    local node driver
+    for node in /sys/class/drm/renderD*; do
+        [[ -e $node/device/driver ]] || continue
+        driver=$(basename "$(readlink -f "$node/device/driver")")
+        case $driver in virtio* | vmwgfx | vboxvideo | qxl | bochs* | vgem | vkms) ;; *) echo "$driver" ;; esac
+    done
+}
+
+step_gpu() {
+    say "Graphics: full effects, drawn by the graphics card"
+    if [[ -e "$HOME/.config/sakura-themes/no-gpu" ]]; then
+        rm "$HOME/.config/sakura-themes/no-gpu"
+        rm -f "$HOME/.config/sakura-themes/no-animation"
+    fi
+    info "no graphics card, or too slow? ./install.sh nogpu"
+}
+
+step_nogpu() {
+    say "Graphics: light version, for a computer without a graphics card"
+    mkdir -p "$HOME/.config/sakura-themes"
+    touch "$HOME/.config/sakura-themes/no-gpu" "$HOME/.config/sakura-themes/no-animation"
+    info "no blur, shadows, window animations or moving wallpapers"
+    info "full effects again: ./install.sh gpu"
+}
+
+step_graphics() {
+    local found
+    found=$(gpu_names | sort -u | paste -sd' ')
+    if [[ -n $found ]]; then
+        info "found a graphics card: $found"
+        if [[ $mode == ask ]] && ! ask "Use the full effects? (n = light version)"; then step_nogpu; else step_gpu; fi
+    else
+        info "found no graphics card that can draw effects"
+        if [[ $mode == ask ]] && ! ask "Use the light version? (n = full effects)"; then step_gpu; else step_nogpu; fi
+    fi
 }
 
 step_editors() {
@@ -286,6 +325,22 @@ step_lts() {
     info "GRUB: run sudo grub-mkconfig -o /boot/grub/grub.cfg. systemd-boot finds .efi images itself; plain images need an entry in loader/entries"
 }
 
+addon() {
+    if [[ -e "$HOME/.config/quickshell/$1/hypr.lua" ]]; then info "already installed"; return 0; fi
+    [[ -d "$CACHE/$1/.git" ]] || git clone -q --depth 1 "$ADDONS_URL/$1" "$CACHE/$1"
+    "$CACHE/$1/install.sh"
+}
+
+step_pinboard() {
+    say "Pinboard: a sticky note for what you want to do (Super + N)"
+    addon pinboard
+}
+
+step_daysleft() {
+    say "Days Left: yearly dates with the days left (click the date at the bottom right)"
+    addon days-left
+}
+
 write_root_file() { sudo mkdir -p "$(dirname "$1")"; sudo tee "$1" >/dev/null; }
 
 step_quietboot() {
@@ -367,7 +422,7 @@ step_refind() {
 }
 
 # ---------------------------------------------------------------------------
-ALL=(mirrors packages dotfiles wallpaper themes greeter dock lyrics wifi term updatecheck)
+ALL=(mirrors packages dotfiles graphics wallpaper themes greeter dock lyrics wifi term updatecheck)
 steps=()
 mode=steps
 if [[ $# -eq 0 ]]; then
@@ -378,10 +433,11 @@ if [[ $# -eq 0 ]]; then
     echo
     steps=("${ALL[@]}")
 elif [[ "$1" == "--ask" ]]; then
+    mode=ask
     printf '\n%s%s  Pixel Sakura dotfiles%s\n\n' "$bold" "$pink" "$reset"
     ask "Rank the Arch mirrors by speed, and re-rank them on every connect/wake?" && steps+=(mirrors)
     ask "Update the system and install packages (pacman)?" && steps+=(packages)
-    ask "Link configs (Hyprland, Waybar, dock, ...)?"    && steps+=(dotfiles)
+    ask "Link configs (Hyprland, Waybar, dock, ...)?"    && steps+=(dotfiles graphics)
     ask "Download the sakura wallpapers?"                && steps+=(wallpaper)
     ask "Download the other themes' wallpapers and animate them (a few minutes)?" && steps+=(themes)
     ask "Install the sakura login screen (SDDM)?"        && steps+=(greeter)
@@ -391,6 +447,8 @@ elif [[ "$1" == "--ask" ]]; then
     ask "Build the Rust terminal toggle and theme carousel (needs Rust/cargo)?" && steps+=(term)
     ask "Check after every pacman update that the desktop will still start?" && steps+=(updatecheck)
     ask_no "Close the terminal when you open code, cursor or antigravity from it? (optional)" && { steps+=(editors); EDITORS_OK=1; }
+    ask_no "Add Pinboard, a sticky note? (optional)" && steps+=(pinboard)
+    ask_no "Add Days Left, yearly date reminders? (optional)" && steps+=(daysleft)
     ask_no "Install the LTS kernel as a backup? (optional, adds a boot entry)" && { steps+=(lts); LTS_OK=1; }
     ask_no "Install the rEFInd boot menu theme? (optional, changes your boot loader)" && { steps+=(refind); REFIND_OK=1; }
 elif [[ "$1" == "--all" ]]; then
@@ -419,6 +477,10 @@ if [[ $mode == full ]]; then
     echo
     echo "  Optional: code, cursor and antigravity close the terminal once the editor opens; add it later with ./install.sh editors"
     if ask_no "Add the editor shortcuts too?"; then EDITORS_OK=1 step_editors; fi
+    echo
+    echo "  Optional: Pinboard, a sticky note, and Days Left, yearly date reminders; add them later with ./install.sh pinboard daysleft"
+    if ask_no "Add Pinboard too?"; then step_pinboard; fi
+    if ask_no "Add Days Left too?"; then step_daysleft; fi
     echo
     echo "  Optional: the LTS kernel as a backup if a new kernel won't start; add it later with ./install.sh lts"
     if ask_no "Install the LTS kernel too?"; then LTS_OK=1 step_lts; fi

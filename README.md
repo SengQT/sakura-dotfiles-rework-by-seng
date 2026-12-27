@@ -38,6 +38,21 @@ On the desktop, `Super + T` opens the same choice as a carousel.
 
 How a theme is built, and how to make your own: [Themes](#themes).
 
+## With or without a GPU
+
+The installer checks for a graphics card and picks the version for you. `./install.sh --ask` lets you choose, and you can switch any time:
+
+| | With a GPU (`./install.sh gpu`) | Light, without one (`./install.sh nogpu`) |
+|---|---|---|
+| Blur, shadows, window animations | Yes | Off |
+| Wallpapers | Moving | Still |
+| Top bar | Drawn by the graphics card | Drawn by the processor, no shadows |
+| `Super + Tab` | Live window pictures | App icons |
+| Pinboard and Days Left *(optional)* | Same | Same |
+
+Log out and back in after switching. The light version also suits a slow graphics card or a virtual machine, where 3D acceleration should be on:
+Hyprland itself is made for a graphics card, and without any it may be slow or not start.
+
 ## What you get
 
 | Part | What it is | Tool |
@@ -192,6 +207,7 @@ No `pacman -Syu` or other commands needed before or after: it updates the system
 | **Mirrors** | Ranks the Arch mirrors in `system/mirror-candidates` by real download speed (up-to-date ones only) and writes `/etc/pacman.d/mirrorlist`, fastest first; your old list is kept as `mirrorlist.bak`. Installs `/usr/local/bin/sakura-mirror-rank` plus a sudo rule that lets only that command run without a password, so the update reminder can re-rank on every connect/wake. The candidates are picked for Southeast Asia: edit the file for your region |
 | **Packages** | Updates the system and installs everything in `packages.txt` (`pacman -Syu`, all from the official repos, no AUR), then turns on the Bluetooth service |
 | **Configs** | Links every file in `config/` into `~/.config/` (and the dock divider into `~/.local/share/`). Anything already there is **moved** to `~/.config-backup-<date>/` first, so nothing is lost. Adds the fastfetch greeting to `~/.bashrc` |
+| **Graphics** | Checks for a graphics card and picks the version: full effects with one, the light version without one. See [With or without a GPU](#with-or-without-a-gpu) |
 | **Wallpapers** | Downloads `pixel_sakura.gif` + `pixel_sakura_static.png` into `~/Pictures/wallpapers/` |
 | **Themes** | Downloads the other 9 themes' wallpapers and makes their animated versions (about a minute, all at once), so the first switch is instant |
 | **Login screen** | Installs sddm-astronaut-theme, makes a login look from each theme and a service (`sakura-login-theme`) that picks the current theme's at every boot, and makes **SDDM** your login screen (replacing GDM / cosmic-greeter / whatever you had). Runs it on Wayland (weston) via `/etc/sddm.conf.d/10-wayland.conf`, so it uses no memory after login |
@@ -201,6 +217,8 @@ No `pacman -Syu` or other commands needed before or after: it updates the system
 | **Term** | Builds `sakura-term` (`` Super + ` `` terminal toggle, ~2 ms) and `sakura-theme-picker` (`Super + T` theme carousel, ~0.18 s) into `~/.local/bin`. Without them the Python versions run (`term-toggle.py`, `picker.py`) |
 | **Update check** | Installs `/usr/local/bin/update-check` and a pacman hook that runs it after every install, update or removal (about a second). It checks dependencies, the boot image and NVIDIA driver for each kernel, missing libraries in Hyprland, SDDM and AUR programs, and the login screen, then prints `RESULT: no problems found` or what to fix before rebooting. It only warns, and can't catch bugs that show up only when the new kernel boots. Not the same as `config/hypr/scripts/update-check.sh`, which reminds you that updates are waiting |
 | **Editors** *(optional)* | Makes `code`, `cursor` and `antigravity` open the current folder (an empty window in `~`) and then close the terminal. Adds one line to `~/.bashrc` that loads `config/bash/editors.sh` |
+| **Pinboard** *(optional)* | `./install.sh pinboard`: adds [Pinboard](https://github.com/SengQT/pinboard), a sticky note (`Super + N`). Undo: delete `~/.config/quickshell/pinboard` |
+| **Days Left** *(optional)* | `./install.sh daysleft`: adds [Days Left](https://github.com/SengQT/days-left), birthdays and other yearly dates with the days left (click the date at the bottom right, or `Super + D`). Undo: delete `~/.config/quickshell/days-left` |
 | **LTS kernel** *(optional)* | Installs `linux-lts` next to your kernel (plus `nvidia-open-lts` if you use `nvidia-open`) to boot from if a new kernel won't start. Its boot image is set up like your main one, an existing `linux-lts.preset` is never changed, and the sakura rEFInd menu gets an ARCHLINUX LTS entry |
 | **Quiet start** *(optional)* | `./install.sh quietboot`: Tailscale and Bluetooth are off after every start until you turn them on in the bar, and `reflector` (if you enabled it) runs after login instead of holding up the desktop on slow Wi-Fi. Undo: delete `/etc/systemd/system/tailscaled.service.d/start-off.conf`, set `AutoEnable=true` in `/etc/bluetooth/main.conf`, `sudo systemctl reenable reflector` |
 | **Privacy** *(optional)* | `./install.sh privacy`: a random Wi-Fi address for each network, DNS lookups encrypted through Cloudflare or Quad9, and no announcing the laptop's name (LLMNR and mDNS, so `.local` names stop working too). It tests the DNS and removes that part if the network blocks it. Some Wi-Fi login pages may not open: delete `/etc/systemd/resolved.conf.d/privacy.conf`, then `sudo systemctl restart systemd-resolved`. Undo the Wi-Fi part: remove `AddressRandomization` from `/etc/iwd/main.conf` |
@@ -212,15 +230,17 @@ Other ways to run it:
 
 ```bash
 ./install.sh --ask                     # asks before every step (Enter = yes, n = skip)
-./install.sh --all                     # everything except the editor shortcuts, LTS kernel and rEFInd, no questions at all
+./install.sh --all                     # everything except the editor shortcuts, Pinboard, Days Left, LTS kernel and rEFInd, no questions at all
 ./install.sh dotfiles dock             # only specific steps
 ./install.sh refind                    # just the boot menu
 ./install.sh lts                       # just the LTS backup kernel
 ./install.sh editors                   # just the editor shortcuts
+./install.sh nogpu                     # light version, without a graphics card (gpu: full effects)
+./install.sh pinboard daysleft         # just the sticky note and the date reminders
 ./install.sh quietboot privacy         # Tailscale + Bluetooth off at start, public Wi-Fi privacy
 ```
 
-Step names: `mirrors` `packages` `dotfiles` `wallpaper` `themes` `greeter` `loginlooks` `dock` `lyrics` `wifi` `term` `updatecheck` `editors` `lts` `quietboot` `privacy` `refind`.
+Step names: `mirrors` `packages` `dotfiles` `graphics` `gpu` `nogpu` `wallpaper` `themes` `greeter` `loginlooks` `dock` `lyrics` `wifi` `term` `updatecheck` `editors` `pinboard` `daysleft` `lts` `quietboot` `privacy` `refind`.
 Running it again is safe: packages, links, wallpapers and builds already there are kept. Only the dock's pinned list is reset (the old one is saved as `~/.cache/nwg-dock-pinned.bak`).
 
 ### 4. Reboot

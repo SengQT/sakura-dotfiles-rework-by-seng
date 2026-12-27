@@ -19,4 +19,4 @@ awk '
         p = index(k, from); if (p) k = substr(k, 1, p - 1) to substr(k, p + length(from)) }
     d = ""; if (match($0, /\)[ \t]+--[ \t]+/)) d = substr($0, RSTART + RLENGTH)
     if (d != "") printf "%-24s %s\n", k, d
-}' "$CONF" | if [[ -n ${1:-} ]]; then grep -i -- "$1"; else cat; fi
+}' "$CONF" $(find -L "$HOME/.config/quickshell/"{pinboard,days-left}/hypr.lua 2>/dev/null) | if [[ -n ${1:-} ]]; then grep -i -- "$1"; else cat; fi

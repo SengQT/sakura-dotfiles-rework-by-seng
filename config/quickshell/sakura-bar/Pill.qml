@@ -26,7 +26,7 @@ Item {
         color: root.lit ? (root.plain ? Qt.alpha(Theme.sakura, 0.25) : Qt.tint(root.fill, Qt.alpha(Theme.sakura, 0.25))) : root.plain ? "transparent" : root.fill
         border.width: !root.plain && Theme.borderRole !== "" ? Theme.borderWidth : 0
         border.color: Qt.alpha(Theme.c(Theme.borderRole), Theme.borderAlpha)
-        layer.enabled: !root.plain && (Theme.glowAlpha > 0 || Theme.shadowAlpha > 0)
+        layer.enabled: GraphicsInfo.api !== GraphicsInfo.Software && !root.plain && (Theme.glowAlpha > 0 || Theme.shadowAlpha > 0)
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowBlur: 0.6

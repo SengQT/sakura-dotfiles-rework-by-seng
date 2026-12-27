@@ -13,13 +13,21 @@
     "margin-bottom": -57,
     "margin-right": 10,
     "margin-left": 10,
+    "spacing": 8,
 
-    "modules-left": ["custom/keys-hint"],
+    "modules-left": ["custom/keys-hint", "custom/note-hint"],
     "modules-center": [],
     "modules-right": ["custom/corner-clock"],
 
     "custom/keys-hint": {
         "exec": "echo '⌨  Super + Home  ·  keybinds'",
+        "interval": "once",
+        "format": "{}",
+        "tooltip": false
+    },
+
+    "custom/note-hint": {
+        "exec": "[ ! -e ~/.config/quickshell/pinboard/hypr.lua ] || echo 'Super + N  ·  notes'",
         "interval": "once",
         "format": "{}",
         "tooltip": false

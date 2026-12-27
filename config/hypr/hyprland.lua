@@ -50,12 +50,16 @@ local browser     = "command -v brave >/dev/null && exec brave || exec firefox" 
 -- Autostart necessary processes (like notifications daemons, status bars, etc.)
 -- Or execute your favorite apps at launch like this:
 --
+local noGpuFile = io.open(os.getenv("HOME") .. "/.config/sakura-themes/no-gpu")
+local hasGpu = noGpuFile == nil
+if noGpuFile then noGpuFile:close() end
+
 hl.on("hyprland.start", function ()
     -- Pixel Sakura desktop (matches the SDDM greeter)
     hl.exec_cmd("fcitx5 -d --replace")   -- keyboard languages: English / Chinese (pinyin)
     hl.exec_cmd("hypridle")   -- locks before sleep (hypr/hypridle.conf -> hyprlock)
     hl.exec_cmd("systemctl --user start swaync")   -- notifications (top middle) + notification panel; via systemd so D-Bus activation (bar's swaync-client) reuses it instead of a second copy
-    hl.exec_cmd("env QS_ICON_THEME=Adwaita qs -c sakura-bar")   -- top bar (Quickshell: config/quickshell/sakura-bar). Fallback: hl.exec_cmd("waybar")
+    hl.exec_cmd("env MALLOC_CONF=narenas:1 " .. (hasGpu and "" or "QT_QUICK_BACKEND=software ") .. "QS_ICON_THEME=Adwaita qs -c sakura-bar")   -- top bar (Quickshell: config/quickshell/sakura-bar). Fallback: hl.exec_cmd("waybar")
     hl.exec_cmd("waybar -c ~/.config/waybar/desktop-clock.jsonc -s ~/.config/waybar/desktop-clock.css")
     hl.exec_cmd("waybar -c ~/.config/waybar/corner-clock.jsonc -s ~/.config/waybar/corner-clock.css")   -- date + time when windows cover the desktop clock
     hl.exec_cmd("awww-daemon & sleep 1 && ~/.config/sakura-themes/sakura-theme --apply")   -- wallpaper of the current theme
@@ -149,14 +153,14 @@ hl.config({
         inactive_opacity = 1.0,
 
         shadow = {
-            enabled      = true,
+            enabled      = hasGpu,
             range        = 4,
             render_power = 3,
             color        = 0xee1a1a1a,
         },
 
         blur = {
-            enabled           = true,
+            enabled           = hasGpu,
             size              = 8,
             passes            = 3,
             new_optimizations = true,
@@ -171,7 +175,7 @@ hl.config({
     },
 
     animations = {
-        enabled = true,
+        enabled = hasGpu,
     },
 })
 
@@ -635,3 +639,12 @@ hl.layer_rule({
     blur         = true,
     ignore_alpha = 0.1,
 })
+
+for _, app in ipairs({ "pinboard", "days-left" }) do
+    local config = os.getenv("HOME") .. "/.config/quickshell/" .. app .. "/hypr.lua"
+    local installed = io.open(config)
+    if installed then
+        installed:close()
+        dofile(config)
+    end
+end
