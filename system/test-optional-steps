@@ -89,7 +89,9 @@ if local_keys=$(HYPR_CONF="$repo/config/hypr/hyprland.lua" HOME="$tmp/home" "$re
 fi
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@localhost GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@localhost
 printf '[url "file://%s/"]\n    insteadOf = https://github.com/SengQT/\n' "$tmp" >"$tmp/home/.gitconfig"
-for app in pinboard days-left; do
+mapfile -t apps < <(sed -n '/^APPS=(/,/^)/s/^ *"\([^|]*\)|.*/\1/p' "$repo/install.sh")
+[[ ${#apps[@]} -ge 4 ]] || fail "the list of optional apps could not be read"
+for app in "${apps[@]}"; do
     mkdir -p "$tmp/$app/app"
     cat >"$tmp/$app/install.sh" <<'STUB'
 #!/bin/sh
@@ -110,6 +112,26 @@ grep -q 'already installed' "$tmp/out" || fail "installing Pinboard twice must c
 [[ $(listed) == "Super + N"*"sticky pinboard" ]] || fail "only Pinboard's shortcut must be listed after installing Pinboard"
 run daysleft
 [[ $(listed | wc -l) == 2 ]] || fail "the shortcuts of both apps must be listed after installing both"
+run "${apps[@]}"
+[[ $(listed | wc -l) == "${#apps[@]}" ]] || fail "every app in the list must install and show its shortcut"
+loaded=$(HOME="$tmp/home" lua - "$repo/config/hypr/hyprland.lua" <<'LUA'
+local any = {}
+setmetatable(any, { __index = function() return any end, __call = function() return any end, __concat = function() return "" end })
+hl = any
+local real, count = dofile, 0
+dofile = function(path) if path:find("/quickshell/", 1, true) then count = count + 1 else return real(path) end end
+real(arg[1])
+print(count)
+LUA
+)
+[[ $loaded == "${#apps[@]}" ]] || fail "Hyprland must load every installed app, loaded $loaded"
+rm "$tmp/home/.config/quickshell/"*
+rm -rf "$tmp/home/.local/share/sakura-dotfiles"
+mv "$tmp/${apps[0]}" "$tmp/gone"
+if (run "${apps[0]}" "${apps[1]}") 2>"$tmp/err"; then fail "an app that can't be downloaded must not count as installed"; fi
+grep -q "couldn't add" "$tmp/err" || fail "an app that can't be downloaded must say so"
+[[ -e $tmp/home/.config/quickshell/${apps[1]} ]] || fail "one failed app must not stop the next one"
+if (run nosuchapp) 2>/dev/null; then fail "an unknown step must be refused"; fi
 card() {
     rm -rf "$tmp/drm" "$tmp/drivers"
     mkdir -p "$tmp/drm"

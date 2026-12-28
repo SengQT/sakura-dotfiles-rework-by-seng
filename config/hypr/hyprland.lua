@@ -640,11 +640,7 @@ hl.layer_rule({
     ignore_alpha = 0.1,
 })
 
-for _, app in ipairs({ "pinboard", "days-left" }) do
-    local config = os.getenv("HOME") .. "/.config/quickshell/" .. app .. "/hypr.lua"
-    local installed = io.open(config)
-    if installed then
-        installed:close()
-        dofile(config)
-    end
-end
+-- every app installed from the optional list in install.sh
+local apps = io.popen('ls "$HOME"/.config/quickshell/*/hypr.lua 2>/dev/null')
+for config in apps:lines() do dofile(config) end
+apps:close()

@@ -150,7 +150,7 @@ ln -sfn "$theme" "$DIR/current"
 set_wallpaper
 pkill -USR2 -x waybar || true                 # reload both clocks (styles import current/)
 qs -c sakura-bar ipc call theme reload >/dev/null 2>&1 || true   # the top bar (Quickshell)
-for app in pinboard days-left; do qs -c "$app" ipc call theme reload >/dev/null 2>&1 || true; done
+for app in "$HOME"/.config/quickshell/*/hypr.lua; do qs -c "$(basename "${app%/*}")" ipc call theme reload >/dev/null 2>&1 || true; done
 pkill -USR1 -x kitty || true                  # reload kitty colours (kitty.conf includes current/kitty.conf)
 hyprctl reload >/dev/null                     # borders, rounding, gaps (hyprland.lua reads current/hypr.lua)
 "$HOME/.config/hypr/scripts/dock.sh" restart   # the dock only reads its CSS at start

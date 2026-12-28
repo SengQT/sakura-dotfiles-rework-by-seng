@@ -2,9 +2,9 @@
 # Pixel Sakura dotfiles installer (Arch Linux + Hyprland).
 #
 #   ./install.sh               everything: asks for your password once, then only
-#                              "editor shortcuts?", "Pinboard?", "Days Left?", "backup kernel?", "boot menu too?" and "reboot now?"
+#                              "editor shortcuts?", one question per extra app, "backup kernel?", "boot menu too?" and "reboot now?"
 #   ./install.sh --ask         asks before each step
-#   ./install.sh --all         everything except the editor shortcuts, Pinboard, Days Left, backup kernel and boot menu (rEFInd), no questions
+#   ./install.sh --all         everything except the editor shortcuts, extra apps, backup kernel and boot menu (rEFInd), no questions
 #   ./install.sh packages dotfiles themes ...   only these steps
 #
 # Your existing config files are moved to ~/.config-backup-<date>/ before
@@ -19,6 +19,13 @@ BACKED_UP=0
 CACHE="$HOME/.local/share/sakura-dotfiles"
 ASTRONAUT_URL="https://github.com/Keyitdev/sddm-astronaut-theme"
 ADDONS_URL="https://github.com/SengQT"
+# Optional apps, offered one by one. A new app needs only a line here: repo|name|what it does
+APPS=(
+    "pinboard|Pinboard|a sticky note for what you want to do (Super + N)"
+    "days-left|Days Left|yearly dates with the days left (click the date at the bottom right, or Super + D)"
+    "distraction-note|Distraction Note|write a distracting thought down and search it later (bottom left)"
+    "focus|Focus|a countdown timer next to the clock (Super + Shift + F)"
+)
 
 pink=$'\e[38;5;218m'; dim=$'\e[2m'; bold=$'\e[1m'; reset=$'\e[0m'
 say()  { printf '%s✿%s %s\n' "$pink" "$reset" "$*"; }
@@ -327,18 +334,24 @@ step_lts() {
 
 addon() {
     if [[ -e "$HOME/.config/quickshell/$1/hypr.lua" ]]; then info "already installed"; return 0; fi
-    [[ -d "$CACHE/$1/.git" ]] || git clone -q --depth 1 "$ADDONS_URL/$1" "$CACHE/$1"
+    [[ -d "$CACHE/$1/.git" ]] || GIT_TERMINAL_PROMPT=0 git clone -q --depth 1 "$ADDONS_URL/$1" "$CACHE/$1" || return 1
     "$CACHE/$1/install.sh"
 }
 
-step_pinboard() {
-    say "Pinboard: a sticky note for what you want to do (Super + N)"
-    addon pinboard
+# dashes don't matter: daysleft and days-left are the same app
+find_app() {
+    local app
+    for app in "${APPS[@]}"; do
+        IFS='|' read -r app_repo app_name app_about <<<"$app"
+        [[ ${app_repo//-/} != "${1//-/}" ]] || return 0
+    done
+    return 1
 }
 
-step_daysleft() {
-    say "Days Left: yearly dates with the days left (click the date at the bottom right)"
-    addon days-left
+install_app() {
+    find_app "$1" || return 1
+    say "$app_name: $app_about"
+    addon "$app_repo" || { info "couldn't add $app_name, try again later: ./install.sh $app_repo"; return 1; }
 }
 
 write_root_file() { sudo mkdir -p "$(dirname "$1")"; sudo tee "$1" >/dev/null; }
@@ -447,8 +460,10 @@ elif [[ "$1" == "--ask" ]]; then
     ask "Build the Rust terminal toggle and theme carousel (needs Rust/cargo)?" && steps+=(term)
     ask "Check after every pacman update that the desktop will still start?" && steps+=(updatecheck)
     ask_no "Close the terminal when you open code, cursor or antigravity from it? (optional)" && { steps+=(editors); EDITORS_OK=1; }
-    ask_no "Add Pinboard, a sticky note? (optional)" && steps+=(pinboard)
-    ask_no "Add Days Left, yearly date reminders? (optional)" && steps+=(daysleft)
+    for app in "${APPS[@]}"; do
+        IFS='|' read -r app_repo app_name app_about <<<"$app"
+        ask_no "Add $app_name: $app_about? (optional)" && steps+=("$app_repo")
+    done
     ask_no "Install the LTS kernel as a backup? (optional, adds a boot entry)" && { steps+=(lts); LTS_OK=1; }
     ask_no "Install the rEFInd boot menu theme? (optional, changes your boot loader)" && { steps+=(refind); REFIND_OK=1; }
 elif [[ "$1" == "--all" ]]; then
@@ -458,7 +473,7 @@ else
 fi
 
 for s in "${steps[@]}"; do
-    declare -F "step_$s" >/dev/null || { echo "Unknown step: $s"; exit 1; }
+    declare -F "step_$s" >/dev/null || find_app "$s" || { echo "Unknown step: $s"; exit 1; }
 done
 
 # ask for the password once and keep sudo alive while cargo builds (they take minutes)
@@ -467,9 +482,11 @@ while sudo -n true 2>/dev/null; do sleep 50; done &
 SUDO_KEEPALIVE=$!
 trap 'kill "$SUDO_KEEPALIVE" 2>/dev/null' EXIT
 
+failed_app=""
 for s in "${steps[@]}"; do
-    "step_$s"
+    if declare -F "step_$s" >/dev/null; then "step_$s"; else install_app "$s" || failed_app=1; fi
 done
+[[ $mode != steps || ! $failed_app ]] || exit 1
 
 echo
 say "Done!"
@@ -478,9 +495,13 @@ if [[ $mode == full ]]; then
     echo "  Optional: code, cursor and antigravity close the terminal once the editor opens; add it later with ./install.sh editors"
     if ask_no "Add the editor shortcuts too?"; then EDITORS_OK=1 step_editors; fi
     echo
-    echo "  Optional: Pinboard, a sticky note, and Days Left, yearly date reminders; add them later with ./install.sh pinboard daysleft"
-    if ask_no "Add Pinboard too?"; then step_pinboard; fi
-    if ask_no "Add Days Left too?"; then step_daysleft; fi
+    echo "  Optional apps; add one later with ./install.sh <name>: ${APPS[*]%%|*}"
+    for app in "${APPS[@]}"; do
+        IFS='|' read -r app_repo app_name app_about <<<"$app"
+        if ask_no "Add $app_name: $app_about?"; then
+            install_app "$app_repo" || true
+        fi
+    done
     echo
     echo "  Optional: the LTS kernel as a backup if a new kernel won't start; add it later with ./install.sh lts"
     if ask_no "Install the LTS kernel too?"; then LTS_OK=1 step_lts; fi
