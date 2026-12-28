@@ -76,6 +76,7 @@ curl
 imagemagick
 ffmpeg
 wireplumber
+pipewire-audio
 bluez
 bluez-utils
 gtk4
